@@ -1,0 +1,497 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { useRos } from "@/context/RosContext";
+import { LatestNewsPanel } from "@/components/news/LatestNewsPanel";
+import { Card, ExemptBadge, LevelBadge, SectionHeader } from "@/components/ui/Badges";
+import { DSB_EVENT_LIBRARY } from "@/data/dsbReference";
+import { createEmptyEvent, isEventCompleted } from "@/lib/calculations";
+import {
+  AlertTriangle,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  CloudRain,
+  FileSpreadsheet,
+  Lock,
+  Plus,
+  Search,
+  ShieldAlert,
+  Trash2,
+} from "lucide-react";
+
+const inputClass =
+  "w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-2 text-xs text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:outline-none";
+
+export function EventSelectionView() {
+  const { project, updateProject, openEventForm, setActiveSection, showToast, terms } = useRos();
+
+  const [customName, setCustomName] = useState("");
+  const [customCategory, setCustomCategory] = useState(DSB_EVENT_LIBRARY[0].category);
+  const [customRationale, setCustomRationale] = useState("");
+  const [customClimate, setCustomClimate] = useState(false);
+  const [customSecurity, setCustomSecurity] = useState(false);
+  const [customExempt, setCustomExempt] = useState(false);
+
+  const [librarySearch, setLibrarySearch] = useState("");
+  const [selectedLibCat, setSelectedLibCat] = useState<string>("alle");
+
+  const filteredLibrary = useMemo(() => {
+    const q = librarySearch.trim().toLowerCase();
+    return DSB_EVENT_LIBRARY.filter((c) => selectedLibCat === "alle" || c.category === selectedLibCat)
+      .map((c) => ({
+        ...c,
+        examples: q
+          ? c.examples.filter(
+              (ex) => ex.toLowerCase().includes(q) || c.category.toLowerCase().includes(q)
+            )
+          : c.examples,
+      }))
+      .filter((c) => c.examples.length > 0);
+  }, [librarySearch, selectedLibCat]);
+
+  const addEventFromLibrary = (
+    name: string,
+    category: string,
+    suggestsClimate?: boolean,
+    suggestsSecurity?: boolean
+  ) => {
+    updateProject((prev) => {
+      const nextNum = prev.events.length > 0 ? Math.max(...prev.events.map((e) => e.number)) + 1 : 1;
+      const evt = createEmptyEvent(nextNum, name, category);
+      evt.climateFactor = Boolean(suggestsClimate);
+      evt.securityCrisis = Boolean(suggestsSecurity);
+      if (suggestsSecurity) {
+        evt.probability.takenForGranted = true;
+      }
+      return {
+        ...prev,
+        events: [...prev.events, evt],
+      };
+    });
+    showToast(`Hendelsen «${name}» er lagt til i utvalget.`, "success");
+  };
+
+  const handleAddCustom = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customName.trim()) return;
+    updateProject((prev) => {
+      const nextNum = prev.events.length > 0 ? Math.max(...prev.events.map((ev) => ev.number)) + 1 : 1;
+      const evt = createEmptyEvent(nextNum, customName.trim(), customCategory);
+      evt.selectionRationale = customRationale.trim();
+      evt.climateFactor = customClimate;
+      evt.securityCrisis = customSecurity;
+      evt.exemptFromPublic = customExempt;
+      if (customSecurity) {
+        evt.probability.takenForGranted = true;
+      }
+      return {
+        ...prev,
+        events: [...prev.events, evt],
+      };
+    });
+    showToast(`Egen hendelse «${customName.trim()}» opprettet.`, "success");
+    setCustomName("");
+    setCustomRationale("");
+    setCustomClimate(false);
+    setCustomSecurity(false);
+    setCustomExempt(false);
+  };
+
+  const removeEvent = (id: string, name: string) => {
+    if (!window.confirm(`Vil du slette hendelsen «${name}» og tilhørende analyseskjema?`)) return;
+    updateProject((prev) => {
+      const nextEvents = prev.events
+        .filter((e) => e.id !== id)
+        .map((e, idx) => ({ ...e, number: idx + 1 }));
+      const eventLabelMap = new Map(nextEvents.map((e) => [e.id, `${e.number}. ${e.name}`]));
+
+      const nextActionPlan = prev.actionPlan
+        .filter((a) => a.sourceEventId !== id)
+        .map((a) =>
+          a.sourceEventId && eventLabelMap.has(a.sourceEventId)
+            ? { ...a, sourceEventName: eventLabelMap.get(a.sourceEventId) }
+            : a
+        );
+
+      return {
+        ...prev,
+        events: nextEvents,
+        actionPlan: nextActionPlan,
+      };
+    });
+    showToast(`Hendelsen «${name}» ble fjernet.`, "info");
+  };
+
+  const toggleEventFlag = (
+    id: string,
+    field: "climateFactor" | "securityCrisis" | "exemptFromPublic"
+  ) => {
+    updateProject((prev) => ({
+      ...prev,
+      events: prev.events.map((e) => {
+        if (e.id !== id) return e;
+        const nextVal = !e[field];
+        if (field === "securityCrisis") {
+          return {
+            ...e,
+            securityCrisis: nextVal,
+            probability: {
+              ...e.probability,
+              takenForGranted: nextVal,
+            },
+          };
+        }
+        return { ...e, [field]: nextVal };
+      }),
+    }));
+  };
+
+  const updateSelectionRationale = (id: string, selectionRationale: string) => {
+    updateProject((prev) => ({
+      ...prev,
+      events: prev.events.map((e) =>
+        e.id === id ? { ...e, selectionRationale } : e
+      ),
+    }));
+  };
+
+  return (
+    <div className="space-y-6">
+      <SectionHeader
+        phase="Del 2: Gjennomføre helhetlig ROS · Steg 1 av 2"
+        title="Utvalg av uønskede hendelser"
+        subtitle={`Velg relevante, komplekse hendelser som kan utfordre ${terms.orgGen} kapasitet og gi følgehendelser (DSB kap. 2.1 og Vedlegg 5). Begrunn hvorfor hver hendelse er valgt ut.`}
+        rightSlot={
+          project.events.length > 0 && (
+            <button
+              type="button"
+              onClick={() => openEventForm(project.events[0].id)}
+              className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
+            >
+              Åpne analyseskjema
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          )
+        }
+      />
+
+      {/* Selected Events List */}
+      <Card
+        eyebrow="Utvalg"
+        title={`Valgte uønskede hendelser (${project.events.length})`}
+        description="Klikk «Analyser i skjema» for å fylle ut det komplette digitale DSB-analyseskjemaet for hver hendelse."
+      >
+        {project.events.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-[4px] border border-dashed border-ax-border-strong bg-ax-bg py-10 text-center">
+            <AlertTriangle className="h-8 w-8 text-ax-border-input" />
+            <p className="mt-2 text-sm font-bold text-ax-text">
+              Ingen uønskede hendelser er valgt ut ennå
+            </p>
+            <p className="mt-1 max-w-md text-xs text-ax-text-subtle">
+              Velg hendelser fra DSB-biblioteket nedenfor eller opprett egne scenarier.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {project.events.map((evt) => {
+              const completed = isEventCompleted(evt);
+              return (
+                <div
+                  key={evt.id}
+                  className="rounded-[8px] border border-ax-border-strong bg-ax-surface p-4 transition hover:border-ax-blue"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-ax-navy-fill font-mono text-xs font-bold text-white tabular">
+                          {evt.number}
+                        </span>
+                        <h3 className="text-sm font-bold text-ax-text">{evt.name}</h3>
+                        <span className="rounded-[4px] border border-ax-border bg-ax-subtle px-2 py-0.5 text-[11px] font-medium text-ax-text">
+                          {evt.category}
+                        </span>
+                        {completed ? (
+                          <span className="inline-flex items-center gap-1 rounded-[4px] border border-ax-success-border bg-ax-success-bg px-2 py-0.5 text-[11px] font-semibold text-ax-success-text">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Analysert
+                          </span>
+                        ) : (
+                          <span className="rounded-[4px] border border-ax-border bg-ax-bg px-2 py-0.5 text-[11px] font-medium text-ax-text-subtle">
+                            Ikke fullført
+                          </span>
+                        )}
+                        {evt.exemptFromPublic && <ExemptBadge />}
+                      </div>
+
+                      <div className="mt-2.5">
+                        <label className="mb-1 block text-[11px] font-semibold text-ax-text-subtle">
+                          Begrunnelse for utvalg (hvorfor er hendelsen valgt ut?)
+                        </label>
+                        <input
+                          type="text"
+                          value={evt.selectionRationale}
+                          onChange={(e) => updateSelectionRationale(evt.id, e.target.value)}
+                          placeholder="Beskriv kort hvorfor hendelsen er relevant for helhetlig ROS..."
+                          className="w-full rounded-[4px] border border-ax-border-input bg-ax-bg px-3 py-1.5 text-xs text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:bg-ax-surface focus:outline-none"
+                        />
+                      </div>
+
+                      {/* Context flags */}
+                      <div className="mt-3 flex flex-wrap items-center gap-4 text-xs">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-ax-text">
+                          <input
+                            type="checkbox"
+                            checked={evt.climateFactor}
+                            onChange={() => toggleEventFlag(evt.id, "climateFactor")}
+                            className="h-3.5 w-3.5 accent-ax-blue-btn"
+                          />
+                          <CloudRain className="h-3.5 w-3.5 text-ax-blue" />
+                          Klimapåslag lagt til grunn
+                        </label>
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-ax-text">
+                          <input
+                            type="checkbox"
+                            checked={evt.securityCrisis}
+                            onChange={() => toggleEventFlag(evt.id, "securityCrisis")}
+                            className="h-3.5 w-3.5 accent-ax-blue-btn"
+                          />
+                          <ShieldAlert className="h-3.5 w-3.5 text-ax-warn-text" />
+                          Sikkerhetspolitisk krise / væpnet konflikt
+                        </label>
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-ax-text">
+                          <input
+                            type="checkbox"
+                            checked={evt.exemptFromPublic}
+                            onChange={() => toggleEventFlag(evt.id, "exemptFromPublic")}
+                            className="h-3.5 w-3.5 accent-ax-blue-btn"
+                          />
+                          <Lock className="h-3.5 w-3.5 text-ax-text-subtle" />
+                          Unntatt offentlighet
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 flex-col items-end gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <LevelBadge level={evt.risk.level} size="xs" />
+                        <button
+                          type="button"
+                          onClick={() => openEventForm(evt.id)}
+                          className="inline-flex items-center gap-1.5 rounded-[6px] bg-ax-blue-btn px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover sm:text-sm"
+                        >
+                          <FileSpreadsheet className="h-4 w-4" />
+                          Analyser i skjema
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeEvent(evt.id, evt.name)}
+                          className="rounded-[6px] border-2 border-ax-border p-2 text-ax-text-subtle hover:border-ax-danger-border hover:bg-ax-danger-bg hover:text-ax-danger-text"
+                          title="Slett hendelse"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
+
+      {/* Two-column: Create Custom Event + DSB Library */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <Card
+          eyebrow="Egendefinert"
+          title="Opprett egen uønsket hendelse"
+          description="Definer et lokalt tilpasset scenario med begrunnelse og forutsetninger."
+          className="lg:col-span-5"
+        >
+          <form onSubmit={handleAddCustom} className="space-y-3.5">
+            <div>
+              <label className="mb-1 block text-xs font-bold text-ax-text">
+                Navn på uønsket hendelse
+              </label>
+              <input
+                type="text"
+                value={customName}
+                onChange={(e) => setCustomName(e.target.value)}
+                placeholder="F.eks. Langvarig bortfall av kraft og ekom"
+                className={inputClass}
+                required
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-bold text-ax-text">
+                DSB-kategori (Vedlegg 5)
+              </label>
+              <select
+                value={customCategory}
+                onChange={(e) => setCustomCategory(e.target.value)}
+                className={inputClass}
+              >
+                {DSB_EVENT_LIBRARY.map((c) => (
+                  <option key={c.category} value={c.category}>
+                    {c.category}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-bold text-ax-text">
+                Begrunnelse for utvalg
+              </label>
+              <textarea
+                rows={3}
+                value={customRationale}
+                onChange={(e) => setCustomRationale(e.target.value)}
+                placeholder="Hvorfor er hendelsen valgt ut i denne analysen?"
+                className={inputClass}
+              />
+            </div>
+
+            <div className="space-y-2 rounded-[4px] border border-ax-border bg-ax-bg p-3 text-xs">
+              <label className="flex cursor-pointer items-center gap-2 text-ax-text">
+                <input
+                  type="checkbox"
+                  checked={customClimate}
+                  onChange={(e) => setCustomClimate(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-ax-blue-btn"
+                />
+                Klimapåslag legges til grunn
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-ax-text">
+                <input
+                  type="checkbox"
+                  checked={customSecurity}
+                  onChange={(e) => setCustomSecurity(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-ax-blue-btn"
+                />
+                Sikkerhetspolitisk krise / væpnet konflikt
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-ax-text">
+                <input
+                  type="checkbox"
+                  checked={customExempt}
+                  onChange={(e) => setCustomExempt(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-ax-blue-btn"
+                />
+                Merk som «Unntatt offentlighet»
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-3 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
+            >
+              <Plus className="h-4 w-4" />
+              Legg til hendelse i utvalget
+            </button>
+          </form>
+        </Card>
+
+        <Card
+          eyebrow="DSB Vedlegg 5"
+          title="DSBs hendelsesbibliotek (17 kategorier)"
+          description="Klikk på en eksempelhendelse for å legge den rett til i analysen."
+          className="lg:col-span-7"
+          headerRight={
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-ax-text-subtle">
+              <BookOpen className="h-3.5 w-3.5 text-ax-blue" />
+              s. 54–55
+            </span>
+          }
+        >
+          <div className="mb-3 flex flex-wrap gap-2">
+            <div className="relative min-w-[180px] flex-1">
+              <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-ax-text-subtle" />
+              <input
+                type="text"
+                value={librarySearch}
+                onChange={(e) => setLibrarySearch(e.target.value)}
+                placeholder="Søk i hendelser og kategorier..."
+                className="w-full rounded-[4px] border border-ax-border-input bg-ax-surface py-1.5 pr-3 pl-8 text-xs text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:outline-none"
+              />
+            </div>
+            <select
+              value={selectedLibCat}
+              onChange={(e) => setSelectedLibCat(e.target.value)}
+              className="rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 py-1.5 text-xs text-ax-text"
+            >
+              <option value="alle">Alle 17 kategorier</option>
+              {DSB_EVENT_LIBRARY.map((c) => (
+                <option key={c.category} value={c.category}>
+                  {c.category}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="max-h-[420px] space-y-3 overflow-y-auto pr-1">
+            {filteredLibrary.map((cat) => (
+              <div
+                key={cat.category}
+                className="rounded-[4px] border border-ax-border bg-ax-bg p-3"
+              >
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-xs font-bold text-ax-text">{cat.category}</span>
+                  <div className="flex gap-1.5">
+                    {cat.suggestsClimate && (
+                      <span className="rounded-[4px] border border-ax-blue-border-strong bg-ax-blue-soft px-1.5 py-0.5 text-[10px] font-semibold text-ax-blue">
+                        Klimarelevant
+                      </span>
+                    )}
+                    {cat.suggestsSecurity && (
+                      <span className="rounded-[4px] border border-ax-warn-border bg-ax-warn-bg px-1.5 py-0.5 text-[10px] font-semibold text-ax-warn-text">
+                        Sikkerhetspolitikk
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {cat.examples.map((ex) => (
+                    <button
+                      key={ex}
+                      type="button"
+                      onClick={() =>
+                        addEventFromLibrary(
+                          ex,
+                          cat.category,
+                          cat.suggestsClimate,
+                          cat.suggestsSecurity
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-3 py-1.5 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue"
+                    >
+                      <Plus className="h-3.5 w-3.5 text-ax-blue" />
+                      {ex}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      <LatestNewsPanel compact title="Siste nyheter – bruk som grunnlag for hendelser" />
+
+      {project.events.length > 0 && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setActiveSection("del2-skjema")}
+            className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-3 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
+          >
+            Gå videre til Digitalt analyseskjema
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

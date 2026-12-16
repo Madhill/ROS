@@ -1,0 +1,649 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useRos } from "@/context/RosContext";
+import { ImportObjectModal } from "@/components/import/ImportObjectModal";
+import { ImportOrgModal } from "@/components/import/ImportOrgModal";
+import { Card, SectionHeader } from "@/components/ui/Badges";
+import {
+  DSB_EXAMPLE_GOALS_KOMMUNE,
+  DSB_EXAMPLE_GOALS_VIRKSOMHET,
+  PRESET_THRESHOLDS,
+} from "@/data/dsbReference";
+import { getActiveThresholds } from "@/lib/calculations";
+import {
+  fetchSsbMunicipalities,
+  formatOrgNumberDisplay,
+  SsbMunicipalityCode,
+} from "@/lib/ssbMunicipalities";
+import { fetchOrganizationFromOrgNumber } from "@/lib/websiteImporter";
+import { AnalysisMode, CustomThresholdMap, SizeProfile } from "@/types/ros";
+import {
+  ArrowRight,
+  BookMarked,
+  Building2,
+  Globe,
+  Hash,
+  Landmark,
+  Loader2,
+  MapPin,
+  RotateCcw,
+  Search,
+} from "lucide-react";
+
+const SIZE_OPTIONS: { id: SizeProfile; title: string; subtitle: string }[] = [
+  { id: "liten", title: "Liten", subtitle: "~1 000 innb. / liten organisasjon" },
+  { id: "middels", title: "Middels", subtitle: "~10 000 innb. / mellomstor" },
+  { id: "stor", title: "Stor", subtitle: "~100 000 innb. / stor organisasjon" },
+  { id: "egendefinert", title: "Egendefinert", subtitle: "Tilpass egne terskelverdier" },
+];
+
+const inputClass =
+  "w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-2 text-sm text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:ring-2 focus:ring-ax-blue/25 focus:outline-none";
+
+export function ProfileScopeView() {
+  const {
+    project,
+    updateProject,
+    applyImportedOrganization,
+    setActiveSection,
+    terms,
+    showToast,
+  } = useRos();
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importObjectOpen, setImportObjectOpen] = useState(false);
+  const [orgLookupLoading, setOrgLookupLoading] = useState(false);
+  const [orgLookupError, setOrgLookupError] = useState<string | null>(null);
+  const [municipalities, setMunicipalities] = useState<SsbMunicipalityCode[]>([]);
+  const [loadingMunicipalities, setLoadingMunicipalities] = useState(false);
+  const { profile } = project;
+  const activeThresholds = getActiveThresholds(profile.sizeProfile, profile.customThresholds);
+
+  useEffect(() => {
+    if (profile.mode !== "kommune") return;
+    let cancelled = false;
+    setLoadingMunicipalities(true);
+    fetchSsbMunicipalities()
+      .then((list) => {
+        if (!cancelled) setMunicipalities(list);
+      })
+      .catch(() => {
+        // Keep manual inputs available even if SSB Klass is unreachable
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingMunicipalities(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [profile.mode]);
+
+  const setProfileField = <K extends keyof typeof profile>(key: K, value: (typeof profile)[K]) => {
+    updateProject((prev) => ({
+      ...prev,
+      profile: {
+        ...prev.profile,
+        [key]: value,
+      },
+    }));
+  };
+
+  const handleModeChange = (mode: AnalysisMode) => {
+    updateProject((prev) => ({
+      ...prev,
+      profile: {
+        ...prev.profile,
+        mode,
+      },
+    }));
+    showToast(
+      mode === "kommune"
+        ? "Byttet til kommunal modus (standard DSB-terminologi)."
+        : "Byttet til virksomhetsmodus (tilpasset virksomhet og egne terskelverdier).",
+      "info"
+    );
+  };
+
+  const handleOrgNumberLookup = async (overrideOrgNumber?: string) => {
+    setOrgLookupError(null);
+    setOrgLookupLoading(true);
+    try {
+      const draft = await fetchOrganizationFromOrgNumber(
+        overrideOrgNumber ?? profile.organizationNumber ?? ""
+      );
+      applyImportedOrganization(draft, {
+        targetSection: "del1-profil",
+        populateActors: project.actors.length === 0,
+        populateStarterEvents: project.events.length === 0,
+      });
+    } catch (err) {
+      setOrgLookupError(
+        err instanceof Error
+          ? err.message
+          : "Kunne ikke hente data for organisasjonsnummeret."
+      );
+    } finally {
+      setOrgLookupLoading(false);
+    }
+  };
+
+  const normalizedProfileOrg = (profile.organizationNumber ?? "").replace(/\s+/g, "");
+  const matchedMunicipalityOrg = municipalities.some(
+    (m) => m.orgNumber === normalizedProfileOrg
+  )
+    ? normalizedProfileOrg
+    : "";
+
+  const handleSelectMunicipality = (orgNumber: string) => {
+    setOrgLookupError(null);
+    const chosen = municipalities.find((m) => m.orgNumber === orgNumber);
+    if (!chosen) return;
+    updateProject((prev) => ({
+      ...prev,
+      profile: {
+        ...prev.profile,
+        organizationName: chosen.name,
+        organizationNumber: chosen.orgNumber,
+      },
+    }));
+  };
+
+  const handleSizeChange = (size: SizeProfile) => {
+    updateProject((prev) => ({
+      ...prev,
+      profile: {
+        ...prev.profile,
+        sizeProfile: size,
+        customThresholds:
+          size === "egendefinert"
+            ? prev.profile.customThresholds
+            : structuredClone(PRESET_THRESHOLDS[size]),
+      },
+    }));
+  };
+
+  const updateCustomThreshold = (
+    typeKey: keyof CustomThresholdMap,
+    levelIdx: number,
+    val: string
+  ) => {
+    updateProject((prev) => {
+      const next = structuredClone(
+        getActiveThresholds(prev.profile.sizeProfile, prev.profile.customThresholds)
+      );
+      next[typeKey][levelIdx] = val;
+      return {
+        ...prev,
+        profile: {
+          ...prev.profile,
+          sizeProfile: "egendefinert",
+          customThresholds: next,
+        },
+      };
+    });
+  };
+
+  const thresholdRows: { key: keyof CustomThresholdMap; label: string }[] = [
+    { key: "dodsfall", label: "Liv og helse – Dødsfall" },
+    { key: "skaderSykdom", label: "Liv og helse – Skader og sykdom" },
+    { key: "direkteOkonomi", label: "Materielle verdier – Direkte økonomiske tap" },
+    { key: "indirekteOkonomi", label: "Materielle verdier – Indirekte økonomiske tap" },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <ImportOrgModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        targetSection="del1-profil"
+      />
+      <ImportObjectModal
+        open={importObjectOpen}
+        onClose={() => setImportObjectOpen(false)}
+        targetSection="del1-profil"
+      />
+      <SectionHeader
+        phase="Del 1: Sette rammer · Steg 1 av 4"
+        title="Profil, modus og omfang"
+        subtitle="Avklar om analysen gjelder en kommune eller en virksomhet, velg størrelsesprofil for konsekvensterskler, og dokumenter bakgrunn, mål og føringer."
+        rightSlot={
+          <button
+            type="button"
+            onClick={() => setActiveSection("del1-beskrivelse")}
+            className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
+          >
+            Neste: {terms.descriptionTitle}
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        }
+      />
+
+      {/* Prominent Website & Object Import Banner */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[8px] border-2 border-ax-blue-border-strong bg-ax-blue-soft px-5 py-4">
+        <div className="flex items-start gap-3">
+          <Globe className="mt-0.5 h-5 w-5 shrink-0 text-ax-blue" />
+          <div>
+            <div className="text-sm font-bold text-ax-text">
+              Hent informasjon automatisk fra nettsted, org.nummer eller Google Maps
+            </div>
+            <p className="mt-0.5 text-xs text-ax-text-subtle">
+              Lim inn nettsted-URL eller organisasjonsnummer for kommune/virksomhet, eller søk opp
+              et objekt via gateadresse eller koordinater.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setImportModalOpen(true)}
+            className="inline-flex items-center gap-2 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-5 py-2.5 text-sm font-bold text-ax-blue shadow-xs transition hover:bg-ax-surface-hover"
+          >
+            <Globe className="h-4 w-4" />
+            Importer virksomhet (URL / org.nr.)
+          </button>
+          <button
+            type="button"
+            onClick={() => setImportObjectOpen(true)}
+            className="inline-flex items-center gap-2 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-5 py-2.5 text-sm font-bold text-ax-blue shadow-xs transition hover:bg-ax-surface-hover"
+          >
+            <MapPin className="h-4 w-4" />
+            Importer objekt
+          </button>
+        </div>
+      </div>
+
+      {/* Mode Selection */}
+      <Card
+        eyebrow="1.1 · Modus og identitet"
+        title="Analysetype"
+        description="Velg modus for å tilpasse begrepsbruk, hjelpetekster og terskelverdier gjennom hele applikasjonen."
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => handleModeChange("kommune")}
+            className={`flex items-start gap-3.5 rounded-[8px] border p-4 text-left transition ${
+              profile.mode === "kommune"
+                ? "border-ax-blue bg-ax-blue-soft ring-1 ring-ax-blue"
+                : "border-ax-border-strong bg-ax-surface hover:border-ax-blue"
+            }`}
+          >
+            <div
+              className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] ${
+                profile.mode === "kommune"
+                  ? "bg-ax-blue-btn text-white"
+                  : "bg-ax-subtle text-ax-text-subtle"
+              }`}
+            >
+              <Landmark className="h-4 w-4" />
+            </div>
+            <div>
+              <div className="text-sm font-bold text-ax-text">
+                Kommunal modus (DSB-standard)
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-ax-text-subtle">
+                Standard DSB-terminologi for kommunal beredskapsplikt (sivilbeskyttelsesloven § 14),
+                kommunestørrelser og kommunalt beredskapsråd.
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleModeChange("virksomhet")}
+            className={`flex items-start gap-3.5 rounded-[8px] border p-4 text-left transition ${
+              profile.mode === "virksomhet"
+                ? "border-ax-blue bg-ax-blue-soft ring-1 ring-ax-blue"
+                : "border-ax-border-strong bg-ax-surface hover:border-ax-blue"
+            }`}
+          >
+            <div
+              className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] ${
+                profile.mode === "virksomhet"
+                  ? "bg-ax-blue-btn text-white"
+                  : "bg-ax-subtle text-ax-text-subtle"
+              }`}
+            >
+              <Building2 className="h-4 w-4" />
+            </div>
+            <div>
+              <div className="text-sm font-bold text-ax-text">Virksomhetsmodus</div>
+              <p className="mt-1 text-xs leading-relaxed text-ax-text-subtle">
+                Tilpasset private og offentlige virksomheter. «Kommune» erstattes med «virksomhet»
+                og konsekvensterskler kan skreddersys fritt.
+              </p>
+            </div>
+          </button>
+        </div>
+
+        {/* Municipality Pulldown from SSB Klass 582 (when in kommune mode) */}
+        {profile.mode === "kommune" && (
+          <div className="mt-5 rounded-[6px] border border-ax-border bg-ax-bg p-3.5">
+            <label
+              htmlFor="profile-municipality-select"
+              className="mb-1.5 block text-xs font-bold text-ax-text"
+            >
+              Velg kommune fra liste (SSB Klassifikasjon 582)
+            </label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="relative flex-1">
+                <Landmark className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-ax-blue" />
+                <select
+                  id="profile-municipality-select"
+                  value={matchedMunicipalityOrg}
+                  onChange={(e) => handleSelectMunicipality(e.target.value)}
+                  disabled={loadingMunicipalities || orgLookupLoading}
+                  className={`${inputClass} pl-9 font-semibold`}
+                >
+                  <option value="">
+                    {loadingMunicipalities
+                      ? "Laster kommuner fra SSB…"
+                      : municipalities.length > 0
+                      ? `Velg kommune (${municipalities.length} kommuner)…`
+                      : "Kommuneliste utilgjengelig"}
+                  </option>
+                  {municipalities.map((m) => (
+                    <option key={m.orgNumber} value={m.orgNumber}>
+                      {m.name} ({formatOrgNumberDisplay(m.orgNumber)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="button"
+                disabled={!matchedMunicipalityOrg || orgLookupLoading}
+                onClick={() => void handleOrgNumberLookup(matchedMunicipalityOrg)}
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[4px] bg-ax-blue-btn px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-ax-blue-btn-hover disabled:opacity-60"
+              >
+                {orgLookupLoading ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Henter data…
+                  </>
+                ) : (
+                  <>
+                    <Search className="h-3.5 w-3.5" />
+                    Hent kommunedata
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Basic identity inputs */}
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-bold text-ax-text">
+              Navn på {terms.org}
+            </label>
+            <input
+              type="text"
+              value={profile.organizationName}
+              onChange={(e) => setProfileField("organizationName", e.target.value)}
+              placeholder={
+                profile.mode === "kommune" ? "F.eks. Fjordvik kommune" : "F.eks. Nordlys Energi AS"
+              }
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-ax-text">
+              Organisasjonsnummer (valgfritt)
+            </label>
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Hash className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-ax-text-subtle" />
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={profile.organizationNumber ?? ""}
+                  onChange={(e) => {
+                    setOrgLookupError(null);
+                    setProfileField("organizationNumber", e.target.value);
+                  }}
+                  placeholder="F.eks. 964 338 531"
+                  className={`${inputClass} pl-9 font-mono tabular`}
+                />
+              </div>
+              <button
+                type="button"
+                disabled={orgLookupLoading}
+                onClick={() => void handleOrgNumberLookup()}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-[4px] border-2 border-ax-blue bg-ax-surface px-3 py-2 text-xs font-bold text-ax-blue transition hover:bg-ax-blue-soft disabled:opacity-60"
+                title="Slå opp navn og fakta automatisk i Brønnøysundregistrene"
+              >
+                {orgLookupLoading ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Søker…
+                  </>
+                ) : (
+                  <>
+                    <Search className="h-3.5 w-3.5" />
+                    Hent fra Brreg
+                  </>
+                )}
+              </button>
+            </div>
+            {orgLookupError && (
+              <p className="mt-1 text-xs font-semibold text-ax-danger-text">{orgLookupError}</p>
+            )}
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-ax-text">
+              Tittel på ROS-analysen
+            </label>
+            <input
+              type="text"
+              value={profile.analysisTitle}
+              onChange={(e) => setProfileField("analysisTitle", e.target.value)}
+              placeholder="Helhetlig risiko- og sårbarhetsanalyse 2026–2030"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-ax-text">
+              Tidsramme / planstrategisyklus
+            </label>
+            <input
+              type="text"
+              value={profile.timeframe}
+              onChange={(e) => setProfileField("timeframe", e.target.value)}
+              placeholder="F.eks. 4-årig planstrategisyklus (2026–2030)"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-ax-text">
+              Ansvarlig leder / koordinator
+            </label>
+            <input
+              type="text"
+              value={profile.responsibleLead}
+              onChange={(e) => setProfileField("responsibleLead", e.target.value)}
+              placeholder="F.eks. Beredskapskoordinator / HMS-leder"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-ax-text">
+              {terms.populationLabel} (merknad)
+            </label>
+            <input
+              type="text"
+              value={profile.populationOrSizeNote}
+              onChange={(e) => setProfileField("populationOrSizeNote", e.target.value)}
+              placeholder={
+                profile.mode === "kommune"
+                  ? "F.eks. ca. 14 500 innbyggere"
+                  : "F.eks. 320 ansatte og 4 lokasjoner"
+              }
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-ax-text">Dato / versjon</label>
+            <input
+              type="date"
+              value={profile.versionDate}
+              onChange={(e) => setProfileField("versionDate", e.target.value)}
+              className={`${inputClass} font-mono tabular`}
+            />
+          </div>
+        </div>
+      </Card>
+
+      {/* Size Profile & Dynamic Thresholds */}
+      <Card
+        eyebrow="DSB Vedlegg 3"
+        title={terms.sizeLabel}
+        description="Størrelsesprofilen styrer hjelpetekster og terskelverdier for konsekvenskategoriene (0–5) i analyseskjemaet og risikomatrisen."
+        headerRight={
+          profile.sizeProfile === "egendefinert" && (
+            <button
+              type="button"
+              onClick={() => handleSizeChange("middels")}
+              className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-3.5 py-1.5 text-xs font-bold text-ax-text hover:bg-ax-subtle"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Tilbakestill til DSB-standard
+            </button>
+          )
+        }
+      >
+        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+          {SIZE_OPTIONS.map((opt) => {
+            const selected = profile.sizeProfile === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => handleSizeChange(opt.id)}
+                className={`rounded-[8px] border p-3.5 text-left transition ${
+                  selected
+                    ? "border-ax-blue bg-ax-blue-soft ring-1 ring-ax-blue"
+                    : "border-ax-border-strong bg-ax-surface hover:border-ax-blue"
+                }`}
+              >
+                <div className="text-sm font-bold text-ax-text">{opt.title}</div>
+                <div className="mt-0.5 text-[11px] text-ax-text-subtle">{opt.subtitle}</div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Threshold table preview / editor */}
+        <div className="mt-5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold text-ax-text">
+              Gjeldende terskelverdier per konsekvenskategori (0–5)
+            </span>
+            <span className="text-[11px] text-ax-text-subtle">
+              {profile.sizeProfile === "egendefinert"
+                ? "Rediger feltene direkte – lagres automatisk"
+                : "Klikk på et felt eller velg «Egendefinert» for å tilpasse verdiene"}
+            </span>
+          </div>
+          <div className="overflow-x-auto rounded-[4px] border border-ax-border">
+            <table className="w-full min-w-[640px] border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b-2 border-ax-border-strong bg-ax-subtle text-[11px] font-bold text-ax-text">
+                  <th className="px-3 py-2.5">Konsekvenstype</th>
+                  {[0, 1, 2, 3, 4, 5].map((lvl) => (
+                    <th key={lvl} className="px-2.5 py-2.5 text-center">
+                      Nivå {lvl}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ax-subtle bg-ax-surface">
+                {thresholdRows.map((row) => (
+                  <tr key={row.key} className="hover:bg-ax-bg">
+                    <td className="px-3 py-2 font-semibold text-ax-text">{row.label}</td>
+                    {[0, 1, 2, 3, 4, 5].map((lvl) => (
+                      <td key={lvl} className="p-1.5">
+                        <input
+                          type="text"
+                          value={activeThresholds[row.key][lvl]}
+                          onChange={(e) => updateCustomThreshold(row.key, lvl, e.target.value)}
+                          aria-label={`${row.label} nivå ${lvl}`}
+                          className="w-full rounded-[4px] border border-transparent bg-ax-bg px-2 py-1 text-center font-mono text-[11px] text-ax-text tabular hover:border-ax-border-input focus:border-ax-blue focus:bg-ax-surface focus:outline-none"
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </Card>
+
+      {/* Background, Goals, Guidelines */}
+      <Card
+        eyebrow="DSB kap. 1.1–1.2"
+        title="Bakgrunn, mål og føringer"
+        description="Ledelsens mandat og rammer for arbeidet med helhetlig ROS."
+        headerRight={
+          <button
+            type="button"
+            onClick={() =>
+              setProfileField(
+                "goals",
+                profile.mode === "kommune"
+                  ? DSB_EXAMPLE_GOALS_KOMMUNE
+                  : DSB_EXAMPLE_GOALS_VIRKSOMHET
+              )
+            }
+            className="inline-flex items-center gap-2 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-3.5 py-2 text-xs font-bold text-ax-blue hover:bg-ax-blue-soft sm:text-sm"
+          >
+            <BookMarked className="h-4 w-4" />
+            Sett inn DSB-eksempelmål
+          </button>
+        }
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="mb-1 block text-xs font-bold text-ax-text">
+              Bakgrunn og omfang
+            </label>
+            <textarea
+              rows={3}
+              value={profile.background}
+              onChange={(e) => setProfileField("background", e.target.value)}
+              placeholder="Beskriv hvorfor analysen gjennomføres eller revideres (f.eks. ny planstrategi, endringer i kunnskapsgrunnlag, klima, sikkerhetspolitikk eller funn etter øvelser)..."
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-bold text-ax-text">
+              Mål for helhetlig ROS
+            </label>
+            <textarea
+              rows={5}
+              value={profile.goals}
+              onChange={(e) => setProfileField("goals", e.target.value)}
+              placeholder="Definer overordnede mål og ambisjonsnivå for samfunnssikkerhetsarbeidet..."
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-bold text-ax-text">
+              Føringer og avgrensninger
+            </label>
+            <textarea
+              rows={3}
+              value={profile.guidelines}
+              onChange={(e) => setProfileField("guidelines", e.target.value)}
+              placeholder="Beskriv metodevalg, hvilke samfunnsverdier og kriterier som legges til grunn, klimapåslag og hvordan resultatene skal presenteres..."
+              className={inputClass}
+            />
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}

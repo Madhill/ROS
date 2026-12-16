@@ -1,0 +1,285 @@
+"use client";
+
+import React, { useMemo } from "react";
+import { useRos } from "@/context/RosContext";
+import { Card, ExemptBadge, LevelBadge, SectionHeader } from "@/components/ui/Badges";
+import { OVERALL_CONSEQUENCE_LABELS } from "@/data/dsbReference";
+import { getProbabilityMeta } from "@/lib/calculations";
+import { RiskMatrixChart } from "@/components/del3/RiskMatrixChart";
+import { RiskControllabilityChart } from "@/components/del3/RiskControllabilityChart";
+import { LatestNewsPanel } from "@/components/news/LatestNewsPanel";
+import { ArrowRight, FileText, GitFork } from "lucide-react";
+
+export function DashboardView() {
+  const { project, openEventForm, setActiveSection, setSelectedEventId, terms } = useRos();
+
+  const stats = useMemo(() => {
+    const events = project.events;
+    return {
+      total: events.length,
+      highRisk: events.filter((e) => e.risk.level === "Høy").length,
+      highUnc: events.filter((e) => e.uncertainty.level === "Høy").length,
+      exempt: events.filter((e) => e.exemptFromPublic).length,
+      actions: project.actionPlan.length,
+    };
+  }, [project.events, project.actionPlan]);
+
+  const topExposedFunctions = useMemo(() => {
+    const activeFns = project.criticalFunctions.filter((f) => f.active);
+    return activeFns
+      .map((fn) => ({
+        fn,
+        hits: project.events.filter((e) => e.vulnerability.affectedFunctions.includes(fn.id))
+          .length,
+      }))
+      .filter((x) => x.hits > 0)
+      .sort((a, b) => b.hits - a.hits)
+      .slice(0, 6);
+  }, [project.criticalFunctions, project.events]);
+
+  return (
+    <div className="space-y-6">
+      <SectionHeader
+        phase="Del 3: Sammenstilt helhetlig ROS · Dashbord"
+        title="Samlet risiko- og sårbarhetsbilde"
+        subtitle={`Automatisk sammenstilling av alle vurderte hendelser, risikonivå, usikkerhet, styrbarhet og berørte kritiske samfunnsfunksjoner i ${terms.orgDef} (DSB kap. 2.4 og Vedlegg 6).`}
+        rightSlot={
+          <button
+            type="button"
+            onClick={() => setActiveSection("del3-rapport")}
+            className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
+          >
+            <FileText className="h-4 w-4" />
+            Gå til Rapport & PDF-eksport
+          </button>
+        }
+      />
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <div className="rounded-[8px] border border-ax-border bg-ax-surface p-4">
+          <div className="text-xs font-medium text-ax-text-subtle">Analyserte hendelser</div>
+          <div className="mt-1 font-mono text-2xl font-bold text-ax-text tabular">
+            {stats.total}
+          </div>
+        </div>
+        <div className="rounded-[8px] border border-ax-danger-border bg-ax-danger-bg p-4">
+          <div className="text-xs font-semibold text-ax-danger-text">Høy risiko</div>
+          <div className="mt-1 font-mono text-2xl font-bold text-ax-danger-text tabular">
+            {stats.highRisk}
+          </div>
+        </div>
+        <div className="rounded-[8px] border border-ax-warn-border bg-ax-warn-bg p-4">
+          <div className="text-xs font-semibold text-ax-warn-text">Høy usikkerhet</div>
+          <div className="mt-1 font-mono text-2xl font-bold text-ax-warn-text tabular">
+            {stats.highUnc}
+          </div>
+        </div>
+        <div className="rounded-[8px] border border-ax-border bg-ax-surface p-4">
+          <div className="text-xs font-medium text-ax-text-subtle">Unntatt offentlighet</div>
+          <div className="mt-1 font-mono text-2xl font-bold text-ax-text tabular">
+            {stats.exempt}
+          </div>
+        </div>
+        <div className="rounded-[8px] border border-ax-blue-border-strong bg-ax-blue-soft p-4">
+          <div className="text-xs font-semibold text-ax-blue-deep">Oppfølgingstiltak</div>
+          <div className="mt-1 font-mono text-2xl font-bold text-ax-blue tabular">
+            {stats.actions}
+          </div>
+        </div>
+      </div>
+
+      {project.events.length === 0 ? (
+        <Card>
+          <p className="py-10 text-center text-sm text-ax-text-subtle">
+            Ingen hendelser er analysert ennå. Velg hendelser i Del 2 for å se det sammenstilte
+            dashbordet.
+          </p>
+        </Card>
+      ) : (
+        <>
+          {/* DSB Tabell 7: Samlet resultatoversikt */}
+          <Card
+            eyebrow="DSB Tabell 7"
+            title="Samlet oversiktstabell"
+            description="Klikk på en hendelse for å redigere analyseskjemaet eller åpne Sløyfemodellen."
+          >
+            <div className="overflow-x-auto rounded-[4px] border border-ax-border">
+              <table className="w-full min-w-[820px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b-2 border-ax-border-strong bg-ax-subtle text-[11px] font-bold text-ax-text">
+                    <th className="px-3 py-2.5">Uønsket hendelse</th>
+                    <th className="px-3 py-2.5">Sannsynlighet</th>
+                    <th className="px-3 py-2.5">Samlet konsekvens</th>
+                    <th className="px-3 py-2.5">Sårbarhet</th>
+                    <th className="px-3 py-2.5">Usikkerhet</th>
+                    <th className="px-3 py-2.5">Risiko</th>
+                    <th className="px-3 py-2.5">Styrbarhet</th>
+                    <th className="px-3 py-2.5 text-right">Vis</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-ax-subtle bg-ax-surface">
+                  {project.events.map((evt) => {
+                    const prob = getProbabilityMeta(evt.probability.level);
+                    return (
+                      <tr key={evt.id} className="hover:bg-ax-bg">
+                        <td className="px-3 py-2.5">
+                          <button
+                            type="button"
+                            onClick={() => openEventForm(evt.id)}
+                            className="text-left font-bold text-ax-text hover:text-ax-blue hover:underline"
+                          >
+                            <span className="mr-1 font-mono text-ax-text-subtle">
+                              {evt.number}.
+                            </span>
+                            {evt.name}
+                          </button>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                            <span className="text-[11px] text-ax-text-subtle">
+                              {evt.category}
+                            </span>
+                            {evt.exemptFromPublic && <ExemptBadge />}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-ax-text tabular">
+                          {evt.probability.takenForGranted
+                            ? "Tatt for gitt"
+                            : `${prob.code}: ${prob.label}`}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-ax-text tabular">
+                          {evt.consequence.overallLevel}:{" "}
+                          {OVERALL_CONSEQUENCE_LABELS[evt.consequence.overallLevel]}
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <LevelBadge level={evt.vulnerability.overallLevel} size="xs" />
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <LevelBadge level={evt.uncertainty.level} size="xs" />
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <LevelBadge level={evt.risk.level} size="xs" />
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <LevelBadge level={evt.controllability.level} size="xs" />
+                        </td>
+                        <td className="px-3 py-2.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedEventId(evt.id);
+                              setActiveSection("del3-sloyfe");
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-3 py-1.5 text-xs font-bold text-ax-blue hover:bg-ax-blue-soft"
+                          >
+                            <GitFork className="h-3.5 w-3.5" />
+                            Bow-tie
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
+          {/* Matrices Preview */}
+          <div className="grid gap-6 xl:grid-cols-2">
+            <Card
+              eyebrow="DSB Figur 16"
+              title="Risikomatrise (5×5)"
+              description="Hendelser plassert på sannsynlighet og konsekvens."
+              headerRight={
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("del3-matriser")}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-ax-blue hover:underline"
+                >
+                  Full visning <ArrowRight className="h-3 w-3" />
+                </button>
+              }
+            >
+              <RiskMatrixChart
+                events={project.events}
+                sizeProfile={project.profile.sizeProfile}
+                customThresholds={project.profile.customThresholds}
+                onSelectEvent={openEventForm}
+              />
+            </Card>
+
+            <Card
+              eyebrow="DSB Figur 15"
+              title="Risiko vs. Styrbarhet"
+              description="Støtte for ledelsens prioritering av tiltak."
+              headerRight={
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("del3-oppfolging")}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-ax-blue hover:underline"
+                >
+                  Oppfølgingsplan <ArrowRight className="h-3 w-3" />
+                </button>
+              }
+            >
+              <RiskControllabilityChart
+                events={project.events}
+                orgGenitive={terms.orgGen}
+                onSelectEvent={openEventForm}
+              />
+            </Card>
+          </div>
+
+          {/* Most Exposed Critical Functions */}
+          {topExposedFunctions.length > 0 && (
+            <Card
+              eyebrow="Sårbarhetsbilde"
+              title="Mest utsatte kritiske samfunnsfunksjoner"
+              description="Funksjoner som rammes av flest analyserte hendelser."
+              headerRight={
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("del3-avhengigheter")}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-ax-blue hover:underline"
+                >
+                  Se 13×13 avhengighetsmatrise <ArrowRight className="h-3 w-3" />
+                </button>
+              }
+            >
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {topExposedFunctions.map(({ fn, hits }) => {
+                  const pct = Math.round((hits / project.events.length) * 100);
+                  return (
+                    <div
+                      key={fn.id}
+                      className="rounded-[4px] border border-ax-border bg-ax-bg p-3"
+                    >
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-ax-text">
+                          <span className="mr-1 font-mono text-ax-text-subtle">
+                            {fn.number}.
+                          </span>
+                          {fn.name}
+                        </span>
+                        <span className="shrink-0 font-mono font-bold text-ax-blue tabular">
+                          {hits}/{project.events.length}
+                        </span>
+                      </div>
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-ax-border">
+                        <div
+                          className="h-full rounded-full bg-ax-blue-btn"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          )}
+        </>
+      )}
+
+      <LatestNewsPanel compact title="Siste nyheter og situasjonsbilde" />
+    </div>
+  );
+}
