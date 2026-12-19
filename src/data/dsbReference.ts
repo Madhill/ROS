@@ -227,7 +227,7 @@ export const PRESET_THRESHOLDS: Record<Exclude<SizeProfile, "egendefinert">, Cus
   },
   middels: {
     dodsfall: ["0", "—", "1", "2", "3–5", "> 5"],
-    skaderSykdom: ["0", "1–2", "3–6", "6–12", "13–25", "> 25"],
+    skaderSykdom: ["0", "1–2", "3–5", "6–12", "13–25", "> 25"],
     direkteOkonomi: [
       "< 2 mill. kr",
       "2–25 mill. kr",

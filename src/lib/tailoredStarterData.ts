@@ -21,9 +21,7 @@ export function buildTailoredActors(draft: ImportedOrgDraft): RosActor[] {
         organization: org,
         category: "intern",
         role: "Overordnet styrings- og beslutningsansvar for kommunal beredskapsplikt, risikoaksept og tiltaksprioritering",
-        phases: { del1: true, del2: true, del3: true },
         status: "Bekreftet",
-        notes: draft.orgNumber ? `Org.nr. ${draft.orgNumber}` : "",
       },
       {
         id: `act-imp-2-${Date.now()}`,
@@ -31,9 +29,7 @@ export function buildTailoredActors(draft: ImportedOrgDraft): RosActor[] {
         organization: org,
         category: "beredskapsrad",
         role: "Tverrsektorielt rådgivningsorgan for omforent risikoforståelse, eksterne avhengigheter og samvirke",
-        phases: { del1: true, del2: true, del3: true },
         status: "Invitert",
-        notes: "",
       },
       {
         id: `act-imp-3-${Date.now()}`,
@@ -41,9 +37,7 @@ export function buildTailoredActors(draft: ImportedOrgDraft): RosActor[] {
         organization: `Statsforvalteren i ${draft.countyName || "fylket"}`,
         category: "beredskapsrad",
         role: "Regional samordning, FylkesROS-grunnlag og lovpålagt tilsynsmyndighet (sivilbeskyttelsesloven)",
-        phases: { del1: true, del2: false, del3: true },
         status: "Invitert",
-        notes: "",
       },
       {
         id: `act-imp-4-${Date.now()}`,
@@ -51,9 +45,7 @@ export function buildTailoredActors(draft: ImportedOrgDraft): RosActor[] {
         organization: `${draft.municipalityLocation || org} – nødetater`,
         category: "nodetat",
         role: "Operativ innsatskapasitet, befolkningsvarsling, evakueringsstøtte og akutt forurensningsvern",
-        phases: { del1: false, del2: true, del3: true },
         status: "Invitert",
-        notes: "",
       },
       {
         id: `act-imp-5-${Date.now()}`,
@@ -61,9 +53,7 @@ export function buildTailoredActors(draft: ImportedOrgDraft): RosActor[] {
         organization: `Kritisk infrastruktur (${draft.countyName || "region"})`,
         category: "kritisk_infrastruktur",
         role: "Eierskap til avhengighetskjeder for elkraft, reservestrøm, mobilnett og gjenopprettingstid (RTO)",
-        phases: { del1: true, del2: true, del3: true },
         status: "Invitert",
-        notes: "",
       },
       {
         id: `act-imp-6-${Date.now()}`,
@@ -71,21 +61,12 @@ export function buildTailoredActors(draft: ImportedOrgDraft): RosActor[] {
         organization: neighborsList,
         category: "nabokommune",
         role: "Gjensidig ressursstøtte, omkjøringskorridorer, felles vassdragshåndtering og EPS-mottak",
-        phases: { del1: true, del2: true, del3: false },
         status: "Invitert",
-        notes:
-          draft.neighborMunicipalities.length > 0
-            ? `Kartverket nabokommuner: ${neighborsList}`
-            : "",
       },
     ];
   }
 
   // Virksomhet actors
-  const subSites = Array.from(
-    new Set(draft.subUnits.map((u) => u.municipality).filter(Boolean))
-  ).slice(0, 5);
-
   return [
     {
       id: `act-imp-1-${Date.now()}`,
@@ -95,9 +76,7 @@ export function buildTailoredActors(draft: ImportedOrgDraft): RosActor[] {
       organization: org,
       category: "intern",
       role: "Overordnet styring (1. linje), definering av risikoappetitt, ressurstildeling og krisebeslutninger",
-      phases: { del1: true, del2: true, del3: true },
       status: "Bekreftet",
-      notes: draft.orgNumber ? `Org.nr. ${draft.orgNumber}` : "",
     },
     {
       id: `act-imp-2-${Date.now()}`,
@@ -105,12 +84,7 @@ export function buildTailoredActors(draft: ImportedOrgDraft): RosActor[] {
       organization: org,
       category: "intern",
       role: "Faglig risikoeierskap og kontrolltesting av tekniske, fysiske og digitale barrierer",
-      phases: { del1: true, del2: true, del3: true },
       status: "Bekreftet",
-      notes:
-        subSites.length > 0
-          ? `Dekker operative enheter i bl.a. ${subSites.join(", ")}`
-          : "",
     },
     {
       id: `act-imp-3-${Date.now()}`,
@@ -120,9 +94,7 @@ export function buildTailoredActors(draft: ImportedOrgDraft): RosActor[] {
       organization: draft.municipalityLocation || "Kommune / Brann / Politi",
       category: "nabokommune",
       role: "Eksternt grensesnitt ved fysiske hendelser, evakuering, slokkeinnsats og kommunalt infrastrukturutfall",
-      phases: { del1: true, del2: true, del3: false },
       status: "Invitert",
-      notes: draft.countyName ? `Fylke: ${draft.countyName}` : "",
     },
     {
       id: `act-imp-4-${Date.now()}`,
@@ -130,9 +102,7 @@ export function buildTailoredActors(draft: ImportedOrgDraft): RosActor[] {
       organization: "Eksterne infrastruktur- og tjenesteleverandører",
       category: "kritisk_infrastruktur",
       role: "Oppfølging av tjenestenivåavtaler (SLA), redundansarkitektur, reservekraft og gjenopprettingstid (RTO)",
-      phases: { del1: false, del2: true, del3: true },
       status: "Invitert",
-      notes: "",
     },
     {
       id: `act-imp-5-${Date.now()}`,
@@ -140,9 +110,7 @@ export function buildTailoredActors(draft: ImportedOrgDraft): RosActor[] {
       organization: draft.industry ? `Tilsynsmyndighet (${draft.industry})` : "Offentlig tilsyn og nødetater",
       category: "nodetat",
       role: "Regulatorisk etterlevelse, lovpålagte varslingsfrister og ekstern beredskapsdialog",
-      phases: { del1: false, del2: true, del3: true },
       status: "Invitert",
-      notes: "",
     },
   ];
 }
@@ -322,9 +290,7 @@ export function buildTailoredEvents(draft: ImportedOrgDraft): RosEvent[] {
       }`,
       affectedFunctions: ["cf-2", "cf-3", "cf-6", "cf-7", "cf-8", "cf-9", "cf-11", "cf-12", "cf-13"],
       cascadingEffects:
-        "Kaskadeforløp: Fysisk ødeleggelse av veilegemer kutter fremkommelighet for nødetater og hjemmetjeneste, mens vanninntrengning slår ut høyspentnett og avløpspumpestasjoner.",
-      longTermImpact:
-        "Ved varighet over flere døgn oppstår langvarig evakueringsbehov, kapasitetspress på alternativ innkvartering og omfattende gjenoppbygging av kommunal infrastruktur.",
+        "Kaskadeforløp: Fysisk ødeleggelse av veilegemer kutter fremkommelighet for nødetater og hjemmetjeneste, mens vanninntrengning slår ut høyspentnett og avløpspumpestasjoner.\n\nVed varighet over flere døgn oppstår langvarig evakueringsbehov, kapasitetspress på alternativ innkvartering og omfattende gjenoppbygging av kommunal infrastruktur.",
       governanceImpact:
         `Kriseledelsen i ${org} må raskt etablere tverrsektoriell situasjonsforståelse, aktivere evakuerte- og pårørendesenter (EPS) og koordinere ressurser med politi og Statsforvalteren.`,
       evacuationNeeded: true,
@@ -340,8 +306,7 @@ export function buildTailoredEvents(draft: ImportedOrgDraft): RosEvent[] {
       hundredYearProbabilityPercent: 86.7,
       takenForGranted: false,
       rationale:
-        "Sannsynlighetsnivå D (70–90 %): Basert på regionale klimaprofiler vurderes minst én alvorlig ekstremværhendelse med betydelige følgeskader som svært trolig innen et 100-årsperspektiv.",
-      transferability: `Høy overførbarhet: Tilsvarende værsystemer rammer ofte ${org} og nabokommunene ${neighborsText} parallelt, noe som reduserer muligheten for regional bistand.`,
+        `Sannsynlighetsnivå D (70–90 %): Basert på regionale klimaprofiler vurderes minst én alvorlig ekstremværhendelse med betydelige følgeskader som svært trolig innen et 100-årsperspektiv.\n\nHøy overførbarhet: Tilsvarende værsystemer rammer ofte ${org} og nabokommunene ${neighborsText} parallelt, noe som reduserer muligheten for regional bistand.`,
     };
     evt1.consequence.overallLevel = 4;
     evt1.consequence.overallRationale = `Vesentlige samfunnskonsekvenser: Betydelige forstyrrelser i dagligliv og kritisk infrastruktur for deler av ${popText}, kombinert med høye direkte gjenoppbyggingskostnader.`;
@@ -441,9 +406,7 @@ export function buildTailoredEvents(draft: ImportedOrgDraft): RosEvent[] {
         "cf-13",
       ],
       cascadingEffects:
-        "Kaskadeforløp: Strømutfall utløser direkte ekom-bortfall, stans i drivstoffpumper, svikt i elektroniske betalingstjenester, utfall av trykkøkningsstasjoner for vann og rask nedkjøling av bygg.",
-      longTermImpact:
-        "Etter 24–48 timer oppstår kritiske flaskehalser i drivstofforsyning til nødstrømsaggregater, matdistribusjon og opprettholdelse av helse- og omsorgstjenester.",
+        "Kaskadeforløp: Strømutfall utløser direkte ekom-bortfall, stans i drivstoffpumper, svikt i elektroniske betalingstjenester, utfall av trykkøkningsstasjoner for vann og rask nedkjøling av bygg.\n\nEtter 24–48 timer oppstår kritiske flaskehalser i drivstofforsyning til nødstrømsaggregater, matdistribusjon og opprettholdelse av helse- og omsorgstjenester.",
       governanceImpact:
         "Bortfall av ordinær telekom tvinger kriseledelsen over på Nødnett, fysiske oppmøtesteder, DAB-radio og manuelle ordrelinjer.",
       evacuationNeeded: false,
@@ -459,8 +422,7 @@ export function buildTailoredEvents(draft: ImportedOrgDraft): RosEvent[] {
       hundredYearProbabilityPercent: 55.2,
       takenForGranted: false,
       rationale:
-        "Sannsynlighetsnivå C (40–69 %): Erfaringsdata viser at langvarige regionale strømbrudd med tilhørende ekom-bortfall er moderat trolige i et 100-årsperspektiv.",
-      transferability: `Regional eksponering: Hendelsen har høy tilbøyelighet til å ramme hele forsyningsområdet samtidig, inkludert ${neighborsText}.`,
+        `Sannsynlighetsnivå C (40–69 %): Erfaringsdata viser at langvarige regionale strømbrudd med tilhørende ekom-bortfall er moderat trolige i et 100-årsperspektiv.\n\nRegional eksponering: Hendelsen har høy tilbøyelighet til å ramme hele forsyningsområdet samtidig, inkludert ${neighborsText}.`,
     };
     evt2.consequence.overallLevel = 4;
     evt2.consequence.overallRationale = `Vesentlige samfunnskonsekvenser: Alvorlig belastning på sårbare befolkningsgrupper, vannforsyning og samfunnsstabilitet for ${popText}.`;
@@ -537,9 +499,7 @@ export function buildTailoredEvents(draft: ImportedOrgDraft): RosEvent[] {
       } er operasjonelt avhengige av sammenkoblede fagsystemer. Overgang til manuelle nødrutiner krever forhåndstrente ressurser og oppdatert papirdokumentasjon.`,
       affectedFunctions: ["cf-5", "cf-7", "cf-9", "cf-10", "cf-12", "cf-13"],
       cascadingEffects:
-        "Kaskadeforløp: Tap av journal- og fagsystemer lammer arbeidsflyten i pleie og omsorg, forsinker utbetaling av sosiale ytelser og svekker intern og ekstern krisekommunikasjon.",
-      longTermImpact:
-        "Langvarig gjenoppbyggingstid (uker til måneder) skaper betydelig saksbehandlingsetterslep, regulatorisk oppfølging etter personopplysningsloven (GDPR) og tap av innbyggertillit.",
+        "Kaskadeforløp: Tap av journal- og fagsystemer lammer arbeidsflyten i pleie og omsorg, forsinker utbetaling av sosiale ytelser og svekker intern og ekstern krisekommunikasjon.\n\nLangvarig gjenoppbyggingstid (uker til måneder) skaper betydelig saksbehandlingsetterslep, regulatorisk oppfølging etter personopplysningsloven (GDPR) og tap av innbyggertillit.",
       governanceImpact:
         "Kriseledelsen må håndtere situasjonen uten ordinære digitale arbeidsflater og etablere uavhengige, sikre kommunikasjonskanaler.",
       evacuationNeeded: false,
@@ -556,9 +516,7 @@ export function buildTailoredEvents(draft: ImportedOrgDraft): RosEvent[] {
       hundredYearProbabilityPercent: 50.5,
       takenForGranted: false,
       rationale:
-        "Sannsynlighetsnivå C (40–69 %): Iht. NSMs nasjonale risikovurdering er sannsynligheten for alvorlige digitale hendelser mot kommunal sektor reell og økende.",
-      transferability:
-        "Høy overførbarhet: Angrepsvektorer mot felles programvare eller interkommunale IKT-samarbeid kan ramme flere kommuner simultant.",
+        "Sannsynlighetsnivå C (40–69 %): Iht. NSMs nasjonale risikovurdering er sannsynligheten for alvorlige digitale hendelser mot kommunal sektor reell og økende.\n\nHøy overførbarhet: Angrepsvektorer mot felles programvare eller interkommunale IKT-samarbeid kan ramme flere kommuner simultant.",
     };
     evt3.consequence.overallLevel = 3;
     evt3.consequence.overallRationale =
@@ -631,9 +589,7 @@ export function buildTailoredEvents(draft: ImportedOrgDraft): RosEvent[] {
     }, noe som krever koordinert kriseledelse og avklarte gjenopprettingsmål (RTO).`,
     affectedFunctions: biz.affectedFunctions,
     cascadingEffects:
-      "Kaskadeforløp: Avbrudd i kjerneleveransen forplanter seg umiddelbart til avhengige kunder, kontraktsforpliktelser og eksterne samarbeidspartnere.",
-    longTermImpact:
-      "Nedetid utover flere døgn medfører vesentlige kontraktsmessige sanksjoner, omdømmetap og potensiell regulatorisk oppfølging.",
+      "Kaskadeforløp: Avbrudd i kjerneleveransen forplanter seg umiddelbart til avhengige kunder, kontraktsforpliktelser og eksterne samarbeidspartnere.\n\nNedetid utover flere døgn medfører vesentlige kontraktsmessige sanksjoner, omdømmetap og potensiell regulatorisk oppfølging.",
     governanceImpact:
       `Krisestaben i ${org} må samordne teknisk gjenoppretting, løpende kundekommunikasjon og eventuell varsling til tilsynsmyndigheter.`,
     evacuationNeeded: false,
@@ -649,9 +605,7 @@ export function buildTailoredEvents(draft: ImportedOrgDraft): RosEvent[] {
     hundredYearProbabilityPercent: 63.4,
     takenForGranted: false,
     rationale:
-      "Sannsynlighetsnivå C (40–69 %): Vurdert ut fra bransjeerfaring og kompleksitet i moderne verdikjeder og tekniske systemer.",
-    transferability:
-      "Systemisk eksponering: Felles plattform- eller leverandørsvikt kan ramme flere av virksomhetens lokasjoner simultant.",
+      "Sannsynlighetsnivå C (40–69 %): Vurdert ut fra bransjeerfaring og kompleksitet i moderne verdikjeder og tekniske systemer.\n\nSystemisk eksponering: Felles plattform- eller leverandørsvikt kan ramme flere av virksomhetens lokasjoner simultant.",
   };
   evt1.consequence.overallLevel = 4;
   evt1.consequence.overallRationale = `Vesentlige konsekvenser: Alvorlig operasjonell nedetid, direkte finansielt tap og omdømmebelastning for ${org}.`;
@@ -710,9 +664,7 @@ export function buildTailoredEvents(draft: ImportedOrgDraft): RosEvent[] {
       "Høy digitaliseringsgrad medfører at både kjerneproduksjon, kundedialog og økonomistyring stopper umiddelbart ved bortfall av IKT-plattformen.",
     affectedFunctions: ["cf-5", "cf-12", "cf-13"],
     cascadingEffects:
-      "Kaskadeforløp: Samtidig bortfall av identitetstjenester, adgangskontroll, e-post, ERP og kundevendte systemer.",
-    longTermImpact:
-      "Langvarig reetablering (uker), regulatoriske avviksmeldinger (GDPR/Datatilsynet) og varig tap av kundetillit.",
+      "Kaskadeforløp: Samtidig bortfall av identitetstjenester, adgangskontroll, e-post, ERP og kundevendte systemer.\n\nLangvarig reetablering (uker), regulatoriske avviksmeldinger (GDPR/Datatilsynet) og varig tap av kundetillit.",
     governanceImpact:
       "Krisestab må koordinere teknisk isolering/forensikk, lovpålagt varsling til NSM/Datatilsynet og ekstern kommunikasjon.",
     evacuationNeeded: false,
@@ -729,9 +681,7 @@ export function buildTailoredEvents(draft: ImportedOrgDraft): RosEvent[] {
     hundredYearProbabilityPercent: 77.9,
     takenForGranted: false,
     rationale:
-      "Sannsynlighetsnivå D (70–90 %): Høy og vedvarende frekvens av målrettede digitale angrep mot norske virksomheter iht. NSM.",
-    transferability:
-      "Konsernomfattende eksponering: En kompromittering i felles identitets- eller skymiljø kan lamme alle enheter samtidig.",
+      "Sannsynlighetsnivå D (70–90 %): Høy og vedvarende frekvens av målrettede digitale angrep mot norske virksomheter iht. NSM.\n\nKonsernomfattende eksponering: En kompromittering i felles identitets- eller skymiljø kan lamme alle enheter samtidig.",
   };
   evt2.consequence.overallLevel = 4;
   evt2.consequence.overallRationale =
@@ -803,9 +753,7 @@ export function buildTailoredEvents(draft: ImportedOrgDraft): RosEvent[] {
       "Eksterne infrastrukturavhengigheter ligger utenfor direkte operasjonell kontroll og rammer flere støttefunksjoner samtidig.",
     affectedFunctions: ["cf-3", "cf-5", "cf-8", "cf-12", "cf-13"],
     cascadingEffects:
-      "Kaskadeforløp: Samtidig utfall av fysisk adgangskontroll, sikkerhetssystemer, lokal serverdrift og telekom.",
-    longTermImpact:
-      "Ved varighet over ett døgn må operativ drift midlertidig flyttes til alternative lokasjoner eller hjemmekontor.",
+      "Kaskadeforløp: Samtidig utfall av fysisk adgangskontroll, sikkerhetssystemer, lokal serverdrift og telekom.\n\nVed varighet over ett døgn må operativ drift midlertidig flyttes til alternative lokasjoner eller hjemmekontor.",
     governanceImpact:
       "Beredskapsledelsen må raskt aktivere alternative kommunikasjonskanaler og koordinere arbeidsdeling mellom lokasjoner.",
     evacuationNeeded: false,
@@ -822,8 +770,7 @@ export function buildTailoredEvents(draft: ImportedOrgDraft): RosEvent[] {
     hundredYearProbabilityPercent: 45.2,
     takenForGranted: false,
     rationale:
-      "Sannsynlighetsnivå C (40–69 %): Regionale kraft- og telekomutfall oppstår jevnlig i tilknytning til kraftig uvær og tekniske feil.",
-    transferability: "Rammer alle bygg og virksomheter i samme regionale forsyningsområde simultant.",
+      "Sannsynlighetsnivå C (40–69 %): Regionale kraft- og telekomutfall oppstår jevnlig i tilknytning til kraftig uvær og tekniske feil. Rammer alle bygg og virksomheter i samme regionale forsyningsområde simultant.",
   };
   evt3.consequence.overallLevel = 3;
   evt3.consequence.overallRationale =
@@ -925,9 +872,7 @@ export function buildTailoredObjectActors(draft: ImportedObjectDraft): RosActor[
       organization: obj,
       category: "intern",
       role: "Overordnet eierskap til fysisk sikring, brannvern, internkontroll og beredskapsstyring på objektet",
-      phases: { del1: true, del2: true, del3: true },
       status: "Bekreftet",
-      notes: [draft.streetAddress, draft.cadastralId].filter(Boolean).join(" · "),
     },
     {
       id: `act-obj-2-${now}`,
@@ -935,9 +880,7 @@ export function buildTailoredObjectActors(draft: ImportedObjectDraft): RosActor[
       organization: `${mun} kommune`,
       category: "beredskapsrad",
       role: "Forvaltningsmessige rammer, kommunale fare-/aktsomhetskart og grensesnitt mot offentlig VA-nett",
-      phases: { del1: true, del2: true, del3: true },
       status: "Invitert",
-      notes: draft.municipalityCode ? `Kommunenr. ${draft.municipalityCode}` : "",
     },
     {
       id: `act-obj-3-${now}`,
@@ -945,9 +888,7 @@ export function buildTailoredObjectActors(draft: ImportedObjectDraft): RosActor[
       organization: `Nødetater (${mun})`,
       category: "nodetat",
       role: "Operativ innsats, redning, slokking, evakuering og avsperring ved akutte hendelser på adressen",
-      phases: { del1: false, del2: true, del3: true },
       status: "Invitert",
-      notes: `Koordinater: ${draft.latitude.toFixed(5)}, ${draft.longitude.toFixed(5)}`,
     },
     {
       id: `act-obj-4-${now}`,
@@ -955,9 +896,7 @@ export function buildTailoredObjectActors(draft: ImportedObjectDraft): RosActor[
       organization: `Infrastrukturleverandører (${mun})`,
       category: "kritisk_infrastruktur",
       role: "Leveransesikkerhet for elkraft, drikke-/slokkevann og fiber-/mobilforbindelse til objektet",
-      phases: { del1: true, del2: true, del3: true },
       status: "Invitert",
-      notes: draft.streetAddress ? `Forsyning til ${draft.streetAddress}` : "",
     },
   ];
 
@@ -971,9 +910,7 @@ export function buildTailoredObjectActors(draft: ImportedObjectDraft): RosActor[
         .join(", "),
       category: "naeringsliv",
       role: "Daglige brukere av bygget; koordinert evakuering, brannvernledelse og intern varsling",
-      phases: { del1: true, del2: true, del3: true },
       status: "Invitert",
-      notes: `Brønnøysundregistrene: ${draft.registeredEntities.length} registrert(e) enhet(er) på adressen`,
     });
   }
 
@@ -1007,9 +944,7 @@ export function buildTailoredObjectEvents(draft: ImportedObjectDraft): RosEvent[
         : `Lokale adkomst- og bygningsforhold rundt ${addr} kan påvirke innsatstid og tilgjengelig slokkevannskapasitet.`,
     affectedFunctions: ["cf-1", "cf-3", "cf-11", "cf-12", "cf-13"],
     cascadingEffects:
-      "Kaskadeforløp: Full evakuering av objektet, røyk- og vannskader på kritisk utstyr, mulig spredning til nabobygg og midlertidig avsperring av adkomst.",
-    longTermImpact:
-      "Lengre driftsstans med behov for erstatningslokaler og omfattende sanering og gjenoppbygging av teknisk infrastruktur.",
+      "Kaskadeforløp: Full evakuering av objektet, røyk- og vannskader på kritisk utstyr, mulig spredning til nabobygg og midlertidig avsperring av adkomst.\n\nLengre driftsstans med behov for erstatningslokaler og omfattende sanering og gjenoppbygging av teknisk infrastruktur.",
     governanceImpact:
       "Objekteier og lokal beredskapsledelse må samvirke tett med brannvesenets skadestedsleder og sikre sporbar oversikt over evakuerte.",
     evacuationNeeded: true,
@@ -1026,8 +961,7 @@ export function buildTailoredObjectEvents(draft: ImportedObjectDraft): RosEvent[
     hundredYearProbabilityPercent: 25.9,
     takenForGranted: false,
     rationale:
-      "Sannsynlighetsnivå B (10–39 %): Sjelden hendelse på det enkelte objekt, men statistisk reell over byggets levetid.",
-    transferability: `Tilsvarende brann- og teknisk risiko gjelder generelt for sammenlignbare bygg i ${mun}.`,
+      `Sannsynlighetsnivå B (10–39 %): Sjelden hendelse på det enkelte objekt, men statistisk reell over byggets levetid. Tilsvarende brann- og teknisk risiko gjelder generelt for sammenlignbare bygg i ${mun}.`,
   };
   evt1.consequence.overallLevel = 3;
   evt1.consequence.overallRationale =
@@ -1109,9 +1043,7 @@ export function buildTailoredObjectEvents(draft: ImportedObjectDraft): RosEvent[
       : `Lokale terrenghelninger (${heightPhrase}) kan lede overvann mot byggets lavpunkter, innkjørsler og tekniske føringsveier.`,
     affectedFunctions: ["cf-3", "cf-6", "cf-8", "cf-12"],
     cascadingEffects:
-      "Kaskadeforløp: Vanninntrengning i hovedtavle og IKT-rom utløser lokalt strøm- og nettbortfall samt stans i heis og ventilasjon.",
-    longTermImpact:
-      "Fukt- og muggskader på konstruksjoner, lang tørkeprosess og kostbar utskifting av teknisk utstyr.",
+      "Kaskadeforløp: Vanninntrengning i hovedtavle og IKT-rom utløser lokalt strøm- og nettbortfall samt stans i heis og ventilasjon.\n\nFukt- og muggskader på konstruksjoner, lang tørkeprosess og kostbar utskifting av teknisk utstyr.",
     governanceImpact:
       "Akutt behov for mobilisering av lensekapasitet, skadebegrensning, sikring av verdier og skademelding mot forsikring.",
     evacuationNeeded: false,
@@ -1131,9 +1063,8 @@ export function buildTailoredObjectEvents(draft: ImportedObjectDraft): RosEvent[
     hundredYearProbabilityPercent: isLowElevation ? 77.9 : 55.2,
     takenForGranted: false,
     rationale: isLowElevation
-      ? "Sannsynlighetsnivå D (70–90 %): Med klimapåslag for havnivåstigning og intens nedbør vurderes hendelsen som trolig i et 100-årsperspektiv."
-      : "Sannsynlighetsnivå C (40–69 %): Økt frekvens av ekstremregn gjør lokal overvannsbelastning moderat trolig i et 100-årsperspektiv.",
-    transferability: `Tilsvarende eksponering gjelder for andre bygg i ${mun} på sammenlignbare terrengkoter.`,
+      ? `Sannsynlighetsnivå D (70–90 %): Med klimapåslag for havnivåstigning og intens nedbør vurderes hendelsen som trolig i et 100-årsperspektiv. Tilsvarende eksponering gjelder for andre bygg i ${mun} på sammenlignbare terrengkoter.`
+      : `Sannsynlighetsnivå C (40–69 %): Økt frekvens av ekstremregn gjør lokal overvannsbelastning moderat trolig i et 100-årsperspektiv. Tilsvarende eksponering gjelder for andre bygg i ${mun} på sammenlignbare terrengkoter.`,
   };
   evt2.consequence.overallLevel = isLowElevation ? 4 : 3;
   evt2.consequence.overallRationale =
@@ -1201,9 +1132,7 @@ export function buildTailoredObjectEvents(draft: ImportedObjectDraft): RosEvent[
       "Teknisk kompleksitet i moderne bygg skaper sterk avhengighet til strøm og ekom for adgangsstyring, HVAC, vannpumper og kommunikasjon.",
     affectedFunctions: ["cf-3", "cf-5", "cf-6", "cf-8", "cf-12", "cf-13"],
     cascadingEffects:
-      "Kaskadeforløp: Bortfall av strøm og vann stanser sanitæranlegg, varmeproduksjon og sikkerhetssystemer, og gjør normal bruk av bygget umulig.",
-    longTermImpact:
-      "Vinterstid innebærer tap av oppvarming umiddelbar risiko for frostsprengte rør og omfattende følgeskader på bygningsmassen.",
+      "Kaskadeforløp: Bortfall av strøm og vann stanser sanitæranlegg, varmeproduksjon og sikkerhetssystemer, og gjør normal bruk av bygget umulig.\n\nVinterstid innebærer tap av oppvarming umiddelbar risiko for frostsprengte rør og omfattende følgeskader på bygningsmassen.",
     governanceImpact:
       "Driftsledelsen må raskt beslutte nedstenging eller flytting og håndtere intern varsling uten ordinært nettverk.",
     evacuationNeeded: false,
@@ -1220,8 +1149,7 @@ export function buildTailoredObjectEvents(draft: ImportedObjectDraft): RosEvent[
     hundredYearProbabilityPercent: 45.2,
     takenForGranted: false,
     rationale:
-      "Sannsynlighetsnivå C (40–69 %): Forekommer regelmessig i forbindelse med gravearbeider, trafofeiler og kraftige værhendelser.",
-    transferability: `Infrastrukturutfall vil normalt ramme hele nærområdet rundt ${addr} parallelt.`,
+      `Sannsynlighetsnivå C (40–69 %): Forekommer regelmessig i forbindelse med gravearbeider, trafofeiler og kraftige værhendelser. Infrastrukturutfall vil normalt ramme hele nærområdet rundt ${addr} parallelt.`,
   };
   evt3.consequence.overallLevel = 3;
   evt3.consequence.overallRationale =

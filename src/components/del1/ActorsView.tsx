@@ -5,7 +5,7 @@ import { useRos } from "@/context/RosContext";
 import { Card, SectionHeader } from "@/components/ui/Badges";
 import { ACTOR_CATEGORY_LABELS } from "@/data/dsbReference";
 import { ActorCategory, RosActor } from "@/types/ros";
-import { ArrowLeft, ArrowRight, Plus, Trash2, Users } from "lucide-react";
+import { Plus, Trash2, Users } from "lucide-react";
 
 const CATEGORIES: ActorCategory[] = [
   "beredskapsrad",
@@ -21,7 +21,7 @@ const inputClass =
   "w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-2 text-xs text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:outline-none";
 
 export function ActorsView() {
-  const { project, updateProject, setActiveSection, terms, showToast } = useRos();
+  const { project, updateProject, terms, showToast } = useRos();
   const [name, setName] = useState("");
   const [organization, setOrganization] = useState("");
   const [category, setCategory] = useState<ActorCategory>("intern");
@@ -37,9 +37,7 @@ export function ActorsView() {
       organization: organization.trim() || project.profile.organizationName || terms.Org,
       category,
       role: role.trim() || "Fagbidrag og deltakelse i analysearbeidet",
-      phases: { del1: true, del2: true, del3: false },
       status: "Invitert",
-      notes: "",
     };
     updateProject((prev) => ({
       ...prev,
@@ -76,26 +74,6 @@ export function ActorsView() {
         phase="Del 1: Sette rammer · Steg 4 av 4"
         title="Aktører, organisering og involvering"
         subtitle={`Dokumenter hvem som involveres fra ${terms.councilLabel.toLowerCase()}, interne fagområder, eksterne aktører, nød- og redningsetater, frivillige og ${terms.externalNeighborsLabel.toLowerCase()} (DSB kap. 1.6, Figur 7).`}
-        rightSlot={
-          <>
-            <button
-              type="button"
-              onClick={() => setActiveSection("del1-funksjoner")}
-              className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-4 py-2 text-sm font-bold text-ax-text hover:bg-ax-subtle"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Forrige
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSection("del2-hendelser")}
-              className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
-            >
-              Start Del 2: Utvalg av hendelser
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </>
-        }
       />
 
       {/* Add Actor Form */}
@@ -172,7 +150,7 @@ export function ActorsView() {
       <Card
         eyebrow="Oversikt"
         title="Registrerte aktører"
-        description="Kryss av hvilke deler av prosessen aktøren deltar i, og oppdater deltakelsesstatus."
+        description="Administrer involverte aktører og oppdater deltakelsesstatus."
         headerRight={
           <select
             value={filterCat}
@@ -206,10 +184,7 @@ export function ActorsView() {
                   <th className="px-3 py-2.5">Aktør / organisasjon</th>
                   <th className="px-3 py-2.5">Kategori</th>
                   <th className="px-3 py-2.5">Rolle / bidrag</th>
-                  <th className="px-2 py-2.5 text-center">Del 1</th>
-                  <th className="px-2 py-2.5 text-center">Del 2</th>
-                  <th className="px-2 py-2.5 text-center">Del 3</th>
-                  <th className="w-28 px-3 py-2.5">Status</th>
+                  <th className="w-32 px-3 py-2.5">Status</th>
                   <th className="w-10 px-2 py-2.5"></th>
                 </tr>
               </thead>
@@ -226,21 +201,6 @@ export function ActorsView() {
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-ax-text-subtle">{actor.role}</td>
-                    {(["del1", "del2", "del3"] as const).map((phase) => (
-                      <td key={phase} className="px-2 py-2.5 text-center">
-                        <input
-                          type="checkbox"
-                          checked={actor.phases[phase]}
-                          onChange={(e) =>
-                            updateActor(actor.id, {
-                              phases: { ...actor.phases, [phase]: e.target.checked },
-                            })
-                          }
-                          className="h-4 w-4 accent-ax-blue-btn"
-                          aria-label={`${actor.name} deltar i ${phase}`}
-                        />
-                      </td>
-                    ))}
                     <td className="px-3 py-2.5">
                       <select
                         value={actor.status}

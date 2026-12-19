@@ -3,10 +3,10 @@
 import React, { useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { Card, SectionHeader } from "@/components/ui/Badges";
-import { ArrowLeft, ArrowRight, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 export function CriticalFunctionsView() {
-  const { project, updateProject, setActiveSection, terms, showToast } = useRos();
+  const { project, updateProject, terms, showToast } = useRos();
   const [newName, setNewName] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [newOwner, setNewOwner] = useState("");
@@ -84,26 +84,6 @@ export function CriticalFunctionsView() {
         phase="Del 1: Sette rammer · Steg 3 av 4"
         title={terms.criticalFunctionsTitle}
         subtitle="DSBs 13 kritiske samfunnsfunksjoner (Tabell 3) er forhåndsutfylt. Disse brukes videre i sårbarhetsvurderingen (Del 2) og avhengighetsmatrisen (Del 3)."
-        rightSlot={
-          <>
-            <button
-              type="button"
-              onClick={() => setActiveSection("del1-beskrivelse")}
-              className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-4 py-2 text-sm font-bold text-ax-text hover:bg-ax-subtle"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Forrige
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSection("del1-aktorer")}
-              className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
-            >
-              Neste: Aktører og involvering
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </>
-        }
       />
 
       <Card

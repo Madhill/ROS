@@ -9,7 +9,6 @@ export interface Terminology {
   OrgGen: string; // Kommunens / Virksomhetens
   descriptionTitle: string; // Kommunebeskrivelse / Virksomhetsbeskrivelse
   sizeLabel: string; // Kommunestørrelse / Virksomhetsstørrelse
-  populationLabel: string; // Innbyggere / Berørte / ansatte
   councilLabel: string; // Kommunalt beredskapsråd / Beredskapsgruppe
   criticalFunctionsTitle: string;
   controllabilityHigh: string;
@@ -17,7 +16,6 @@ export interface Terminology {
   controllabilityLow: string;
   aggravatingQuestion: string;
   governanceQuestion: string;
-  transferabilityQuestion: string;
   externalNeighborsLabel: string;
 }
 
@@ -32,7 +30,6 @@ export function getTerminology(mode: AnalysisMode): Terminology {
       OrgGen: "Virksomhetens",
       descriptionTitle: "Virksomhetsbeskrivelse",
       sizeLabel: "Størrelsesprofil og terskelverdier",
-      populationLabel: "Ansatte / brukere / berørte",
       councilLabel: "Beredskapsgruppe / ledergruppe",
       criticalFunctionsTitle: "Kritiske funksjoner og tjenester",
       controllabilityHigh:
@@ -45,8 +42,6 @@ export function getTerminology(mode: AnalysisMode): Terminology {
         "Er det særtrekk ved virksomheten som kan bidra til at den uønskede hendelsen utvikler seg til det verre (lokalisering, drift, bemanning, avhengigheter osv.)?",
       governanceQuestion:
         "Hvordan vil den uønskede hendelsen påvirke virksomhetens styrings- og krisehåndteringsevne?",
-      transferabilityQuestion:
-        "Kan lignende hendelser inntreffe ved andre lokasjoner, anlegg eller enheter i virksomheten?",
       externalNeighborsLabel: "Samarbeidspartnere / nabovirksomheter",
     };
   }
@@ -60,7 +55,6 @@ export function getTerminology(mode: AnalysisMode): Terminology {
     OrgGen: "Kommunens",
     descriptionTitle: "Kommunebeskrivelse",
     sizeLabel: "Kommunestørrelse og terskelverdier",
-    populationLabel: "Innbyggere i kommunen",
     councilLabel: "Kommunalt beredskapsråd",
     criticalFunctionsTitle: "Kritiske samfunnsfunksjoner og -tjenester",
     controllabilityHigh:
@@ -73,8 +67,6 @@ export function getTerminology(mode: AnalysisMode): Terminology {
       "Er det særtrekk ved kommunen som kan bidra til at den uønskede hendelsen utvikler seg til det verre (naturforhold, befolkningssammensetning osv.)?",
     governanceQuestion:
       "Hvordan vil den uønskede hendelsen påvirke kommunens styrings- og krisehåndteringsevne?",
-    transferabilityQuestion:
-      "Kan lignende hendelser inntreffe andre steder i kommunen?",
     externalNeighborsLabel: "Nabokommuner",
   };
 }

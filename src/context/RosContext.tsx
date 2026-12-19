@@ -88,31 +88,70 @@ interface RosContextValue {
   showToast: (text: string, tone?: ToastMessage["tone"]) => void;
 }
 
+function mergeUniqueText(primary?: string, secondary?: string): string {
+  const p = (primary ?? "").trim();
+  const s = (secondary ?? "").trim();
+  if (!s) return p;
+  if (!p) return s;
+  if (p.includes(s)) return p;
+  return `${p}\n\n${s}`;
+}
+
 function normalizeLoadedProject(raw: Partial<RosProject>): RosProject {
   const blank = createBlankProject();
+  const rawProfile: Partial<RosProject["profile"]> = raw.profile ?? {};
+  const rawDesc: Partial<RosProject["description"]> = raw.description ?? {};
+  const rawEvents = Array.isArray(raw.events) ? raw.events : [];
+
+  const migratedEvents: RosEvent[] = rawEvents.map((evt) => ({
+    ...evt,
+    vulnerability: {
+      ...evt.vulnerability,
+      cascadingEffects: mergeUniqueText(
+        evt.vulnerability?.cascadingEffects,
+        evt.vulnerability?.longTermImpact
+      ),
+      longTermImpact: undefined,
+    },
+    probability: {
+      ...evt.probability,
+      rationale: mergeUniqueText(
+        evt.probability?.rationale,
+        evt.probability?.transferability
+      ),
+      transferability: undefined,
+    },
+  }));
+
   return {
     ...blank,
     ...raw,
     profile: {
       ...blank.profile,
-      ...(raw.profile ?? {}),
+      ...rawProfile,
+      background: mergeUniqueText(rawProfile.background, rawProfile.guidelines),
+      guidelines: undefined,
       customThresholds: {
         ...blank.profile.customThresholds,
-        ...(raw.profile?.customThresholds ?? {}),
+        ...(rawProfile.customThresholds ?? {}),
       },
     },
     description: {
       ...blank.description,
-      ...(raw.description ?? {}),
-      knowledgeSources: Array.isArray(raw.description?.knowledgeSources)
-        ? raw.description.knowledgeSources
+      ...rawDesc,
+      demographics: mergeUniqueText(rawDesc.demographics, rawDesc.businessAndActivities),
+      externalFactors: mergeUniqueText(rawDesc.externalFactors, rawDesc.totalDefense),
+      businessAndActivities: undefined,
+      totalDefense: undefined,
+      knowledgeSources: Array.isArray(rawDesc.knowledgeSources)
+        ? rawDesc.knowledgeSources
         : blank.description.knowledgeSources,
     },
     criticalFunctions: Array.isArray(raw.criticalFunctions)
       ? raw.criticalFunctions
       : blank.criticalFunctions,
     actors: Array.isArray(raw.actors) ? raw.actors : [],
-    events: Array.isArray(raw.events) ? raw.events : [],
+    events: migratedEvents,
     dependencyMatrix:
       raw.dependencyMatrix && typeof raw.dependencyMatrix === "object"
         ? raw.dependencyMatrix
@@ -371,22 +410,25 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
             responsibleLead: draft.responsibleLead,
             populationOrSizeNote:
               draft.populationOrSizeNote || prev.profile.populationOrSizeNote,
-            background: draft.background || prev.profile.background,
+            background:
+              mergeUniqueText(draft.background, draft.guidelines) || prev.profile.background,
             goals: draft.goals || prev.profile.goals,
-            guidelines: draft.guidelines || prev.profile.guidelines,
+            guidelines: undefined,
           },
           description: {
             ...prev.description,
             geographyAndNature:
               draft.geographyAndNature || prev.description.geographyAndNature,
-            demographics: draft.demographics || prev.description.demographics,
+            demographics:
+              mergeUniqueText(draft.demographics, draft.businessAndActivities) ||
+              prev.description.demographics,
             criticalSupplyLines:
               draft.criticalSupplyLines || prev.description.criticalSupplyLines,
-            businessAndActivities:
-              draft.businessAndActivities || prev.description.businessAndActivities,
-            totalDefense: draft.totalDefense || prev.description.totalDefense,
+            businessAndActivities: undefined,
+            totalDefense: undefined,
             externalFactors:
-              draft.externalFactors || prev.description.externalFactors,
+              mergeUniqueText(draft.externalFactors, draft.totalDefense) ||
+              prev.description.externalFactors,
             knowledgeSources: [...extraSources, ...baseSources],
           },
           actors: newActors ?? prev.actors,
@@ -550,22 +592,25 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
             analysisTitle: draft.analysisTitle || prev.profile.analysisTitle,
             populationOrSizeNote:
               draft.populationOrSizeNote || prev.profile.populationOrSizeNote,
-            background: draft.background || prev.profile.background,
+            background:
+              mergeUniqueText(draft.background, draft.guidelines) || prev.profile.background,
             goals: draft.goals || prev.profile.goals,
-            guidelines: draft.guidelines || prev.profile.guidelines,
+            guidelines: undefined,
           },
           description: {
             ...prev.description,
             geographyAndNature:
               draft.geographyAndNature || prev.description.geographyAndNature,
-            demographics: draft.demographics || prev.description.demographics,
+            demographics:
+              mergeUniqueText(draft.demographics, draft.businessAndActivities) ||
+              prev.description.demographics,
             criticalSupplyLines:
               draft.criticalSupplyLines || prev.description.criticalSupplyLines,
-            businessAndActivities:
-              draft.businessAndActivities || prev.description.businessAndActivities,
-            totalDefense: draft.totalDefense || prev.description.totalDefense,
+            businessAndActivities: undefined,
+            totalDefense: undefined,
             externalFactors:
-              draft.externalFactors || prev.description.externalFactors,
+              mergeUniqueText(draft.externalFactors, draft.totalDefense) ||
+              prev.description.externalFactors,
             knowledgeSources: [...extraSources, ...baseSources],
           },
           actors: newActors ?? prev.actors,

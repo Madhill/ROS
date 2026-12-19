@@ -5,7 +5,7 @@ import { useRos } from "@/context/RosContext";
 import { LatestNewsPanel } from "@/components/news/LatestNewsPanel";
 import { Card, ExemptBadge, LevelBadge, SectionHeader } from "@/components/ui/Badges";
 import { DSB_EVENT_LIBRARY } from "@/data/dsbReference";
-import { createEmptyEvent, isEventCompleted } from "@/lib/calculations";
+import { createEmptyEvent, isEventCompleted, suggestRiskLevel } from "@/lib/calculations";
 import {
   AlertTriangle,
   ArrowRight,
@@ -24,7 +24,7 @@ const inputClass =
   "w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-2 text-xs text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:outline-none";
 
 export function EventSelectionView() {
-  const { project, updateProject, openEventForm, setActiveSection, showToast, terms } = useRos();
+  const { project, updateProject, openEventForm, showToast, terms } = useRos();
 
   const [customName, setCustomName] = useState("");
   const [customCategory, setCustomCategory] = useState(DSB_EVENT_LIBRARY[0].category);
@@ -140,6 +140,16 @@ export function EventSelectionView() {
               ...e.probability,
               takenForGranted: nextVal,
             },
+            risk: e.risk.manualOverride
+              ? e.risk
+              : {
+                  ...e.risk,
+                  level: suggestRiskLevel(
+                    e.probability.level,
+                    e.consequence.overallLevel,
+                    nextVal
+                  ),
+                },
           };
         }
         return { ...e, [field]: nextVal };
@@ -479,19 +489,6 @@ export function EventSelectionView() {
       </div>
 
       <LatestNewsPanel compact title="Siste nyheter – bruk som grunnlag for hendelser" />
-
-      {project.events.length > 0 && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => setActiveSection("del2-skjema")}
-            className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-3 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
-          >
-            Gå videre til Digitalt analyseskjema
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      )}
     </div>
   );
 }

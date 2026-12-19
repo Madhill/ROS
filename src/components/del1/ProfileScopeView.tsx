@@ -19,7 +19,6 @@ import {
 import { fetchOrganizationFromOrgNumber } from "@/lib/websiteImporter";
 import { AnalysisMode, CustomThresholdMap, SizeProfile } from "@/types/ros";
 import {
-  ArrowRight,
   BookMarked,
   Building2,
   Globe,
@@ -46,7 +45,6 @@ export function ProfileScopeView() {
     project,
     updateProject,
     applyImportedOrganization,
-    setActiveSection,
     terms,
     showToast,
   } = useRos();
@@ -206,16 +204,6 @@ export function ProfileScopeView() {
         phase="Del 1: Sette rammer · Steg 1 av 4"
         title="Profil, modus og omfang"
         subtitle="Avklar om analysen gjelder en kommune eller en virksomhet, velg størrelsesprofil for konsekvensterskler, og dokumenter bakgrunn, mål og føringer."
-        rightSlot={
-          <button
-            type="button"
-            onClick={() => setActiveSection("del1-beskrivelse")}
-            className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
-          >
-            Neste: {terms.descriptionTitle}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        }
       />
 
       {/* Prominent Website & Object Import Banner */}
@@ -432,18 +420,6 @@ export function ProfileScopeView() {
           </div>
           <div>
             <label className="mb-1 block text-xs font-bold text-ax-text">
-              Tittel på ROS-analysen
-            </label>
-            <input
-              type="text"
-              value={profile.analysisTitle}
-              onChange={(e) => setProfileField("analysisTitle", e.target.value)}
-              placeholder="Helhetlig risiko- og sårbarhetsanalyse 2026–2030"
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ax-text">
               Tidsramme / planstrategisyklus
             </label>
             <input
@@ -463,22 +439,6 @@ export function ProfileScopeView() {
               value={profile.responsibleLead}
               onChange={(e) => setProfileField("responsibleLead", e.target.value)}
               placeholder="F.eks. Beredskapskoordinator / HMS-leder"
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ax-text">
-              {terms.populationLabel} (merknad)
-            </label>
-            <input
-              type="text"
-              value={profile.populationOrSizeNote}
-              onChange={(e) => setProfileField("populationOrSizeNote", e.target.value)}
-              placeholder={
-                profile.mode === "kommune"
-                  ? "F.eks. ca. 14 500 innbyggere"
-                  : "F.eks. 320 ansatte og 4 lokasjoner"
-              }
               className={inputClass}
             />
           </div>
@@ -606,13 +566,13 @@ export function ProfileScopeView() {
         <div className="space-y-4">
           <div>
             <label className="mb-1 block text-xs font-bold text-ax-text">
-              Bakgrunn og omfang
+              Bakgrunn, omfang og føringer
             </label>
             <textarea
-              rows={3}
+              rows={4}
               value={profile.background}
               onChange={(e) => setProfileField("background", e.target.value)}
-              placeholder="Beskriv hvorfor analysen gjennomføres eller revideres (f.eks. ny planstrategi, endringer i kunnskapsgrunnlag, klima, sikkerhetspolitikk eller funn etter øvelser)..."
+              placeholder="Beskriv hvorfor analysen gjennomføres, metodevalg, klimapåslag, hvilke samfunnsverdier og kriterier som legges til grunn, samt eventuelle avgrensninger..."
               className={inputClass}
             />
           </div>
@@ -626,19 +586,6 @@ export function ProfileScopeView() {
               value={profile.goals}
               onChange={(e) => setProfileField("goals", e.target.value)}
               placeholder="Definer overordnede mål og ambisjonsnivå for samfunnssikkerhetsarbeidet..."
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ax-text">
-              Føringer og avgrensninger
-            </label>
-            <textarea
-              rows={3}
-              value={profile.guidelines}
-              onChange={(e) => setProfileField("guidelines", e.target.value)}
-              placeholder="Beskriv metodevalg, hvilke samfunnsverdier og kriterier som legges til grunn, klimapåslag og hvordan resultatene skal presenteres..."
               className={inputClass}
             />
           </div>

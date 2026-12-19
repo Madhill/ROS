@@ -8,9 +8,11 @@ import {
   SOCIETAL_VALUE_GROUPS,
 } from "@/data/dsbReference";
 import {
+  ConsequenceEntry,
   ConsequenceScore,
   ConsequenceTypeKey,
   CustomThresholdMap,
+  OverallConsequenceLevel,
   ProbabilityLevel,
   RosEvent,
   RosProject,
@@ -68,6 +70,42 @@ export function suggestUncertaintyLevel(criteria: RosEvent["uncertainty"]["crite
   if (count === 0) return "Lav";
   if (count === 1) return "Middels";
   return "Høy";
+}
+
+export function hasAnyConsequenceScore(
+  entries: Record<ConsequenceTypeKey, ConsequenceEntry>
+): boolean {
+  return Object.values(entries).some((e) => (e?.score ?? 0) > 0);
+}
+
+export function suggestOverallConsequence(
+  entries: Record<ConsequenceTypeKey, ConsequenceEntry>
+): OverallConsequenceLevel {
+  const max = Math.max(0, ...Object.values(entries).map((e) => e?.score ?? 0));
+  return Math.min(5, Math.max(1, max)) as OverallConsequenceLevel;
+}
+
+export function getRiskMatrixHeatLevel(probLevel: number, consLevel: number): 1 | 2 | 3 | 4 | 5 {
+  const sum = probLevel + consLevel;
+  if (sum >= 9 || (consLevel === 5 && probLevel >= 4)) return 5;
+  if (sum >= 8 || (consLevel === 5 && probLevel >= 3) || (probLevel === 5 && consLevel >= 4)) {
+    return 4;
+  }
+  if (sum >= 6 || consLevel === 5) return 3;
+  if (sum >= 5) return 2;
+  return 1;
+}
+
+export function suggestRiskLevel(
+  probLevel: ProbabilityLevel,
+  consLevel: OverallConsequenceLevel,
+  takenForGranted: boolean
+): ThreeLevel {
+  if (takenForGranted) {
+    return consLevel >= 4 ? "Høy" : consLevel >= 2 ? "Middels" : "Lav";
+  }
+  const heat = getRiskMatrixHeatLevel(probLevel, consLevel);
+  return heat >= 4 ? "Høy" : heat >= 2 ? "Middels" : "Lav";
 }
 
 export function getActiveThresholds(
@@ -166,7 +204,6 @@ export function createEmptyEvent(number: number, name = "", category = "Annet"):
       aggravatingCharacteristics: "",
       affectedFunctions: [],
       cascadingEffects: "",
-      longTermImpact: "",
       governanceImpact: "",
       evacuationNeeded: false,
       evacuationDetails: "",
@@ -181,7 +218,6 @@ export function createEmptyEvent(number: number, name = "", category = "Annet"):
       annualProbabilityPercent: null,
       hundredYearProbabilityPercent: null,
       rationale: "",
-      transferability: "",
     },
     consequence: {
       entries: {
@@ -194,8 +230,9 @@ export function createEmptyEvent(number: number, name = "", category = "Annet"):
         direkteOkonomi: emptyEntry(),
         indirekteOkonomi: emptyEntry(),
       },
-      overallLevel: 3,
+      overallLevel: 1,
       overallRationale: "",
+      manualOverride: false,
     },
     uncertainty: {
       criteria: {
@@ -209,8 +246,9 @@ export function createEmptyEvent(number: number, name = "", category = "Annet"):
       rationale: "",
     },
     risk: {
-      level: "Middels",
+      level: "Lav",
       rationale: "",
+      manualOverride: false,
     },
     preventiveMeasures: [],
     mitigatingMeasures: [],
@@ -231,10 +269,8 @@ export function createBlankProject(): RosProject {
       analysisTitle: "Helhetlig risiko- og sårbarhetsanalyse",
       mode: "kommune",
       sizeProfile: "middels",
-      populationOrSizeNote: "",
       background: "",
       goals: "",
-      guidelines: "",
       timeframe: "4-årig planstrategisyklus (2026–2030)",
       responsibleLead: "",
       versionDate: today,
@@ -244,8 +280,6 @@ export function createBlankProject(): RosProject {
       geographyAndNature: "",
       demographics: "",
       criticalSupplyLines: "",
-      businessAndActivities: "",
-      totalDefense: "",
       externalFactors: "",
       knowledgeSources: structuredClone(DEFAULT_KNOWLEDGE_SOURCES),
     },
@@ -268,10 +302,10 @@ export interface ProgressSummary {
 
 export function isEventCompleted(event: RosEvent): boolean {
   return (
-    event.description.trim().length > 10 &&
-    event.vulnerability.overallSummary.trim().length > 5 &&
+    event.description.trim().length > 5 &&
+    (hasAnyConsequenceScore(event.consequence.entries) ||
+      event.consequence.overallRationale.trim().length > 5) &&
     (event.probability.takenForGranted || event.probability.rationale.trim().length > 5) &&
-    event.consequence.overallRationale.trim().length > 5 &&
     event.risk.rationale.trim().length > 5
   );
 }
@@ -282,8 +316,12 @@ export function computeProjectProgress(project: RosProject): ProgressSummary {
     project.profile.organizationName.trim().length > 0 && project.profile.goals.trim().length > 0;
   const d1Desc =
     project.description.geographyAndNature.trim().length > 0 ||
-    project.description.criticalSupplyLines.trim().length > 0;
-  const d1Funcs = project.criticalFunctions.filter((f) => f.active).length >= 5;
+    project.description.demographics.trim().length > 0 ||
+    project.description.criticalSupplyLines.trim().length > 0 ||
+    project.description.externalFactors.trim().length > 0;
+  const d1Funcs =
+    project.profile.organizationName.trim().length > 0 &&
+    project.criticalFunctions.some((f) => f.active);
   const d1Actors = project.actors.length >= 1;
   const del1Percent = Math.round(
     (((d1Profile ? 1 : 0) + (d1Desc ? 1 : 0) + (d1Funcs ? 1 : 0) + (d1Actors ? 1 : 0)) / 4) * 100

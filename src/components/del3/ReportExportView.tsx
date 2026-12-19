@@ -26,6 +26,13 @@ export function ReportExportView() {
       ? project.events.filter((e) => !e.exemptFromPublic)
       : project.events;
 
+  const visibleActions = project.actionPlan.filter((a) => {
+    if (reportVersion === "skjermet") return true;
+    if (!a.sourceEventId) return true;
+    const src = project.events.find((e) => e.id === a.sourceEventId);
+    return !src?.exemptFromPublic;
+  });
+
   const activeFunctions = project.criticalFunctions.filter((f) => f.active);
 
   const handlePrint = () => {
@@ -213,12 +220,28 @@ export function ReportExportView() {
 
           <div className="grid gap-3 pt-2 sm:grid-cols-2">
             {[
-              { label: "Geografi og naturforhold", val: project.description.geographyAndNature },
-              { label: "Demografi / bemanning", val: project.description.demographics },
-              { label: "Kritiske forsyningslinjer", val: project.description.criticalSupplyLines },
-              { label: "Næringsliv og objekter", val: project.description.businessAndActivities },
-              { label: "Totalforsvarsoppgaver", val: project.description.totalDefense },
-              { label: "Eksterne faktorer", val: project.description.externalFactors },
+              {
+                label: "Geografi, natur og klimaforhold",
+                val: project.description.geographyAndNature,
+              },
+              {
+                label:
+                  project.profile.mode === "kommune"
+                    ? "Befolkning, næringsliv og særlige objekter"
+                    : "Organisasjon, ansatte og særskilte objekter",
+                val: project.description.demographics,
+              },
+              {
+                label: "Kritiske forsyningslinjer og infrastruktur",
+                val: project.description.criticalSupplyLines,
+              },
+              {
+                label:
+                  project.profile.mode === "kommune"
+                    ? "Eksterne faktorer og totalforsvar"
+                    : "Eksterne avhengigheter og forsyningskjeder",
+                val: project.description.externalFactors,
+              },
             ]
               .filter((x) => x.val.trim().length > 0)
               .map((item) => (
@@ -286,7 +309,7 @@ export function ReportExportView() {
                 </thead>
                 <tbody>
                   {project.savedNews.map((n) => (
-                    <tr key={`rep-news-${n.url}`}>
+                    <tr key={`rep-news-${n.id}-${n.url}`}>
                       <td className="border border-ax-border px-2.5 py-1.5 font-semibold text-ax-text">
                         {n.title}
                       </td>
@@ -458,15 +481,43 @@ export function ReportExportView() {
                 </div>
 
                 {/* Vulnerability summary */}
-                <div className="rounded-[4px] border border-ax-border bg-ax-bg p-3 text-xs">
+                <div className="space-y-1.5 rounded-[4px] border border-ax-border bg-ax-bg p-3 text-xs">
                   <div className="font-bold text-ax-text">
                     Sårbarhetsvurdering (Samlet: {evt.vulnerability.overallLevel})
                   </div>
-                  <p className="mt-1 text-ax-text-subtle">
+                  <p className="text-ax-text-subtle">
                     {evt.vulnerability.overallSummary || evt.vulnerability.cascadingEffects || "—"}
                   </p>
+                  {evt.vulnerability.aggravatingCharacteristics && (
+                    <p className="text-[11px] text-ax-text-subtle">
+                      <strong className="text-ax-text">Forverrende særtrekk:</strong>{" "}
+                      {evt.vulnerability.aggravatingCharacteristics}
+                    </p>
+                  )}
+                  {evt.vulnerability.governanceImpact && (
+                    <p className="text-[11px] text-ax-text-subtle">
+                      <strong className="text-ax-text">Styrings- og krisehåndteringsevne:</strong>{" "}
+                      {evt.vulnerability.governanceImpact}
+                    </p>
+                  )}
+                  {evt.vulnerability.evacuationNeeded && (
+                    <p className="text-[11px] text-ax-text-subtle">
+                      <strong className="text-ax-text">Evakuering:</strong> Ja
+                      {evt.vulnerability.evacuationDetails
+                        ? ` – ${evt.vulnerability.evacuationDetails}`
+                        : ""}
+                    </p>
+                  )}
+                  {evt.vulnerability.publicWarningNeeded && (
+                    <p className="text-[11px] text-ax-text-subtle">
+                      <strong className="text-ax-text">Befolkningsvarsling:</strong> Ja
+                      {evt.vulnerability.publicWarningDetails
+                        ? ` – ${evt.vulnerability.publicWarningDetails}`
+                        : ""}
+                    </p>
+                  )}
                   {hitFnNames.length > 0 && (
-                    <p className="mt-1 text-[11px] text-ax-text-subtle">
+                    <p className="text-[11px] text-ax-text-subtle">
                       <strong className="text-ax-text">Berørte kritiske funksjoner:</strong>{" "}
                       {hitFnNames.join(", ")}
                     </p>
@@ -637,9 +688,11 @@ export function ReportExportView() {
           <h2 className="border-b border-ax-border pb-2 text-xl font-bold text-ax-text">
             4. Plan for oppfølging
           </h2>
-          {project.actionPlan.length === 0 ? (
+          {visibleActions.length === 0 ? (
             <p className="text-xs text-ax-text-subtle">
-              Ingen tiltak registrert i oppfølgingsplanen.
+              {project.actionPlan.length === 0
+                ? "Ingen tiltak registrert i oppfølgingsplanen."
+                : "Ingen offentlige tiltak tilgjengelig i denne versjonen (øvrige tiltak tilhører skjermede hendelser)."}
             </p>
           ) : (
             <table className="w-full border-collapse border border-ax-border text-left text-xs">
@@ -655,14 +708,7 @@ export function ReportExportView() {
                 </tr>
               </thead>
               <tbody>
-                {project.actionPlan
-                  .filter((a) => {
-                    if (reportVersion === "skjermet") return true;
-                    if (!a.sourceEventId) return true;
-                    const src = project.events.find((e) => e.id === a.sourceEventId);
-                    return !src?.exemptFromPublic;
-                  })
-                  .map((item) => (
+                {visibleActions.map((item) => (
                     <tr key={item.id}>
                       <td className="border border-ax-border px-2 py-1.5">
                         <div className="font-bold text-ax-text">{item.hovedmal}</div>

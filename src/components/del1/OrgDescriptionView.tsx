@@ -4,13 +4,13 @@ import React, { useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { LatestNewsPanel } from "@/components/news/LatestNewsPanel";
 import { Card, SectionHeader } from "@/components/ui/Badges";
-import { ArrowLeft, ArrowRight, CheckSquare, Plus, Square } from "lucide-react";
+import { CheckSquare, Plus, Square } from "lucide-react";
 
 const textareaClass =
   "w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-2 text-sm text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:ring-2 focus:ring-ax-blue/25 focus:outline-none";
 
 export function OrgDescriptionView() {
-  const { project, updateProject, setActiveSection, terms } = useRos();
+  const { project, updateProject, terms } = useRos();
   const { description } = project;
   const [newSourceName, setNewSourceName] = useState("");
   const [newSourceProvider, setNewSourceProvider] = useState("");
@@ -20,8 +20,6 @@ export function OrgDescriptionView() {
       | "geographyAndNature"
       | "demographics"
       | "criticalSupplyLines"
-      | "businessAndActivities"
-      | "totalDefense"
       | "externalFactors",
     value: string
   ) => {
@@ -90,15 +88,13 @@ export function OrgDescriptionView() {
       | "geographyAndNature"
       | "demographics"
       | "criticalSupplyLines"
-      | "businessAndActivities"
-      | "totalDefense"
       | "externalFactors";
     label: string;
     placeholder: string;
   }[] = [
     {
       key: "geographyAndNature",
-      label: "Geografi og naturforhold",
+      label: "Geografi, natur og klimaforhold",
       placeholder:
         "Beliggenhet, topografi, vassdrag, kystlinje, skred- og flomutsatte områder, klimaforhold og forventede klimaendringer...",
     },
@@ -106,12 +102,12 @@ export function OrgDescriptionView() {
       key: "demographics",
       label:
         project.profile.mode === "kommune"
-          ? "Demografi og bosettingsmønster"
-          : "Organisasjon, ansatte og brukere",
+          ? "Befolkning, næringsliv og særlige objekter"
+          : "Organisasjon, ansatte og særskilte objekter",
       placeholder:
         project.profile.mode === "kommune"
-          ? "Innbyggertall, alderssammensetning, sårbare grupper, institusjoner og sesongvariasjon (f.eks. turisme/hytter)..."
-          : "Antall ansatte, besøkende/kunder, skiftordninger, geografisk fordeling og særlig sårbare grupper...",
+          ? "Innbyggertall, alderssammensetning, sårbare grupper, storulykkevirksomheter, skoler, sykehus, fredet natur og kulturminner..."
+          : "Antall ansatte, besøkende/kunder, skiftordninger, særskilte bygg/anlegg, farlig gods og sårbare grupper...",
     },
     {
       key: "criticalSupplyLines",
@@ -120,22 +116,15 @@ export function OrgDescriptionView() {
         "Kraftforsyning, ekom/mobilnett, hovedveier, jernbane, vannverk, avløp, drivstoff og reservekraft...",
     },
     {
-      key: "businessAndActivities",
-      label: "Næringsliv, særskilte objekter og kulturverdier",
-      placeholder:
-        "Storulykkevirksomheter, farlig gods, sykehus, skoler, større arrangementer, fredet natur og kulturminner...",
-    },
-    {
-      key: "totalDefense",
-      label: "Totalforsvarsoppgaver og nasjonale verdier",
-      placeholder:
-        "Viktige nasjonale funksjoner, forsvarsinstallasjoner, sivil beskyttelse, mottak av evakuerte og samvirke i totalforsvaret...",
-    },
-    {
       key: "externalFactors",
-      label: `Eksterne faktorer utenfor ${terms.orgGen} grenser`,
+      label:
+        project.profile.mode === "kommune"
+          ? "Eksterne faktorer og totalforsvar"
+          : "Eksterne avhengigheter og forsyningskjeder",
       placeholder:
-        "Farlige stoffer i naboområder, strøm- og vannforsyning utenfra, hendelser i nabokommuner/utland eller svikt i globale forsyningskjeder...",
+        project.profile.mode === "kommune"
+          ? "Farlige stoffer i naboområder, strøm-/vannforsyning utenfra, hendelser i nabokommuner, viktige nasjonale funksjoner og totalforsvarsoppgaver..."
+          : "Avhengighet til eksterne strøm-, ekom- og vannleverandører, globale forsyningskjeder, nabovirksomheter og samvirke i totalforsvaret...",
     },
   ];
 
@@ -145,26 +134,6 @@ export function OrgDescriptionView() {
         phase="Del 1: Sette rammer · Steg 2 av 4"
         title={terms.descriptionTitle}
         subtitle={`Beskriv trekk ved ${terms.orgDef} som påvirker risiko og sårbarhet (DSB kap. 1.7), og dokumenter hvilke kunnskapskilder som er gjennomgått (Vedlegg 4).`}
-        rightSlot={
-          <>
-            <button
-              type="button"
-              onClick={() => setActiveSection("del1-profil")}
-              className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-4 py-2 text-sm font-bold text-ax-text hover:bg-ax-subtle"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Forrige
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSection("del1-funksjoner")}
-              className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
-            >
-              Neste: Kritiske funksjoner
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </>
-        }
       />
 
       <Card

@@ -171,7 +171,7 @@ export function getEventCauseConsequenceImages(
     tpl.consequences[0].fallbackCaption;
   const cons2 =
     event.consequence.overallRationale.trim() ||
-    event.vulnerability.longTermImpact.trim() ||
+    event.vulnerability.overallSummary.trim() ||
     tpl.consequences[1].fallbackCaption;
 
   return [

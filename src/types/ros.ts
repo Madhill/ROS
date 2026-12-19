@@ -38,13 +38,13 @@ export interface CustomThresholdMap {
 export interface RosProfile {
   organizationName: string;
   organizationNumber?: string;
-  analysisTitle: string;
+  analysisTitle?: string;
   mode: AnalysisMode;
   sizeProfile: SizeProfile;
-  populationOrSizeNote: string;
+  populationOrSizeNote?: string;
   background: string;
   goals: string;
-  guidelines: string;
+  guidelines?: string;
   timeframe: string;
   responsibleLead: string;
   versionDate: string;
@@ -65,8 +65,8 @@ export interface OrganizationDescription {
   geographyAndNature: string;
   demographics: string;
   criticalSupplyLines: string;
-  businessAndActivities: string;
-  totalDefense: string;
+  businessAndActivities?: string;
+  totalDefense?: string;
   externalFactors: string;
   knowledgeSources: KnowledgeSourceItem[];
 }
@@ -96,21 +96,18 @@ export interface RosActor {
   organization: string;
   category: ActorCategory;
   role: string;
-  phases: {
+  phases?: {
     del1: boolean;
     del2: boolean;
     del3: boolean;
   };
   status: "Invitert" | "Bekreftet" | "Deltatt";
-  notes: string;
 }
 
 export interface ConsequenceEntry {
   score: ConsequenceScore;
   rationale: string;
   helperData?: {
-    rowIndex?: number;
-    colIndex?: number;
     multiAreaBoost?: boolean;
   };
 }
@@ -143,7 +140,7 @@ export interface RosEvent {
     aggravatingCharacteristics: string;
     affectedFunctions: string[]; // IDs of CriticalFunction
     cascadingEffects: string;
-    longTermImpact: string;
+    longTermImpact?: string;
     governanceImpact: string;
     evacuationNeeded: boolean;
     evacuationDetails: string;
@@ -160,7 +157,7 @@ export interface RosEvent {
     annualProbabilityPercent: number | null;
     hundredYearProbabilityPercent: number | null;
     rationale: string;
-    transferability: string;
+    transferability?: string;
   };
 
   // 2.3.3 Konsekvensvurdering
@@ -168,6 +165,7 @@ export interface RosEvent {
     entries: Record<ConsequenceTypeKey, ConsequenceEntry>;
     overallLevel: OverallConsequenceLevel;
     overallRationale: string;
+    manualOverride?: boolean;
   };
 
   // 2.3.4 Usikkerhet
@@ -187,6 +185,7 @@ export interface RosEvent {
   risk: {
     level: ThreeLevel;
     rationale: string;
+    manualOverride?: boolean;
   };
 
   // 2.3.6 Mulige tiltak

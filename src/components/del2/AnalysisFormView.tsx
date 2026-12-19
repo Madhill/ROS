@@ -18,8 +18,10 @@ import {
   annualToHundredYearPercent,
   getProbabilityMeta,
   getThresholdTextForType,
-  hundredYearToAnnualPercent,
+  hasAnyConsequenceScore,
   probabilityLevelFromHundredYear,
+  suggestOverallConsequence,
+  suggestRiskLevel,
   suggestUncertaintyLevel,
 } from "@/lib/calculations";
 import {
@@ -27,6 +29,7 @@ import {
   ConsequenceTypeKey,
   OverallConsequenceLevel,
   ProbabilityLevel,
+  RosEvent,
   ThreeLevel,
   VulnerabilityLevel,
 } from "@/types/ros";
@@ -70,6 +73,7 @@ export function AnalysisFormView() {
     project,
     selectedEventId,
     setSelectedEventId,
+    updateProject,
     updateEvent,
     setActiveSection,
     activeFormStep,
@@ -159,8 +163,45 @@ export function AnalysisFormView() {
       currentEvent.mitigatingMeasures.length > 0,
   };
 
-  const patchEvent = (fn: (evt: typeof currentEvent) => typeof currentEvent) => {
+  const patchEvent = (fn: (evt: RosEvent) => RosEvent) => {
     updateEvent(currentEvent.id, fn);
+  };
+
+  const withAutoRisk = (ev: RosEvent): RosEvent => {
+    if (ev.risk.manualOverride) return ev;
+    return {
+      ...ev,
+      risk: {
+        ...ev.risk,
+        level: suggestRiskLevel(
+          ev.probability.level,
+          ev.consequence.overallLevel,
+          ev.probability.takenForGranted
+        ),
+      },
+    };
+  };
+
+  const updateEventIdentity = (patch: { number?: number; name?: string }) => {
+    updateProject((prev) => {
+      let nextLabel: string | null = null;
+      const nextEvents = prev.events.map((ev) => {
+        if (ev.id !== currentEvent.id) return ev;
+        const nextNum = patch.number ?? ev.number;
+        const nextName = patch.name ?? ev.name;
+        nextLabel = `${nextNum}. ${nextName}`;
+        return { ...ev, number: nextNum, name: nextName };
+      });
+      return {
+        ...prev,
+        events: nextEvents,
+        actionPlan: nextLabel
+          ? prev.actionPlan.map((a) =>
+              a.sourceEventId === currentEvent.id ? { ...a, sourceEventName: nextLabel! } : a
+            )
+          : prev.actionPlan,
+      };
+    });
   };
 
   const addFactor = () => {
@@ -210,45 +251,38 @@ export function AnalysisFormView() {
     }
     const p100 = annualToHundredYearPercent(parsed);
     const level = probabilityLevelFromHundredYear(p100);
-    patchEvent((e) => ({
-      ...e,
-      probability: {
-        ...e.probability,
-        takenForGranted: false,
-        annualProbabilityPercent: parsed,
-        hundredYearProbabilityPercent: p100,
-        level,
-      },
-    }));
-  };
-
-  const applyHundredYearQuick = (p100: number) => {
-    const annual = hundredYearToAnnualPercent(p100);
-    setCalcAnnualInput(String(annual));
-    const level = probabilityLevelFromHundredYear(p100);
-    patchEvent((e) => ({
-      ...e,
-      probability: {
-        ...e.probability,
-        takenForGranted: false,
-        annualProbabilityPercent: annual,
-        hundredYearProbabilityPercent: p100,
-        level,
-      },
-    }));
+    patchEvent((e) =>
+      withAutoRisk({
+        ...e,
+        probability: {
+          ...e.probability,
+          takenForGranted: false,
+          annualProbabilityPercent: parsed,
+          hundredYearProbabilityPercent: p100,
+          level,
+        },
+      })
+    );
   };
 
   const updateConsequenceScore = (key: ConsequenceTypeKey, score: ConsequenceScore) => {
-    patchEvent((e) => ({
-      ...e,
-      consequence: {
-        ...e.consequence,
-        entries: {
-          ...e.consequence.entries,
-          [key]: { ...e.consequence.entries[key], score },
+    patchEvent((e) => {
+      const nextEntries = {
+        ...e.consequence.entries,
+        [key]: { ...e.consequence.entries[key], score },
+      };
+      const nextOverall = e.consequence.manualOverride
+        ? e.consequence.overallLevel
+        : suggestOverallConsequence(nextEntries);
+      return withAutoRisk({
+        ...e,
+        consequence: {
+          ...e.consequence,
+          entries: nextEntries,
+          overallLevel: nextOverall,
         },
-      },
-    }));
+      });
+    });
   };
 
   const updateConsequenceRationale = (key: ConsequenceTypeKey, rationale: string) => {
@@ -305,20 +339,45 @@ export function AnalysisFormView() {
   };
 
   const removeMeasure = (kind: "preventive" | "mitigating", id: string) => {
-    patchEvent((e) => ({
-      ...e,
-      preventiveMeasures:
-        kind === "preventive"
-          ? e.preventiveMeasures.filter((m) => m.id !== id)
-          : e.preventiveMeasures,
-      mitigatingMeasures:
-        kind === "mitigating"
-          ? e.mitigatingMeasures.filter((m) => m.id !== id)
-          : e.mitigatingMeasures,
+    updateProject((prev) => ({
+      ...prev,
+      events: prev.events.map((e) => {
+        if (e.id !== currentEvent.id) return e;
+        return {
+          ...e,
+          preventiveMeasures:
+            kind === "preventive"
+              ? e.preventiveMeasures.filter((m) => m.id !== id)
+              : e.preventiveMeasures,
+          mitigatingMeasures:
+            kind === "mitigating"
+              ? e.mitigatingMeasures.filter((m) => m.id !== id)
+              : e.mitigatingMeasures,
+        };
+      }),
+      actionPlan: prev.actionPlan.filter(
+        (a) =>
+          !(
+            a.sourceMeasureId === id &&
+            a.status === "Ikke startet" &&
+            !a.ansvarlig.trim() &&
+            !a.frist.trim()
+          )
+      ),
     }));
   };
 
   const suggestedUncertainty = suggestUncertaintyLevel(currentEvent.uncertainty.criteria);
+  const suggestedConsequence = suggestOverallConsequence(currentEvent.consequence.entries);
+  const hasConsequenceScores = hasAnyConsequenceScore(currentEvent.consequence.entries);
+  const suggestedRisk = suggestRiskLevel(
+    currentEvent.probability.level,
+    currentEvent.consequence.overallLevel,
+    currentEvent.probability.takenForGranted
+  );
+  const activeAffectedCount = currentEvent.vulnerability.affectedFunctions.filter((id) =>
+    activeFunctions.some((f) => f.id === id)
+  ).length;
   const probMeta = getProbabilityMeta(currentEvent.probability.level);
 
   return (
@@ -437,7 +496,7 @@ export function AnalysisFormView() {
                 min={1}
                 value={currentEvent.number}
                 onChange={(e) =>
-                  patchEvent((ev) => ({ ...ev, number: Math.max(1, Number(e.target.value) || 1) }))
+                  updateEventIdentity({ number: Math.max(1, Number(e.target.value) || 1) })
                 }
                 className={`${inputClass} font-mono font-bold tabular`}
               />
@@ -449,7 +508,7 @@ export function AnalysisFormView() {
               <input
                 type="text"
                 value={currentEvent.name}
-                onChange={(e) => patchEvent((ev) => ({ ...ev, name: e.target.value }))}
+                onChange={(e) => updateEventIdentity({ name: e.target.value })}
                 className={`${inputClass} font-semibold`}
               />
             </div>
@@ -591,9 +650,19 @@ export function AnalysisFormView() {
                 <input
                   type="checkbox"
                   checked={currentEvent.securityCrisis}
-                  onChange={(e) =>
-                    patchEvent((ev) => ({ ...ev, securityCrisis: e.target.checked }))
-                  }
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    patchEvent((ev) =>
+                      withAutoRisk({
+                        ...ev,
+                        securityCrisis: checked,
+                        probability: {
+                          ...ev.probability,
+                          takenForGranted: checked,
+                        },
+                      })
+                    );
+                  }}
                   className="h-4 w-4 accent-ax-blue-btn"
                 />
                 Sikkerhetspolitisk krise / væpnet konflikt
@@ -673,8 +742,7 @@ export function AnalysisFormView() {
                   </p>
                 </div>
                 <span className="rounded-[4px] bg-ax-navy-fill px-2.5 py-0.5 font-mono text-xs font-bold text-white tabular">
-                  {currentEvent.vulnerability.affectedFunctions.length}/{activeFunctions.length}{" "}
-                  berørt
+                  {activeAffectedCount}/{activeFunctions.length} berørt
                 </span>
               </div>
 
@@ -706,41 +774,22 @@ export function AnalysisFormView() {
               </div>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ax-text">
-                  Følgehendelser og svikt i kritiske funksjoner
-                </label>
-                <textarea
-                  rows={4}
-                  value={currentEvent.vulnerability.cascadingEffects}
-                  onChange={(e) =>
-                    patchEvent((ev) => ({
-                      ...ev,
-                      vulnerability: { ...ev.vulnerability, cascadingEffects: e.target.value },
-                    }))
-                  }
-                  placeholder="Beskriv konkrete følgehendelser (f.eks. strømbrudd -> ekom-utfall etter 4 timer -> drivstoffpumper stopper)..."
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ax-text">
-                  Virkning av langvarig(e) bortfall på andre kritiske funksjoner
-                </label>
-                <textarea
-                  rows={4}
-                  value={currentEvent.vulnerability.longTermImpact}
-                  onChange={(e) =>
-                    patchEvent((ev) => ({
-                      ...ev,
-                      vulnerability: { ...ev.vulnerability, longTermImpact: e.target.value },
-                    }))
-                  }
-                  placeholder="Hvordan vil bortfall over flere døgn forplante seg til helse, vann, kommunikasjon og øvrige tjenester?"
-                  className={inputClass}
-                />
-              </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-ax-text">
+                Følgehendelser og langvarig bortfall
+              </label>
+              <textarea
+                rows={4}
+                value={currentEvent.vulnerability.cascadingEffects}
+                onChange={(e) =>
+                  patchEvent((ev) => ({
+                    ...ev,
+                    vulnerability: { ...ev.vulnerability, cascadingEffects: e.target.value },
+                  }))
+                }
+                placeholder="Beskriv konkrete følgehendelser (f.eks. strømbrudd -> ekom-utfall etter 4 timer -> drivstoffpumper stopper) og hvordan langvarig bortfall over flere døgn påvirker helse, vann og øvrige tjenester..."
+                className={inputClass}
+              />
             </div>
 
             <div>
@@ -781,18 +830,20 @@ export function AnalysisFormView() {
                   />
                   Medfører hendelsen behov for evakuering?
                 </label>
-                <textarea
-                  rows={2}
-                  value={currentEvent.vulnerability.evacuationDetails}
-                  onChange={(e) =>
-                    patchEvent((ev) => ({
-                      ...ev,
-                      vulnerability: { ...ev.vulnerability, evacuationDetails: e.target.value },
-                    }))
-                  }
-                  placeholder="Antall berørte, kapasitet i evakueringsplan/EPS og forpleining..."
-                  className="mt-2 w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-1.5 text-xs text-ax-text focus:border-ax-blue focus:outline-none"
-                />
+                {currentEvent.vulnerability.evacuationNeeded && (
+                  <textarea
+                    rows={2}
+                    value={currentEvent.vulnerability.evacuationDetails}
+                    onChange={(e) =>
+                      patchEvent((ev) => ({
+                        ...ev,
+                        vulnerability: { ...ev.vulnerability, evacuationDetails: e.target.value },
+                      }))
+                    }
+                    placeholder="Antall berørte, kapasitet i evakueringsplan/EPS og forpleining..."
+                    className="mt-2 w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-1.5 text-xs text-ax-text focus:border-ax-blue focus:outline-none"
+                  />
+                )}
               </div>
 
               <div className="rounded-[8px] border border-ax-border bg-ax-bg p-4">
@@ -813,21 +864,23 @@ export function AnalysisFormView() {
                   />
                   Behov for umiddelbar befolkningsvarsling?
                 </label>
-                <textarea
-                  rows={2}
-                  value={currentEvent.vulnerability.publicWarningDetails}
-                  onChange={(e) =>
-                    patchEvent((ev) => ({
-                      ...ev,
-                      vulnerability: {
-                        ...ev.vulnerability,
-                        publicWarningDetails: e.target.value,
-                      },
-                    }))
-                  }
-                  placeholder="Vurdering av rask varsling (politiet har ansvar ved fare for liv og helse) og egne varslingskanaler..."
-                  className="mt-2 w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-1.5 text-xs text-ax-text focus:border-ax-blue focus:outline-none"
-                />
+                {currentEvent.vulnerability.publicWarningNeeded && (
+                  <textarea
+                    rows={2}
+                    value={currentEvent.vulnerability.publicWarningDetails}
+                    onChange={(e) =>
+                      patchEvent((ev) => ({
+                        ...ev,
+                        vulnerability: {
+                          ...ev.vulnerability,
+                          publicWarningDetails: e.target.value,
+                        },
+                      }))
+                    }
+                    placeholder="Vurdering av rask varsling (politiet har ansvar ved fare for liv og helse) og egne varslingskanaler..."
+                    className="mt-2 w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-1.5 text-xs text-ax-text focus:border-ax-blue focus:outline-none"
+                  />
+                )}
               </div>
             </div>
 
@@ -890,10 +943,12 @@ export function AnalysisFormView() {
                 type="checkbox"
                 checked={currentEvent.probability.takenForGranted}
                 onChange={(e) =>
-                  patchEvent((ev) => ({
-                    ...ev,
-                    probability: { ...ev.probability, takenForGranted: e.target.checked },
-                  }))
+                  patchEvent((ev) =>
+                    withAutoRisk({
+                      ...ev,
+                      probability: { ...ev.probability, takenForGranted: e.target.checked },
+                    })
+                  )
                 }
                 className="mt-0.5 h-4 w-4 accent-ax-warn-dot"
               />
@@ -926,12 +981,20 @@ export function AnalysisFormView() {
                   <button
                     key={item.level}
                     type="button"
-                    onClick={() =>
-                      patchEvent((ev) => ({
-                        ...ev,
-                        probability: { ...ev.probability, level: item.level as ProbabilityLevel },
-                      }))
-                    }
+                    onClick={() => {
+                      setCalcAnnualInput("");
+                      patchEvent((ev) =>
+                        withAutoRisk({
+                          ...ev,
+                          probability: {
+                            ...ev.probability,
+                            level: item.level as ProbabilityLevel,
+                            annualProbabilityPercent: null,
+                            hundredYearProbabilityPercent: null,
+                          },
+                        })
+                      );
+                    }}
                     className={`rounded-[8px] border p-3 text-left transition ${
                       selected
                         ? "border-ax-blue bg-ax-blue-soft ring-1 ring-ax-blue"
@@ -1025,53 +1088,27 @@ export function AnalysisFormView() {
                       {row.hundredYear.toString().replace(".", ",")}%/100 år
                     </button>
                   ))}
-                  <button
-                    type="button"
-                    onClick={() => applyHundredYearQuick(20)}
-                    className="rounded-[6px] border-2 border-ax-blue bg-ax-surface px-3 py-1.5 font-mono text-xs font-bold text-ax-blue hover:bg-ax-blue-soft"
-                  >
-                    DSB Skred-eksempel: 20%/100 år
-                  </button>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ax-text">
-                Begrunnelse for sannsynlighetsvurdering
-              </label>
-              <textarea
-                rows={4}
-                value={currentEvent.probability.rationale}
-                onChange={(e) =>
-                  patchEvent((ev) => ({
-                    ...ev,
-                    probability: { ...ev.probability, rationale: e.target.value },
-                  }))
-                }
-                placeholder="Vis til statistikk, erfaringer, forutsetninger, eksisterende barrierer og eventuelt klimapåslag..."
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ax-text">
-                Vurdering av overførbarhet ({terms.transferabilityQuestion})
-              </label>
-              <textarea
-                rows={4}
-                value={currentEvent.probability.transferability}
-                onChange={(e) =>
-                  patchEvent((ev) => ({
-                    ...ev,
-                    probability: { ...ev.probability, transferability: e.target.value },
-                  }))
-                }
-                placeholder="Vurder om tilsvarende hendelser kan skje andre steder og om dette scenarioet utgjør verstefall..."
-                className={inputClass}
-              />
-            </div>
+          <div className="mt-5">
+            <label className="mb-1 block text-xs font-bold text-ax-text">
+              Begrunnelse for sannsynlighetsvurdering (inkl. forutsetninger og overførbarhet)
+            </label>
+            <textarea
+              rows={4}
+              value={currentEvent.probability.rationale}
+              onChange={(e) =>
+                patchEvent((ev) => ({
+                  ...ev,
+                  probability: { ...ev.probability, rationale: e.target.value },
+                }))
+              }
+              placeholder="Vis til statistikk, erfaringer, eksisterende barrierer, eventuelt klimapåslag og om tilsvarende hendelser kan inntreffe andre steder..."
+              className={inputClass}
+            />
           </div>
         </Card>
       )}
@@ -1182,22 +1219,35 @@ export function AnalysisFormView() {
                             title={def.label}
                             initialMultiAreaBoost={entry.helperData?.multiAreaBoost}
                             onApply={(score, note, multiAreaBoost) => {
-                              patchEvent((ev) => ({
-                                ...ev,
-                                consequence: {
-                                  ...ev.consequence,
-                                  entries: {
-                                    ...ev.consequence.entries,
-                                    [typeKey]: {
-                                      score,
-                                      rationale: entry.rationale
-                                        ? `${entry.rationale} (${note})`
-                                        : note,
-                                      helperData: { multiAreaBoost },
-                                    },
+                              patchEvent((ev) => {
+                                const cleaned = entry.rationale
+                                  .replace(/\s*\((?:≤|>|\d|Utbredelse|Verneverdige|Fredete)[^)]*\)\s*$/u, "")
+                                  .trim();
+                                const nextRationale = !cleaned
+                                  ? note
+                                  : cleaned.includes(note)
+                                  ? cleaned
+                                  : `${cleaned} (${note})`;
+                                const nextEntries = {
+                                  ...ev.consequence.entries,
+                                  [typeKey]: {
+                                    score,
+                                    rationale: nextRationale,
+                                    helperData: { multiAreaBoost },
                                   },
-                                },
-                              }));
+                                };
+                                const nextOverall = ev.consequence.manualOverride
+                                  ? ev.consequence.overallLevel
+                                  : suggestOverallConsequence(nextEntries);
+                                return withAutoRisk({
+                                  ...ev,
+                                  consequence: {
+                                    ...ev.consequence,
+                                    entries: nextEntries,
+                                    overallLevel: nextOverall,
+                                  },
+                                });
+                              });
                               setOpenHelperKey(null);
                               showToast(
                                 `Satt ${def.shortLabel} til kategori ${score} (${CONSEQUENCE_LABELS[score]}).`,
@@ -1222,8 +1272,34 @@ export function AnalysisFormView() {
                     Samlet vurdering av konsekvens (svært lav til svært høy)
                   </label>
                   <p className="text-[11px] text-ax-text-subtle">
-                    Brukes som standardplassering på X-aksen i 5×5 risikomatrise («Samlet
-                    konsekvens»).
+                    Beregnet fra delskår:{" "}
+                    <strong className="font-mono text-ax-text">
+                      {suggestedConsequence}: {OVERALL_CONSEQUENCE_LABELS[suggestedConsequence]}
+                    </strong>
+                    {currentEvent.consequence.manualOverride && (
+                      <>
+                        {" "}
+                        · Manuelt overstyrt.{" "}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            patchEvent((ev) =>
+                              withAutoRisk({
+                                ...ev,
+                                consequence: {
+                                  ...ev.consequence,
+                                  overallLevel: suggestedConsequence,
+                                  manualOverride: false,
+                                },
+                              })
+                            )
+                          }
+                          className="font-bold text-ax-blue underline"
+                        >
+                          Bruk beregnet
+                        </button>
+                      </>
+                    )}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -1232,10 +1308,16 @@ export function AnalysisFormView() {
                       key={lvl}
                       type="button"
                       onClick={() =>
-                        patchEvent((ev) => ({
-                          ...ev,
-                          consequence: { ...ev.consequence, overallLevel: lvl },
-                        }))
+                        patchEvent((ev) =>
+                          withAutoRisk({
+                            ...ev,
+                            consequence: {
+                              ...ev.consequence,
+                              overallLevel: lvl,
+                              manualOverride: lvl !== suggestedConsequence,
+                            },
+                          })
+                        )
                       }
                       className={`rounded-[6px] border-2 px-3.5 py-1.5 font-mono text-xs font-bold tabular transition sm:text-sm ${
                         currentEvent.consequence.overallLevel === lvl
@@ -1402,6 +1484,38 @@ export function AnalysisFormView() {
           </div>
 
           <div className="mb-4">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-ax-border bg-ax-bg px-3.5 py-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-ax-text-subtle">
+                  DSB-forslag (sannsynlighet × konsekvens):
+                </span>
+                <LevelBadge level={suggestedRisk} size="xs" />
+                {currentEvent.risk.manualOverride && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      patchEvent((ev) => ({
+                        ...ev,
+                        risk: {
+                          ...ev.risk,
+                          level: suggestedRisk,
+                          manualOverride: false,
+                        },
+                      }))
+                    }
+                    className="ml-1 font-bold text-ax-blue underline"
+                  >
+                    Bruk DSB-forslag
+                  </button>
+                )}
+              </div>
+              {!hasConsequenceScores && (
+                <span className="text-[11px] font-semibold text-ax-warn-text">
+                  Tips: Ingen av de 8 konsekvensskårene i 2.2.4 er satt over 0 ennå.
+                </span>
+              )}
+            </div>
+
             <div className="mb-2 text-xs font-bold text-ax-text">
               Samlet risikonivå (Lav – Middels – Høy)
             </div>
@@ -1421,7 +1535,11 @@ export function AnalysisFormView() {
                     onClick={() =>
                       patchEvent((ev) => ({
                         ...ev,
-                        risk: { ...ev.risk, level: lvl },
+                        risk: {
+                          ...ev.risk,
+                          level: lvl,
+                          manualOverride: lvl !== suggestedRisk,
+                        },
                       }))
                     }
                     className={`rounded-[8px] border p-4 text-left transition ${
@@ -1646,9 +1764,21 @@ export function AnalysisFormView() {
                     key={opt.level}
                     type="button"
                     onClick={() =>
-                      patchEvent((ev) => ({
-                        ...ev,
-                        controllability: { ...ev.controllability, level: opt.level },
+                      updateProject((prev) => ({
+                        ...prev,
+                        events: prev.events.map((ev) =>
+                          ev.id === currentEvent.id
+                            ? {
+                                ...ev,
+                                controllability: { ...ev.controllability, level: opt.level },
+                              }
+                            : ev
+                        ),
+                        actionPlan: prev.actionPlan.map((a) =>
+                          a.sourceEventId === currentEvent.id
+                            ? { ...a, styrbarhet: opt.level }
+                            : a
+                        ),
                       }))
                     }
                     className={`rounded-[8px] border p-4 text-left transition ${

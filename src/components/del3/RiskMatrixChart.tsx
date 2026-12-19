@@ -9,7 +9,9 @@ import {
 } from "@/data/dsbReference";
 import {
   getEventConsequenceScoreForFilter,
+  getRiskMatrixHeatLevel,
   getThresholdTextForType,
+  hasAnyConsequenceScore,
 } from "@/lib/calculations";
 import {
   ConsequenceScore,
@@ -39,20 +41,19 @@ const COLS_ASC: (1 | 2 | 3 | 4 | 5)[] = [1, 2, 3, 4, 5];
  * Aksel accessible green/yellow/orange/red matrix cells across light, dark, and print.
  */
 function getCellBg(probLevel: number, consLevel: number): string {
-  const sum = probLevel + consLevel;
-  if (sum >= 9 || (consLevel === 5 && probLevel >= 4)) {
-    return "bg-ax-heat-5-bg border-ax-heat-5-border";
+  const heat = getRiskMatrixHeatLevel(probLevel, consLevel);
+  switch (heat) {
+    case 5:
+      return "bg-ax-heat-5-bg border-ax-heat-5-border";
+    case 4:
+      return "bg-ax-heat-4-bg border-ax-heat-4-border";
+    case 3:
+      return "bg-ax-heat-3-bg border-ax-heat-3-border";
+    case 2:
+      return "bg-ax-heat-2-bg border-ax-heat-2-border";
+    default:
+      return "bg-ax-heat-1-bg border-ax-heat-1-border";
   }
-  if (sum >= 8 || (consLevel === 5 && probLevel >= 3) || (probLevel === 5 && consLevel >= 4)) {
-    return "bg-ax-heat-4-bg border-ax-heat-4-border";
-  }
-  if (sum >= 6 || consLevel === 5) {
-    return "bg-ax-heat-3-bg border-ax-heat-3-border";
-  }
-  if (sum >= 5) {
-    return "bg-ax-heat-2-bg border-ax-heat-2-border";
-  }
-  return "bg-ax-heat-1-bg border-ax-heat-1-border";
 }
 
 export function RiskMatrixChart({
@@ -88,7 +89,12 @@ export function RiskMatrixChart({
     const zero: RosEvent[] = [];
 
     for (const evt of events) {
-      const cons = getEventConsequenceScoreForFilter(evt, filter);
+      const isUnscoredOverall =
+        filter === "overall" &&
+        !hasAnyConsequenceScore(evt.consequence.entries) &&
+        !evt.consequence.manualOverride &&
+        !evt.consequence.overallRationale.trim();
+      const cons = isUnscoredOverall ? 0 : getEventConsequenceScoreForFilter(evt, filter);
       if (evt.probability.takenForGranted) {
         tfg.push({ event: evt, cons });
       } else if (cons === 0) {
