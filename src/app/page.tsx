@@ -1,5 +1,10 @@
-import { RosWorkspace } from "@/components/RosWorkspace";
+import { WorkspacePage } from "@/components/RosWorkspace";
+import { OverviewView } from "@/components/views/OverviewView";
 
 export default function HomePage() {
-  return <RosWorkspace />;
+  return (
+    <WorkspacePage instantRender>
+      <OverviewView />
+    </WorkspacePage>
+  );
 }

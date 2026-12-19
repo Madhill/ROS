@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   getRedirectResult,
   onAuthStateChanged,
@@ -10,14 +10,38 @@ import {
   User,
 } from "firebase/auth";
 import { createGoogleProvider, getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+import { AnalysisMode } from "@/types/ros";
+
+const LOCAL_ACCOUNT_KEY = "helhetlig-ros-free-account-v1";
+
+export interface AccountUser {
+  displayName: string | null;
+  email: string | null;
+  photoURL?: string | null;
+  organization?: string;
+  mode?: AnalysisMode;
+  provider: "google" | "local";
+  createdAt?: string;
+}
+
+export interface FreeAccountInput {
+  displayName: string;
+  email: string;
+  organization?: string;
+  mode?: AnalysisMode;
+}
 
 interface AuthContextValue {
-  user: User | null;
+  user: AccountUser | null;
   loading: boolean;
   configured: boolean;
   error: string | null;
   clearError: () => void;
-  signInWithGoogle: () => Promise<void>;
+  accountModalOpen: boolean;
+  openAccountModal: () => void;
+  closeAccountModal: () => void;
+  registerFreeAccount: (input: FreeAccountInput) => AccountUser;
+  signInWithGoogle: () => Promise<boolean>;
   signOutUser: () => Promise<void>;
 }
 
@@ -44,14 +68,43 @@ function mapFirebaseAuthError(err: unknown): string {
     case "auth/popup-blocked":
       return "Nettleseren blokkerte påloggingsvinduet. Prøver omdirigering…";
     default:
-      return "Kunne ikke fullføre Google-innlogging. Kontroller Firebase-oppsettet og prøv igjen.";
+      return "Kunne ikke fullføre Google-innlogging. Du kan opprette gratis konto direkte med navn og e-post nedenfor.";
   }
 }
 
+function firebaseUserToAccount(fbUser: User): AccountUser {
+  return {
+    displayName: fbUser.displayName,
+    email: fbUser.email,
+    photoURL: fbUser.photoURL,
+    provider: "google",
+  };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [localUser, setLocalUser] = useState<AccountUser | null>(null);
   const [loading, setLoading] = useState<boolean>(isFirebaseConfigured);
   const [error, setError] = useState<string | null>(null);
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
+
+  // Hydrate saved free account from localStorage
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(LOCAL_ACCOUNT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as AccountUser;
+        if (parsed && (parsed.email || parsed.displayName)) {
+          setLocalUser({
+            ...parsed,
+            provider: "local",
+          });
+        }
+      }
+    } catch {
+      // Ignore invalid local account data
+    }
+  }, []);
 
   useEffect(() => {
     const auth = getFirebaseAuth();
@@ -67,7 +120,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const unsubscribe = onAuthStateChanged(
       auth,
       (nextUser) => {
-        setUser(nextUser);
+        setFirebaseUser(nextUser);
         setLoading(false);
       },
       (err) => {
@@ -80,12 +133,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const clearError = useCallback(() => setError(null), []);
+  const openAccountModal = useCallback(() => {
+    setError(null);
+    setAccountModalOpen(true);
+  }, []);
+  const closeAccountModal = useCallback(() => {
+    setError(null);
+    setAccountModalOpen(false);
+  }, []);
 
-  const signInWithGoogle = useCallback(async () => {
+  const registerFreeAccount = useCallback((input: FreeAccountInput): AccountUser => {
+    const created: AccountUser = {
+      displayName: input.displayName.trim(),
+      email: input.email.trim(),
+      organization: input.organization?.trim() || undefined,
+      mode: input.mode,
+      provider: "local",
+      createdAt: new Date().toISOString(),
+    };
+    setLocalUser(created);
+    setError(null);
+    try {
+      window.localStorage.setItem(LOCAL_ACCOUNT_KEY, JSON.stringify(created));
+    } catch {
+      // Storage unavailable
+    }
+    return created;
+  }, []);
+
+  const signInWithGoogle = useCallback(async (): Promise<boolean> => {
     const auth = getFirebaseAuth();
     if (!auth) {
-      setError("Firebase Authentication er ikke konfigurert i .env.local ennå.");
-      return;
+      setAccountModalOpen(true);
+      return false;
     }
 
     setError(null);
@@ -94,6 +174,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     try {
       await signInWithPopup(auth, provider);
+      setAccountModalOpen(false);
+      return true;
     } catch (err) {
       const code =
         typeof err === "object" && err !== null && "code" in err
@@ -102,28 +184,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (code === "auth/popup-blocked") {
         try {
           await signInWithRedirect(auth, provider);
-          return;
+          return true;
         } catch (redirectErr) {
           setError(mapFirebaseAuthError(redirectErr));
         }
       } else {
         setError(mapFirebaseAuthError(err));
       }
+      return false;
     } finally {
       setLoading(false);
     }
   }, []);
 
   const signOutUser = useCallback(async () => {
-    const auth = getFirebaseAuth();
-    if (!auth) return;
     setError(null);
+    setLocalUser(null);
+    try {
+      window.localStorage.removeItem(LOCAL_ACCOUNT_KEY);
+    } catch {
+      // Ignore storage error
+    }
+    const auth = getFirebaseAuth();
+    if (!auth || !firebaseUser) return;
     try {
       await signOut(auth);
     } catch (err) {
       setError(mapFirebaseAuthError(err));
     }
-  }, []);
+  }, [firebaseUser]);
+
+  const user = useMemo<AccountUser | null>(() => {
+    if (firebaseUser) return firebaseUserToAccount(firebaseUser);
+    return localUser;
+  }, [firebaseUser, localUser]);
 
   return (
     <AuthContext.Provider
@@ -133,6 +227,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         configured: isFirebaseConfigured,
         error,
         clearError,
+        accountModalOpen,
+        openAccountModal,
+        closeAccountModal,
+        registerFreeAccount,
         signInWithGoogle,
         signOutUser,
       }}

@@ -72,12 +72,15 @@ export function AnalysisFormView() {
     setSelectedEventId,
     updateEvent,
     setActiveSection,
+    activeFormStep,
+    setActiveFormStep,
     syncMeasuresToActionPlan,
     terms,
     showToast,
   } = useRos();
 
-  const [activeTab, setActiveTab] = useState<FormTabId>("beskrivelse");
+  const activeTab: FormTabId = activeFormStep;
+  const setActiveTab = setActiveFormStep;
   const [newFactor, setNewFactor] = useState("");
   const [newPreventive, setNewPreventive] = useState("");
   const [newPreventiveType, setNewPreventiveType] = useState<
@@ -374,39 +377,46 @@ export function AnalysisFormView() {
           </div>
         </div>
 
-        {/* 7-Step Tabs with Aksel active state & completion dots */}
-        <div className="mt-3 flex gap-1.5 overflow-x-auto border-t border-ax-subtle pt-3 pb-0.5">
-          {FORM_TABS.map((tab) => {
+        {/* 7-Step Horizontal Sub-Page Bar */}
+        <div className="mt-3 flex items-center gap-1 overflow-x-auto border-t border-ax-subtle pt-3 pb-0.5">
+          {FORM_TABS.map((tab, idx) => {
             const active = tab.id === activeTab;
             const done = tabDone[tab.id];
             return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-[6px] border-2 px-3.5 py-2.5 text-xs font-bold transition sm:text-sm ${
-                  active
-                    ? "border-ax-blue bg-ax-blue-btn text-white"
-                    : "border-ax-border bg-ax-bg text-ax-text hover:border-ax-blue hover:bg-ax-blue-soft"
-                }`}
-              >
-                <span
-                  className={`inline-flex h-4 w-4 items-center justify-center rounded font-mono text-[10px] font-bold ${
-                    active ? "bg-white text-[#0067C5]" : "bg-ax-subtle text-ax-text-subtle"
+              <React.Fragment key={tab.id}>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-[6px] border-2 px-3 py-2 text-xs font-bold transition sm:text-[13px] ${
+                    active
+                      ? "border-ax-blue bg-ax-blue-btn text-white"
+                      : "border-ax-border bg-ax-bg text-ax-text hover:border-ax-blue hover:bg-ax-blue-soft"
                   }`}
                 >
-                  {tab.short}
-                </span>
-                <span>{tab.label}</span>
-                {done && (
                   <span
-                    className={`h-2 w-2 rounded-full ${
-                      active ? "bg-[#CCF1D6]" : "bg-ax-success-dot"
+                    className={`inline-flex h-4 w-4 items-center justify-center rounded font-mono text-[10px] font-bold ${
+                      active ? "bg-white text-[#0067C5]" : "bg-ax-subtle text-ax-text-subtle"
                     }`}
-                    title="Fane har registrerte data"
+                  >
+                    {tab.short}
+                  </span>
+                  <span>{tab.label}</span>
+                  {done && (
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        active ? "bg-[#CCF1D6]" : "bg-ax-success-dot"
+                      }`}
+                      title="Underside har registrerte data"
+                    />
+                  )}
+                </button>
+                {idx < FORM_TABS.length - 1 && (
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0 text-ax-text-subtle/60"
                   />
                 )}
-              </button>
+              </React.Fragment>
             );
           })}
         </div>
@@ -1675,18 +1685,27 @@ export function AnalysisFormView() {
         </div>
       )}
 
-      {/* Step Footer Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-ax-border bg-ax-surface px-4 py-3.5">
-        <button
-          type="button"
-          disabled={tabIndex <= 0}
-          onClick={() => setActiveTab(FORM_TABS[tabIndex - 1].id)}
-          className="rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-4 py-2.5 text-sm font-bold text-ax-text hover:bg-ax-subtle disabled:opacity-40"
-        >
-          ← Forrige fane
-        </button>
+      {/* Horizontal Sub-Page Footer Navigation */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border-2 border-ax-border-strong bg-ax-surface px-5 py-4 shadow-2xs">
+        {tabIndex > 0 ? (
+          <button
+            type="button"
+            onClick={() => setActiveTab(FORM_TABS[tabIndex - 1].id)}
+            className="rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-4 py-2.5 text-sm font-bold text-ax-text hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue"
+          >
+            ← Forrige: 2.2.{tabIndex} {FORM_TABS[tabIndex - 1].label}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setActiveSection("del2-hendelser")}
+            className="rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-4 py-2.5 text-sm font-bold text-ax-text hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue"
+          >
+            ← Forrige: 2.1 Utvalg av hendelser
+          </button>
+        )}
         <div className="font-mono text-xs text-ax-text-subtle">
-          Fane {tabIndex + 1}/{FORM_TABS.length}:{" "}
+          Underside 2.2.{tabIndex + 1} av 2.2.{FORM_TABS.length}:{" "}
           <strong className="font-sans text-ax-text">{FORM_TABS[tabIndex].label}</strong>
         </div>
         {tabIndex < FORM_TABS.length - 1 ? (
@@ -1695,16 +1714,16 @@ export function AnalysisFormView() {
             onClick={() => setActiveTab(FORM_TABS[tabIndex + 1].id)}
             className="inline-flex items-center gap-1.5 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
           >
-            Neste: {FORM_TABS[tabIndex + 1].label} →
+            Neste: 2.2.{tabIndex + 2} {FORM_TABS[tabIndex + 1].label} →
           </button>
         ) : (
           <button
             type="button"
-            onClick={() => setActiveSection("del3-dashbord")}
+            onClick={() => setActiveSection("del3")}
             className="inline-flex items-center gap-2 rounded-[6px] bg-[#06893A] px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-[#056e2e]"
           >
             <CheckCircle2 className="h-4 w-4" />
-            Fullfør til Del 3: Sammenstilling
+            Fullfør til Del 3: Sammenstilling →
           </button>
         )}
       </div>

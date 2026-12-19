@@ -276,14 +276,28 @@ export interface RosProject {
   savedNews?: RosNewsItem[];
 }
 
+export type FormStepId =
+  | "beskrivelse"
+  | "sarbarhet"
+  | "sannsynlighet"
+  | "konsekvens"
+  | "usikkerhet"
+  | "risiko"
+  | "tiltak";
+
+export type PhaseId = "oversikt" | "del1" | "del2" | "del3";
+
 export type NavSectionId =
   | "oversikt"
+  | "del1"
   | "del1-profil"
   | "del1-beskrivelse"
   | "del1-funksjoner"
   | "del1-aktorer"
+  | "del2"
   | "del2-hendelser"
   | "del2-skjema"
+  | "del3"
   | "del3-dashbord"
   | "del3-sloyfe"
   | "del3-matriser"

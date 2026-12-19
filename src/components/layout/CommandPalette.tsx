@@ -48,7 +48,7 @@ export function CommandPalette({
     terms,
   } = useRos();
   const { theme, toggleTheme } = useTheme();
-  const { user, configured, signInWithGoogle, signOutUser } = useAuth();
+  const { user, openAccountModal, signOutUser } = useAuth();
 
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -64,7 +64,8 @@ export function CommandPalette({
 
   const items = useMemo<CommandItem[]>(() => {
     const navItems: { id: NavSectionId; title: string; subtitle: string }[] = [
-      { id: "oversikt", title: "Oversikt og arbeidsflyt", subtitle: "Startside" },
+      { id: "oversikt", title: "Oversikt og arbeidsflyt", subtitle: "Horisontal prosessoversikt" },
+      { id: "del1", title: "Del 1: Sette rammer (oversiktsside)", subtitle: "Del 1 · Egen side" },
       { id: "del1-profil", title: "1.1 Profil og omfang", subtitle: "Del 1: Sette rammer" },
       {
         id: "del1-beskrivelse",
@@ -74,6 +75,11 @@ export function CommandPalette({
       { id: "del1-funksjoner", title: "1.3 Kritiske funksjoner", subtitle: "Del 1: Sette rammer" },
       { id: "del1-aktorer", title: "1.4 Aktører og involvering", subtitle: "Del 1: Sette rammer" },
       {
+        id: "del2",
+        title: "Del 2: Gjennomføre helhetlig ROS (oversiktsside)",
+        subtitle: "Del 2 · Egen side",
+      },
+      {
         id: "del2-hendelser",
         title: "2.1 Utvalg av hendelser",
         subtitle: "Del 2: Gjennomføre ROS",
@@ -82,6 +88,11 @@ export function CommandPalette({
         id: "del2-skjema",
         title: "2.2 Digitalt analyseskjema",
         subtitle: "Del 2: Gjennomføre ROS",
+      },
+      {
+        id: "del3",
+        title: "Del 3: Sammenstilling og oppfølging (oversiktsside)",
+        subtitle: "Del 3 · Egen side",
       },
       {
         id: "del3-dashbord",
@@ -168,7 +179,7 @@ export function CommandPalette({
             {
               id: "act-logout",
               group: "Handlinger" as const,
-              title: "Logg ut av Google-konto",
+              title: "Logg ut av konto",
               subtitle: user.email || user.displayName || "Aktiv sesjon",
               icon: LogOut,
               onRun: () => {
@@ -177,21 +188,19 @@ export function CommandPalette({
               },
             },
           ]
-        : configured
-        ? [
+        : [
             {
-              id: "act-login",
+              id: "act-signup",
               group: "Handlinger" as const,
-              title: "Logg inn med Google",
-              subtitle: "Autentiser deg via Firebase Authentication",
+              title: "Opprett gratis konto",
+              subtitle: "Gratis tilgang til hele Helhetlig ROS-tjenesten",
               icon: LogIn,
               onRun: () => {
-                void signInWithGoogle();
                 onClose();
+                openAccountModal();
               },
             },
-          ]
-        : []),
+          ]),
       {
         id: "act-mode",
         group: "Handlinger",
@@ -252,8 +261,7 @@ export function CommandPalette({
     theme,
     toggleTheme,
     user,
-    configured,
-    signInWithGoogle,
+    openAccountModal,
     signOutUser,
     setActiveSection,
     openEventForm,

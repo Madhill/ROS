@@ -1,7 +1,13 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { PRESET_THRESHOLDS } from "@/data/dsbReference";
+import {
+  getFormStepPath,
+  resolveRouteFromPathname,
+  SECTION_PATHS,
+} from "@/lib/navigation";
 import {
   buildTailoredActionPlan,
   buildTailoredActors,
@@ -18,7 +24,15 @@ import {
   ProgressSummary,
 } from "@/lib/calculations";
 import { getTerminology, Terminology } from "@/lib/terminology";
-import { ActionPlanItem, AnalysisMode, NavSectionId, RosEvent, RosProject } from "@/types/ros";
+import {
+  ActionPlanItem,
+  AnalysisMode,
+  FormStepId,
+  NavSectionId,
+  PhaseId,
+  RosEvent,
+  RosProject,
+} from "@/types/ros";
 
 const STORAGE_KEY = "helhetlig-ros-dsb-v1";
 
@@ -37,8 +51,11 @@ interface RosContextValue {
     mode?: AnalysisMode;
     section?: NavSectionId;
   }) => void;
+  activePhase: PhaseId;
   activeSection: NavSectionId;
   setActiveSection: (section: NavSectionId) => void;
+  activeFormStep: FormStepId;
+  setActiveFormStep: (step: FormStepId) => void;
   selectedEventId: string | null;
   setSelectedEventId: (id: string | null) => void;
   openEventForm: (eventId: string) => void;
@@ -108,13 +125,55 @@ function normalizeLoadedProject(raw: Partial<RosProject>): RosProject {
 const RosContext = createContext<RosContextValue | null>(null);
 
 export function RosProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const routeInfo = useMemo(() => resolveRouteFromPathname(pathname), [pathname]);
+
   const [project, setProject] = useState<RosProject>(() => createBlankProject());
   const [hydrated, setHydrated] = useState(false);
-  const [showLanding, setShowLanding] = useState(true);
-  const [activeSection, setActiveSection] = useState<NavSectionId>("oversikt");
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const showLanding = routeInfo.isLanding;
+  const activePhase = routeInfo.phase;
+  const activeSection = routeInfo.section;
+  const activeFormStep = routeInfo.formStep;
+
+  const setActiveSection = useCallback(
+    (section: NavSectionId) => {
+      const targetPath = SECTION_PATHS[section] ?? "/oversikt";
+      router.push(targetPath);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [router]
+  );
+
+  const setActiveFormStep = useCallback(
+    (step: FormStepId) => {
+      router.push(getFormStepPath(step));
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [router]
+  );
+
+  const setShowLanding = useCallback(
+    (show: boolean) => {
+      if (show) {
+        router.push("/");
+      } else if (routeInfo.isLanding) {
+        router.push("/oversikt");
+      }
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [router, routeInfo.isLanding]
+  );
 
   const showToast = useCallback((text: string, tone: ToastMessage["tone"] = "info") => {
     const id = Date.now();
@@ -177,18 +236,24 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
     [updateProject]
   );
 
-  const openEventForm = useCallback((eventId: string) => {
-    setSelectedEventId(eventId);
-    setActiveSection("del2-skjema");
-  }, []);
+  const openEventForm = useCallback(
+    (eventId: string) => {
+      setSelectedEventId(eventId);
+      router.push(getFormStepPath("beskrivelse"));
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [router]
+  );
 
   const resetProject = useCallback(() => {
     const blank = createBlankProject();
     setProject(blank);
     setSelectedEventId(null);
-    setActiveSection("del1-profil");
+    router.push(SECTION_PATHS["del1-profil"]);
     showToast("Ny, blank ROS-analyse er opprettet.", "info");
-  }, [showToast]);
+  }, [router, showToast]);
 
   const applyImportedOrganization = useCallback(
     (
@@ -357,8 +422,7 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
       if (newEvents && newEvents.length > 0) {
         setSelectedEventId(newEvents[0].id);
       }
-      setShowLanding(false);
-      setActiveSection(options?.targetSection ?? "oversikt");
+      router.push(SECTION_PATHS[options?.targetSection ?? "oversikt"]);
       if (typeof window !== "undefined") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -369,7 +433,7 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
         "success"
       );
     },
-    [updateProject, showToast]
+    [router, updateProject, showToast]
   );
 
   const applyImportedObject = useCallback(
@@ -540,8 +604,7 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
       if (newEvents && newEvents.length > 0) {
         setSelectedEventId(newEvents[0].id);
       }
-      setShowLanding(false);
-      setActiveSection(options?.targetSection ?? "oversikt");
+      router.push(SECTION_PATHS[options?.targetSection ?? "oversikt"]);
       if (typeof window !== "undefined") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -552,7 +615,7 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
         "success"
       );
     },
-    [updateProject, showToast]
+    [router, updateProject, showToast]
   );
 
   const enterWorkspace = useCallback(
@@ -567,13 +630,12 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
           },
         }));
       }
-      setActiveSection(options?.section ?? "oversikt");
-      setShowLanding(false);
+      router.push(SECTION_PATHS[options?.section ?? "oversikt"]);
       if (typeof window !== "undefined") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     },
-    [updateProject]
+    [router, updateProject]
   );
 
   const exportJson = useCallback(() => {
@@ -707,8 +769,11 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
       showLanding,
       setShowLanding,
       enterWorkspace,
+      activePhase,
       activeSection,
       setActiveSection,
+      activeFormStep,
+      setActiveFormStep,
       selectedEventId,
       setSelectedEventId,
       openEventForm,
@@ -730,8 +795,13 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
       project,
       hydrated,
       showLanding,
+      setShowLanding,
       enterWorkspace,
+      activePhase,
       activeSection,
+      setActiveSection,
+      activeFormStep,
+      setActiveFormStep,
       selectedEventId,
       openEventForm,
       updateProject,
