@@ -1,4 +1,5 @@
 import { RosNewsItem, RosProject } from "@/types/ros";
+import { sanitizeHttpUrl } from "@/lib/security";
 
 export type NewsFilterMode = "ros" | "alle" | "nrk";
 
@@ -243,16 +244,16 @@ async function fetchGoogleNewsNo(
   if (data.status !== "ok" || !Array.isArray(data.items)) return [];
 
   return data.items
-    .filter((item) => item.title && item.link)
-    .slice(0, limit)
-    .map((item, idx) => {
-      const { title, source } = splitGoogleNewsTitle(item.title || "");
+    .map((item, idx): RosNewsItem | null => {
+      const safeUrl = sanitizeHttpUrl(item.link);
+      if (!item.title || !safeUrl) return null;
+      const { title, source } = splitGoogleNewsTitle(item.title);
       const summary = stripHtml(item.description);
       return {
         id: `gn-${idx}-${title.slice(0, 20).replace(/\W+/g, "")}`,
         title,
         source: item.author?.trim() || source,
-        url: item.link as string,
+        url: safeUrl,
         publishedAt: toIsoDate(item.pubDate),
         summary:
           summary && summary !== title && !summary.startsWith(title)
@@ -260,7 +261,9 @@ async function fetchGoogleNewsNo(
             : undefined,
         categoryHint: inferDsbCategoryFromText(`${title} ${summary}`),
       };
-    });
+    })
+    .filter((item): item is RosNewsItem => item !== null)
+    .slice(0, limit);
 }
 
 async function fetchNrkRss(
@@ -276,22 +279,23 @@ async function fetchNrkRss(
   const doc = new DOMParser().parseFromString(xmlText, "application/xml");
   const itemNodes = Array.from(doc.querySelectorAll("item"));
   return itemNodes
-    .map((node, idx) => {
+    .map((node, idx): RosNewsItem | null => {
       const title = stripHtml(node.querySelector("title")?.textContent || "");
-      const link = (node.querySelector("link")?.textContent || "").trim();
+      const safeUrl = sanitizeHttpUrl(node.querySelector("link")?.textContent || "");
+      if (!title || !safeUrl) return null;
       const pubDate = (node.querySelector("pubDate")?.textContent || "").trim();
       const desc = stripHtml(node.querySelector("description")?.textContent || "");
       return {
         id: `nrk-${slug}-${idx}-${title.slice(0, 20).replace(/\W+/g, "")}`,
         title,
         source: feedLabel,
-        url: link,
+        url: safeUrl,
         publishedAt: toIsoDate(pubDate),
         summary: desc ? desc.slice(0, 220) : undefined,
         categoryHint: inferDsbCategoryFromText(`${title} ${desc}`),
       };
     })
-    .filter((item) => item.title.length > 0 && item.url.length > 0)
+    .filter((item): item is RosNewsItem => item !== null)
     .slice(0, limit);
 }
 

@@ -1,4 +1,5 @@
 import { AnalysisMode, SizeProfile } from "@/types/ros";
+import { isPrivateOrReservedHost } from "@/lib/security";
 import {
   DSB_EXAMPLE_GOALS_KOMMUNE,
   DSB_EXAMPLE_GOALS_VIRKSOMHET,
@@ -94,8 +95,6 @@ export function isLikelyOrgNumber(raw: string): boolean {
   return /^\d{9}$/.test(cleaned);
 }
 
-const SKIP_EXACT_HOSTS = new Set(["localhost", "127.0.0.1", "0.0.0.0", "::1"]);
-
 export function normalizeWebsiteUrl(raw: string): NormalizedUrlResult {
   const trimmed = raw.trim();
   if (!trimmed) {
@@ -126,11 +125,11 @@ export function normalizeWebsiteUrl(raw: string): NormalizedUrlResult {
   }
 
   const host = parsed.hostname.toLowerCase();
-  if (!host || SKIP_EXACT_HOSTS.has(host) || !host.includes(".")) {
+  if (!host || isPrivateOrReservedHost(host) || !host.includes(".")) {
     return {
       ok: false,
       error:
-        "Skriv inn et gyldig offentlig domene (f.eks. trondheim.kommune.no eller statnett.no).",
+        "Skriv inn et gyldig offentlig domene (private/interne adresser er blokkert av sikkerhetshensyn).",
     };
   }
 

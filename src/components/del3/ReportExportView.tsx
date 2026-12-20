@@ -109,6 +109,12 @@ export function ReportExportView() {
             Inkluder Sløyfemodell (Bow-tie) per hendelse
           </label>
         </div>
+
+        {reportVersion === "skjermet" && (
+          <div className="rounded-[6px] border border-ax-warn-border border-l-4 border-l-ax-warn-dot bg-ax-warn-bg px-4 py-2.5 text-xs font-medium text-ax-warn-text">
+            <strong>Skjermet visning:</strong> Husk at lokale nettleserdata ikke er kryptert på server. Ikke lagre sikkerhetsgradert informasjon (BEGRENSET eller høyere) i nettleseren.
+          </div>
+        )}
       </div>
 
       {/* PRINTABLE REPORT DOCUMENT */}

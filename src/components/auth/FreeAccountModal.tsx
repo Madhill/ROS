@@ -328,6 +328,11 @@ export function FreeAccountModal() {
               PDF- og JSON-eksport inkludert
             </span>
           </div>
+          {!configured && (
+            <p className="rounded-[6px] border border-ax-border bg-ax-bg px-3 py-2 text-[11px] leading-snug text-ax-text-subtle">
+              Kontoprofil og ROS-analyser lagres lokalt i din nettleser (localStorage). Bruk JSON-eksport for sikkerhetskopiering og ikke registrer sikkerhetsgradert informasjon.
+            </p>
+          )}
         </div>
       </div>
     </div>

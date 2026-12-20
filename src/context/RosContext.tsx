@@ -25,6 +25,11 @@ import {
 } from "@/lib/calculations";
 import { getTerminology, Terminology } from "@/lib/terminology";
 import {
+  MAX_IMPORT_JSON_BYTES,
+  sanitizeDependencyMatrix,
+  sanitizeHttpUrl,
+} from "@/lib/security";
+import {
   ActionPlanItem,
   AnalysisMode,
   FormStepId,
@@ -152,12 +157,28 @@ function normalizeLoadedProject(raw: Partial<RosProject>): RosProject {
       : blank.criticalFunctions,
     actors: Array.isArray(raw.actors) ? raw.actors : [],
     events: migratedEvents,
-    dependencyMatrix:
-      raw.dependencyMatrix && typeof raw.dependencyMatrix === "object"
-        ? raw.dependencyMatrix
-        : blank.dependencyMatrix,
+    dependencyMatrix: sanitizeDependencyMatrix(
+      raw.dependencyMatrix,
+      blank.dependencyMatrix
+    ),
     actionPlan: Array.isArray(raw.actionPlan) ? raw.actionPlan : [],
-    savedNews: Array.isArray(raw.savedNews) ? raw.savedNews : undefined,
+    savedNews: Array.isArray(raw.savedNews)
+      ? raw.savedNews
+          .map((item) => {
+            if (!item || typeof item !== "object") return null;
+            const safeUrl = sanitizeHttpUrl(item.url);
+            if (!safeUrl) return null;
+            return { ...item, url: safeUrl };
+          })
+          .filter((item): item is NonNullable<typeof item> => item !== null)
+      : undefined,
+    researchMetadata: raw.researchMetadata
+      ? {
+          ...raw.researchMetadata,
+          sourceUrl: sanitizeHttpUrl(raw.researchMetadata.sourceUrl) ?? "",
+          googleMapsUrl: sanitizeHttpUrl(raw.researchMetadata.googleMapsUrl),
+        }
+      : undefined,
   };
 }
 
@@ -706,6 +727,12 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
 
   const importJson = useCallback(
     (jsonText: string): { ok: boolean; error?: string } => {
+      if (new Blob([jsonText]).size > MAX_IMPORT_JSON_BYTES) {
+        return {
+          ok: false,
+          error: "JSON-filen er for stor (maks 5 MB).",
+        };
+      }
       try {
         const parsed = JSON.parse(jsonText) as RosProject;
         if (

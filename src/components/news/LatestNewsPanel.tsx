@@ -10,6 +10,7 @@ import {
   NewsFilterMode,
 } from "@/lib/newsFetcher";
 import { RosNewsItem } from "@/types/ros";
+import { sanitizeHttpUrl } from "@/lib/security";
 import {
   AlertTriangle,
   Bookmark,
@@ -336,15 +337,24 @@ export function LatestNewsPanel({
                       )}
                     </div>
 
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group inline-flex items-start gap-1.5 text-sm font-bold text-ax-text hover:text-ax-blue hover:underline"
-                    >
-                      <span>{item.title}</span>
-                      <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 text-ax-blue opacity-75 group-hover:opacity-100" />
-                    </a>
+                    {(() => {
+                      const safeUrl = sanitizeHttpUrl(item.url);
+                      return safeUrl ? (
+                        <a
+                          href={safeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group inline-flex items-start gap-1.5 text-sm font-bold text-ax-text hover:text-ax-blue hover:underline"
+                        >
+                          <span>{item.title}</span>
+                          <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 text-ax-blue opacity-75 group-hover:opacity-100" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-start gap-1.5 text-sm font-bold text-ax-text">
+                          <span>{item.title}</span>
+                        </span>
+                      );
+                    })()}
 
                     {!compact && item.summary && (
                       <p className="line-clamp-2 text-xs leading-relaxed text-ax-text-subtle">
@@ -417,32 +427,44 @@ export function LatestNewsPanel({
             </div>
           </div>
           <ul className="mt-2 space-y-1.5">
-            {savedNews.map((item) => (
-              <li
-                key={`saved-${item.url}`}
-                className="flex items-center justify-between gap-2 rounded-[4px] border border-ax-success-border/60 bg-ax-surface px-2.5 py-1.5 text-xs"
-              >
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-w-0 flex-1 truncate font-semibold text-ax-text hover:text-ax-blue hover:underline"
+            {savedNews.map((item) => {
+              const safeUrl = sanitizeHttpUrl(item.url);
+              return (
+                <li
+                  key={`saved-${item.id}-${item.url}`}
+                  className="flex items-center justify-between gap-2 rounded-[4px] border border-ax-success-border/60 bg-ax-surface px-2.5 py-1.5 text-xs"
                 >
-                  {item.title}{" "}
-                  <span className="font-normal text-ax-text-subtle">
-                    ({item.source} · {formatNorwegianDate(item.publishedAt)})
-                  </span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => removeSavedNews(item.url)}
-                  aria-label="Fjern lagret nyhet"
-                  className="shrink-0 rounded p-1 text-ax-text-subtle hover:bg-ax-danger-bg hover:text-ax-danger-text"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </li>
-            ))}
+                  {safeUrl ? (
+                    <a
+                      href={safeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-w-0 flex-1 truncate font-semibold text-ax-text hover:text-ax-blue hover:underline"
+                    >
+                      {item.title}{" "}
+                      <span className="font-normal text-ax-text-subtle">
+                        ({item.source} · {formatNorwegianDate(item.publishedAt)})
+                      </span>
+                    </a>
+                  ) : (
+                    <span className="min-w-0 flex-1 truncate font-semibold text-ax-text">
+                      {item.title}{" "}
+                      <span className="font-normal text-ax-text-subtle">
+                        ({item.source} · {formatNorwegianDate(item.publishedAt)})
+                      </span>
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removeSavedNews(item.url)}
+                    aria-label="Fjern lagret nyhet"
+                    className="shrink-0 rounded p-1 text-ax-text-subtle hover:bg-ax-danger-bg hover:text-ax-danger-text"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}

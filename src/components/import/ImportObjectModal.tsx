@@ -9,6 +9,7 @@ import {
   ObjectResearchStep,
 } from "@/lib/objectImporter";
 import { NavSectionId, SizeProfile } from "@/types/ros";
+import { sanitizeHttpUrl } from "@/lib/security";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -356,23 +357,28 @@ export function ImportObjectModal({
                   <span className="text-xs font-bold text-ax-text">
                     Kartplassering (Google Maps)
                   </span>
-                  <a
-                    href={draft.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-ax-blue hover:underline"
-                  >
-                    Åpne i Google Maps
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
+                  {sanitizeHttpUrl(draft.googleMapsUrl) && (
+                    <a
+                      href={sanitizeHttpUrl(draft.googleMapsUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-ax-blue hover:underline"
+                    >
+                      Åpne i Google Maps
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
                 </div>
-                <iframe
-                  src={draft.googleMapsEmbedUrl}
-                  title="Kartforhåndsvisning i Google Maps"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="h-52 w-full rounded-[6px] border border-ax-border bg-ax-surface"
-                />
+                {sanitizeHttpUrl(draft.googleMapsEmbedUrl) && (
+                  <iframe
+                    src={sanitizeHttpUrl(draft.googleMapsEmbedUrl)}
+                    title="Kartforhåndsvisning i Google Maps"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    sandbox="allow-scripts allow-same-origin"
+                    className="h-52 w-full rounded-[6px] border border-ax-border bg-ax-surface"
+                  />
+                )}
               </div>
 
               {/* Key Object Metrics Grid */}

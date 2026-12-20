@@ -686,15 +686,20 @@ export function AnalysisFormView() {
                 Unntatt offentlighet
               </label>
               {currentEvent.exemptFromPublic && (
-                <input
-                  type="text"
-                  value={currentEvent.exemptRationale}
-                  onChange={(e) =>
-                    patchEvent((ev) => ({ ...ev, exemptRationale: e.target.value }))
-                  }
-                  placeholder="Hjemmel (f.eks. Offentleglova § 24)"
-                  className="mt-2 w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 py-1 text-xs text-ax-text"
-                />
+                <>
+                  <input
+                    type="text"
+                    value={currentEvent.exemptRationale}
+                    onChange={(e) =>
+                      patchEvent((ev) => ({ ...ev, exemptRationale: e.target.value }))
+                    }
+                    placeholder="Hjemmel (f.eks. Offentleglova § 24)"
+                    className="mt-2 w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 py-1 text-xs text-ax-text"
+                  />
+                  <p className="mt-2 rounded-[4px] border border-ax-warn-border bg-ax-warn-bg px-2.5 py-1.5 text-[11px] leading-snug text-ax-warn-text">
+                    Merk (sikkerhetsloven): Data lagres lokalt i nettleseren uten serverkryptering. Ikke registrer sikkerhetsgradert informasjon (BEGRENSET eller høyere).
+                  </p>
+                </>
               )}
             </div>
           </div>

@@ -9,6 +9,7 @@ import { HORIZONTAL_PROCESS_FLOW, SECTION_PATHS } from "@/lib/navigation";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { AuthControl } from "@/components/auth/AuthControl";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { MAX_IMPORT_JSON_BYTES } from "@/lib/security";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -81,6 +82,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_IMPORT_JSON_BYTES) {
+      showToast("JSON-filen er for stor (maks 5 MB).", "warning");
+      e.target.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const result = importJson(String(reader.result || ""));
