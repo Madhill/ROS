@@ -262,14 +262,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   height={108}
                   className="h-[88px] w-[88px] shrink-0 rounded-[12px] border border-ax-border-strong/40 object-cover shadow-md transition group-hover:scale-[1.02] group-hover:opacity-95 sm:h-[108px] sm:w-[108px]"
                 />
-                <div className="flex h-[88px] flex-col items-center justify-center gap-1 text-center sm:h-[108px]">
-                  <div className="text-[22px] leading-tight font-black tracking-[-0.02em] text-ax-text dark:text-[#f5f7fa] sm:text-[30px]">
-                    ROSapp
-                  </div>
-                  <div className="text-xs leading-tight font-bold text-ax-text/90 dark:text-[#edf1f7] sm:text-[17px]">
-                    en tjeneste fra Risikofag.no
-                  </div>
-                </div>
               </Link>
             </div>
 
