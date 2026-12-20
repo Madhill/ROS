@@ -184,14 +184,14 @@ export function OverviewView() {
       <ImportObjectModal open={importObjectOpen} onClose={() => setImportObjectOpen(false)} />
 
       {/* 1. HERO: Reklame-hero med stor knapp for Gratis Konto */}
-      <section className="relative overflow-visible rounded-[12px] border-2 border-ax-blue-border bg-ax-blue-soft px-5 pt-16 pb-10 shadow-xs sm:px-10 sm:py-14">
+      <section className="relative overflow-visible rounded-[12px] border-2 border-ax-blue-border bg-ax-blue-soft px-5 pt-12 pb-10 shadow-xs sm:px-10 sm:py-14">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/rosapp-beta-sticker.png"
           alt="ROSapp BETA"
           width={262}
           height={360}
-          className="animate-sticker-float pointer-events-none absolute top-3 right-3 z-20 h-auto w-16 select-none sm:top-4 sm:right-5 sm:w-24 md:top-5 md:right-6 md:w-28 lg:w-32"
+          className="animate-sticker-float pointer-events-none absolute top-3 right-3 z-20 h-auto w-12 select-none sm:top-4 sm:right-5 sm:w-16 md:top-5 md:right-6 md:w-20 lg:w-[88px]"
         />
         <div className="relative z-10 mx-auto max-w-4xl text-center">
           <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-ax-blue-border-strong bg-ax-surface px-4 py-1.5 text-[11px] font-extrabold tracking-wide text-ax-blue-deep uppercase">

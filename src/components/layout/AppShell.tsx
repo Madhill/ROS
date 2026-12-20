@@ -264,7 +264,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 />
                 <div className="hidden sm:block">
                   <div className="text-base leading-tight font-extrabold tracking-tight text-ax-text">
-                    Helhetlig ROS
+                    ROSapp
                   </div>
                   <div className="text-[11px] font-medium text-ax-text-subtle">
                     En tjeneste fra Risikofag.no
