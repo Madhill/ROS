@@ -252,25 +252,47 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href="/oversikt"
                 title="Til Oversikt (forsiden)"
                 aria-label="Til Oversikt (forsiden)"
-                className="group flex shrink-0 items-center gap-3 text-left"
+                className="group flex shrink-0 items-center gap-3.5 text-left sm:gap-4"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/rosapp-logo.png"
                   alt="ROSapp logo"
-                  width={88}
-                  height={88}
-                  className="h-[74px] w-[74px] shrink-0 rounded-[10px] border border-ax-border-strong/40 object-cover shadow-md transition group-hover:scale-[1.02] group-hover:opacity-95 sm:h-[88px] sm:w-[88px]"
+                  width={108}
+                  height={108}
+                  className="h-[88px] w-[88px] shrink-0 rounded-[12px] border border-ax-border-strong/40 object-cover shadow-md transition group-hover:scale-[1.02] group-hover:opacity-95 sm:h-[108px] sm:w-[108px]"
                 />
-                <div className="hidden sm:block">
-                  <div className="text-base leading-tight font-extrabold tracking-tight text-ax-text">
+                <div className="flex h-[88px] flex-col items-center justify-center gap-1 text-center sm:h-[108px]">
+                  <div className="text-[22px] leading-tight font-black tracking-[-0.02em] text-ax-text dark:text-[#f5f7fa] sm:text-[30px]">
                     ROSapp
                   </div>
-                  <div className="text-[11px] font-medium text-ax-text-subtle">
-                    En tjeneste fra Risikofag.no
+                  <div className="text-xs leading-tight font-bold text-ax-text/90 dark:text-[#edf1f7] sm:text-[17px]">
+                    en tjeneste fra Risikofag.no
                   </div>
                 </div>
               </Link>
+            </div>
+
+            {/* Right Utility Controls */}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (
+                    project.events.length === 0 ||
+                    window.confirm(
+                      "Vil du starte en helt ny, blank ROS-analyse? Husk å ta JSON-eksport hvis du vil ta vare på nåværende analyse."
+                    )
+                  ) {
+                    resetProject();
+                  }
+                }}
+                title="Nullstill til blank analyse"
+                className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-2.5 py-1.5 text-xs font-bold text-ax-text-subtle transition hover:border-ax-danger-border hover:bg-ax-danger-bg hover:text-ax-danger-text"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span className="hidden xl:inline">Nullstill</span>
+              </button>
 
               {/* Active Project Identity Pill */}
               <div className="hidden items-center gap-2.5 rounded-[6px] border border-ax-border bg-ax-bg px-3 py-1.5 md:flex">
@@ -290,28 +312,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </span>
                 )}
               </div>
-            </div>
-
-            {/* Right Utility Controls */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  if (
-                    project.events.length === 0 ||
-                    window.confirm(
-                      "Vil du starte en helt ny, blank ROS-analyse? Husk å ta JSON-eksport hvis du vil ta vare på nåværende analyse."
-                    )
-                  ) {
-                    resetProject();
-                  }
-                }}
-                title="Nullstill til blank analyse"
-                className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-2.5 py-1.5 text-xs font-bold text-ax-text-subtle transition hover:border-ax-danger-border hover:bg-ax-danger-bg hover:text-ax-danger-text"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span className="hidden xl:inline">Nullstill</span>
-              </button>
 
               <AuthControl compact />
               <ThemeToggle compact />
