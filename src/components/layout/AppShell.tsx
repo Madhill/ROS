@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRos } from "@/context/RosContext";
 import { useAuth } from "@/context/AuthContext";
@@ -9,7 +9,6 @@ import { HORIZONTAL_PROCESS_FLOW, SECTION_PATHS } from "@/lib/navigation";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { AuthControl } from "@/components/auth/AuthControl";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { MAX_IMPORT_JSON_BYTES } from "@/lib/security";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -21,7 +20,6 @@ import {
   ChevronRight,
   ClipboardCheck,
   Compass,
-  Download,
   FileSpreadsheet,
   FileText,
   GitFork,
@@ -29,10 +27,8 @@ import {
   Layers,
   Network,
   RotateCcw,
-  Search,
   Shield,
   Sliders,
-  Upload,
   Users,
 } from "lucide-react";
 
@@ -52,17 +48,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     activePhase,
     activeSection,
     resetProject,
-    exportJson,
-    importJson,
     progress,
     terms,
     toast,
-    showToast,
   } = useRos();
   const { user } = useAuth();
 
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -74,29 +66,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
-
-  const handleImportClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > MAX_IMPORT_JSON_BYTES) {
-      showToast("JSON-filen er for stor (maks 5 MB).", "warning");
-      e.target.value = "";
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = importJson(String(reader.result || ""));
-      if (!result.ok && result.error) {
-        showToast(result.error, "warning");
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = "";
-  };
 
   const mainPhases: {
     phase: PhaseId;
@@ -271,14 +240,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-ax-bg text-ax-text">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="application/json,.json"
-        onChange={handleFileChange}
-        className="hidden"
-      />
-
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 
       {/* Top Sticky Horizontal Navigation Header */}
@@ -335,24 +296,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={exportJson}
-                title="Eksporter JSON-sikkerhetskopi"
-                className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-2.5 py-1.5 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-subtle"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">Eksport</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleImportClick}
-                title="Importer JSON-fil"
-                className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-2.5 py-1.5 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-subtle"
-              >
-                <Upload className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">Importer</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => {
                   if (
                     project.events.length === 0 ||
@@ -368,19 +311,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span className="hidden xl:inline">Nullstill</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setPaletteOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-3 py-1.5 text-xs font-bold text-ax-text-subtle transition hover:border-ax-blue hover:text-ax-text"
-                title="Åpne hurtignavigasjon (Ctrl+K)"
-              >
-                <Search className="h-3.5 w-3.5 text-ax-blue" />
-                <span className="hidden sm:inline">Søk</span>
-                <kbd className="hidden rounded border border-ax-border bg-ax-subtle px-1.5 py-0.5 font-mono text-[10px] text-ax-text-subtle md:inline">
-                  Ctrl K
-                </kbd>
               </button>
 
               <AuthControl compact />
