@@ -293,9 +293,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 aria-label="Til Oversikt (forsiden)"
                 className="group flex shrink-0 items-center gap-3 text-left"
               >
-                <span className="inline-flex h-[46px] items-center justify-center rounded-[6px] bg-[#C30000] px-2 text-[28px] leading-none font-black tracking-[-0.04em] text-white transition group-hover:opacity-90">
-                  ROS
-                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/rosapp-logo.png"
+                  alt="ROSapp logo"
+                  width={88}
+                  height={88}
+                  className="h-[74px] w-[74px] shrink-0 rounded-[10px] border border-ax-border-strong/40 object-cover shadow-md transition group-hover:scale-[1.02] group-hover:opacity-95 sm:h-[88px] sm:w-[88px]"
+                />
                 <div className="hidden sm:block">
                   <div className="text-base leading-tight font-extrabold tracking-tight text-ax-text">
                     Helhetlig ROS

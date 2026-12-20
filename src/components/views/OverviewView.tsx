@@ -184,8 +184,16 @@ export function OverviewView() {
       <ImportObjectModal open={importObjectOpen} onClose={() => setImportObjectOpen(false)} />
 
       {/* 1. HERO: Reklame-hero med stor knapp for Gratis Konto */}
-      <section className="overflow-hidden rounded-[12px] border-2 border-ax-blue-border bg-ax-blue-soft px-5 py-10 shadow-xs sm:px-10 sm:py-14">
-        <div className="mx-auto max-w-4xl text-center">
+      <section className="relative overflow-hidden rounded-[12px] border-2 border-ax-blue-border bg-ax-blue-soft px-5 pt-16 pb-10 shadow-xs sm:px-10 sm:py-14">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/rosapp-beta-sticker.png"
+          alt="ROSapp BETA"
+          width={262}
+          height={360}
+          className="pointer-events-none absolute top-3 right-3 z-20 h-auto w-16 rotate-6 select-none drop-shadow-md sm:top-4 sm:right-5 sm:w-24 md:top-5 md:right-6 md:w-28 lg:w-32"
+        />
+        <div className="relative z-10 mx-auto max-w-4xl text-center">
           <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-ax-blue-border-strong bg-ax-surface px-4 py-1.5 text-[11px] font-extrabold tracking-wide text-ax-blue-deep uppercase">
             <span>En tjeneste fra Risikofag.no</span>
             <span className="text-ax-border-strong">·</span>

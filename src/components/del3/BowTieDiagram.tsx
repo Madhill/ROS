@@ -844,9 +844,14 @@ export function BowTieView() {
           {/* Top Glass Control Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 bg-slate-950/90 px-4 py-3 backdrop-blur-md sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="inline-flex h-8 items-center justify-center rounded-[5px] bg-[#C30000] px-2 text-base font-black tracking-[-0.04em] text-white">
-                ROS
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/rosapp-logo.png"
+                alt="ROSapp logo"
+                width={48}
+                height={48}
+                className="h-12 w-12 shrink-0 rounded-[8px] border border-white/15 object-cover shadow-sm"
+              />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="truncate text-sm font-extrabold text-white sm:text-base">
