@@ -82,6 +82,12 @@ export function ActorsView() {
         title="Registrer deltaker / aktør"
         description="Legg til relevante interne og eksterne aktører som inviteres inn i ROS-prosessen."
       >
+        <div className="mb-4 rounded-[6px] border border-ax-blue-border bg-ax-blue-soft/60 px-3.5 py-2.5 text-xs leading-relaxed text-ax-text-subtle">
+          <strong className="text-ax-text">Personvern (GDPR – dataminimering):</strong> Registrer
+          helst roller, funksjoner eller enheter (f.eks. «Beredskapskoordinator» eller
+          «Brannvesenet») fremfor personnavn der det er mulig. Ikke registrer sensitive
+          personopplysninger.
+        </div>
         <form onSubmit={addActor} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-3">
             <label className="mb-1 block text-xs font-bold text-ax-text">

@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
+  deleteUser,
   getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
@@ -43,6 +44,7 @@ interface AuthContextValue {
   registerFreeAccount: (input: FreeAccountInput) => AccountUser;
   signInWithGoogle: () => Promise<boolean>;
   signOutUser: () => Promise<void>;
+  deleteAccountAndData: () => Promise<{ ok: boolean; error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -217,6 +219,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [firebaseUser]);
 
+  const deleteAccountAndData = useCallback(async (): Promise<{
+    ok: boolean;
+    error?: string;
+  }> => {
+    setError(null);
+    const auth = getFirebaseAuth();
+    if (auth && auth.currentUser) {
+      try {
+        await deleteUser(auth.currentUser);
+      } catch (err) {
+        const code =
+          typeof err === "object" && err !== null && "code" in err
+            ? String((err as { code?: unknown }).code ?? "")
+            : "";
+        if (code === "auth/requires-recent-login") {
+          const msg =
+            "Av sikkerhetshensyn må du logge ut og inn på nytt med Google før Google-kontoen kan slettes.";
+          setError(msg);
+          return { ok: false, error: msg };
+        }
+        const msg = mapFirebaseAuthError(err);
+        setError(msg);
+        return { ok: false, error: msg };
+      }
+    }
+
+    setFirebaseUser(null);
+    setLocalUser(null);
+    try {
+      window.localStorage.removeItem(LOCAL_ACCOUNT_KEY);
+      window.localStorage.removeItem("helhetlig-ros-dsb-v1");
+      window.localStorage.removeItem("helhetlig-ros-theme-v1");
+    } catch {
+      // Ignore storage error
+    }
+    return { ok: true };
+  }, []);
+
   const user = useMemo<AccountUser | null>(() => {
     if (firebaseUser) return firebaseUserToAccount(firebaseUser);
     return localUser;
@@ -236,6 +276,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         registerFreeAccount,
         signInWithGoogle,
         signOutUser,
+        deleteAccountAndData,
       }}
     >
       {children}

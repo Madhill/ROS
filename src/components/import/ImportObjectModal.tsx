@@ -52,6 +52,7 @@ export function ImportObjectModal({
   const [draft, setDraft] = useState<ImportedObjectDraft | null>(null);
   const [populateActors, setPopulateActors] = useState(true);
   const [populateStarterEvents, setPopulateStarterEvents] = useState(true);
+  const [showMap, setShowMap] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -71,6 +72,7 @@ export function ImportObjectModal({
       setObjectNameInput("");
       setPopulateActors(true);
       setPopulateStarterEvents(true);
+      setShowMap(false);
     }
   }, [open]);
 
@@ -81,6 +83,7 @@ export function ImportObjectModal({
     selectedCandidate?: ObjectCandidate
   ) => {
     setFetchError(null);
+    setShowMap(false);
     if (!selectedCandidate) {
       setDraft(null);
     }
@@ -369,16 +372,33 @@ export function ImportObjectModal({
                     </a>
                   )}
                 </div>
-                {sanitizeHttpUrl(draft.googleMapsEmbedUrl) && (
-                  <iframe
-                    src={sanitizeHttpUrl(draft.googleMapsEmbedUrl)}
-                    title="Kartforhåndsvisning i Google Maps"
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    sandbox="allow-scripts allow-same-origin"
-                    className="h-52 w-full rounded-[6px] border border-ax-border bg-ax-surface"
-                  />
-                )}
+                {sanitizeHttpUrl(draft.googleMapsEmbedUrl) &&
+                  (showMap ? (
+                    <iframe
+                      src={sanitizeHttpUrl(draft.googleMapsEmbedUrl)}
+                      title="Kartforhåndsvisning i Google Maps"
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      sandbox="allow-scripts allow-same-origin"
+                      className="h-52 w-full rounded-[6px] border border-ax-border bg-ax-surface"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center gap-2.5 rounded-[6px] border border-dashed border-ax-border-strong bg-ax-bg px-4 py-6 text-center">
+                      <MapPin className="h-5 w-5 text-ax-blue" />
+                      <p className="max-w-md text-xs leading-relaxed text-ax-text-subtle">
+                        Av hensyn til personvern (GDPR) lastes ikke Google Maps automatisk. Ved å
+                        vise kartet sendes IP-adressen din og valgt lokasjon til Google.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setShowMap(true)}
+                        className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-3.5 py-1.5 text-xs font-bold text-ax-blue transition hover:bg-ax-blue-soft"
+                      >
+                        <MapPin className="h-3.5 w-3.5" />
+                        Vis kart fra Google Maps
+                      </button>
+                    </div>
+                  ))}
               </div>
 
               {/* Key Object Metrics Grid */}

@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { ChevronDown, LogOut, ShieldCheck, UserPlus } from "lucide-react";
+import { useRos } from "@/context/RosContext";
+import { ChevronDown, LogOut, ShieldCheck, Trash2, UserPlus } from "lucide-react";
 
 function GoogleMark() {
   return (
@@ -28,7 +30,8 @@ function GoogleMark() {
 }
 
 export function AuthControl({ compact = false }: { compact?: boolean }) {
-  const { user, loading, openAccountModal, signOutUser } = useAuth();
+  const { user, loading, openAccountModal, signOutUser, deleteAccountAndData } = useAuth();
+  const { resetProject, showToast } = useRos();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -134,7 +137,16 @@ export function AuthControl({ compact = false }: { compact?: boolean }) {
                   )}
                 </span>
               </div>
-              <div className="p-2">
+              <div className="space-y-1 p-2">
+                <Link
+                  href="/personvern"
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex w-full items-center gap-2 rounded-[6px] px-3 py-2 text-left text-xs font-bold text-ax-text transition hover:bg-ax-surface-hover hover:text-ax-blue"
+                >
+                  <ShieldCheck className="h-4 w-4 text-ax-blue" />
+                  Personvern og GDPR
+                </Link>
                 <button
                   type="button"
                   role="menuitem"
@@ -142,10 +154,33 @@ export function AuthControl({ compact = false }: { compact?: boolean }) {
                     setMenuOpen(false);
                     await signOutUser();
                   }}
-                  className="flex w-full items-center gap-2 rounded-[6px] px-3 py-2.5 text-left text-sm font-bold text-ax-danger-text transition hover:bg-ax-danger-bg"
+                  className="flex w-full items-center gap-2 rounded-[6px] px-3 py-2 text-left text-sm font-bold text-ax-text transition hover:bg-ax-surface-hover"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-4 w-4 text-ax-text-subtle" />
                   Logg ut
+                </button>
+                <div className="my-1 border-t border-ax-border" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={async () => {
+                    setMenuOpen(false);
+                    const ok = window.confirm(
+                      "Vil du slette kontoen din og alle lokalt lagrede ROS-analyser fra denne nettleseren? Denne handlingen kan ikke angres."
+                    );
+                    if (!ok) return;
+                    const res = await deleteAccountAndData();
+                    if (!res.ok && res.error) {
+                      showToast(res.error, "warning");
+                      return;
+                    }
+                    resetProject();
+                    showToast("Konto og alle lokale data er slettet.", "success");
+                  }}
+                  className="flex w-full items-center gap-2 rounded-[6px] px-3 py-2 text-left text-xs font-bold text-ax-danger-text transition hover:bg-ax-danger-bg"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Slett konto og alle data
                 </button>
               </div>
             </div>

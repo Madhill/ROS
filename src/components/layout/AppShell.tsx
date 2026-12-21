@@ -550,6 +550,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
       </main>
 
+      {/* Compact Footer with Privacy / GDPR Link */}
+      <footer className="no-print border-t border-ax-border bg-ax-surface/80">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs text-ax-text-subtle sm:px-6 lg:px-8">
+          <span>ROSapp · En tjeneste fra Risikofag.no</span>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/personvern"
+              className="font-semibold text-ax-text-subtle transition hover:text-ax-blue hover:underline"
+            >
+              Personvern og GDPR
+            </Link>
+          </div>
+        </div>
+      </footer>
+
       {/* Aksel-styled Toast Notification */}
       {toast && (
         <div className="no-print fixed right-4 bottom-4 z-50 max-w-md">
