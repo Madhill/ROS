@@ -85,7 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     {
       phase: "del1",
       stepNum: "1",
-      title: "Del 1: Sette rammer",
+      title: "Del 1: Rammer",
       subtitle: "4 undersider (1.1–1.4)",
       href: "/del-1",
       percent: progress.del1Percent,
@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     {
       phase: "del2",
       stepNum: "2",
-      title: "Del 2: Gjennomføre ROS",
+      title: "Del 2: Gjennomføring",
       subtitle: `${progress.completedEvents}/${progress.totalEvents} skjema (2.1–2.2)`,
       href: "/del-2",
       percent: progress.del2Percent,
@@ -101,7 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     {
       phase: "del3",
       stepNum: "3",
-      title: "Del 3: Sammenstilling",
+      title: "Del 3: Rapporter",
       subtitle: "6 undersider (3.1–3.6)",
       href: "/del-3",
       percent: progress.del3Percent,
@@ -316,13 +316,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Hovedprosess (Del 1 til Del 3)"
           className="bg-ax-bg/85 backdrop-blur-xs"
         >
-          <div className="mx-auto max-w-7xl overflow-x-auto px-4 py-2.5 sm:px-6 lg:px-8">
-            <ol className="flex min-w-max items-center gap-2 lg:min-w-0">
+          <div className="mx-auto max-w-7xl overflow-x-auto px-4 py-3.5 sm:px-6 lg:px-8">
+            <ol className="flex min-w-max items-center gap-2.5 lg:min-w-0">
               {mainPhases.map((item, idx) => {
                 const isActive = activePhase === item.phase;
                 const isComplete = (item.percent ?? 0) >= 100 && item.phase !== "oversikt";
                 const itemFlex =
-                  item.phase === "oversikt" ? "shrink-0" : "min-w-[210px] flex-1";
+                  item.phase === "oversikt" ? "min-w-[205px] shrink-0" : "min-w-[240px] flex-1";
 
                 return (
                   <React.Fragment key={item.phase}>
@@ -330,16 +330,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <Link
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
-                        className={`group relative flex w-full items-center justify-between gap-2.5 rounded-[8px] border-2 px-3.5 py-2 transition ${
+                        className={`group relative flex w-full items-center justify-between gap-2.5 rounded-[10px] border-2 px-3.5 py-3.5 transition sm:px-4 sm:py-4 ${
                           isActive
-                            ? "border-ax-blue bg-ax-blue-soft shadow-2xs"
+                            ? "border-ax-blue bg-ax-blue-soft shadow-xs"
                             : "border-ax-border-strong bg-ax-surface hover:border-ax-blue hover:bg-ax-surface-hover"
                         }`}
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           {item.stepNum ? (
                             <span
-                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-extrabold transition ${
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-sm font-extrabold transition sm:h-10 sm:w-10 sm:text-base ${
                                 isActive
                                   ? "bg-ax-blue-btn text-white"
                                   : isComplete
@@ -348,26 +348,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                               }`}
                             >
                               {isComplete && !isActive ? (
-                                <Check className="h-3.5 w-3.5" />
+                                <Check className="h-4 w-4" />
                               ) : (
                                 item.stepNum
                               )}
                             </span>
                           ) : (
                             <span
-                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] ${
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] sm:h-10 sm:w-10 ${
                                 isActive
                                   ? "bg-ax-blue-btn text-white"
                                   : "bg-ax-subtle text-ax-blue"
                               }`}
                             >
-                              <Compass className="h-4 w-4" />
+                              <Compass className="h-5 w-5" />
                             </span>
                           )}
 
                           <div className="min-w-0">
                             <div
-                              className={`truncate text-xs font-extrabold sm:text-sm ${
+                              className={`leading-tight font-extrabold whitespace-nowrap text-sm sm:text-[15px] ${
                                 isActive
                                   ? "text-ax-blue-deep"
                                   : "text-ax-text group-hover:text-ax-blue"
@@ -375,7 +375,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             >
                               {item.title}
                             </div>
-                            <div className="truncate text-[11px] text-ax-text-subtle">
+                            <div className="mt-0.5 truncate text-xs text-ax-text-subtle">
                               {item.subtitle}
                             </div>
                           </div>
@@ -384,13 +384,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         {typeof item.percent === "number" && item.phase !== "oversikt" && (
                           <div className="shrink-0 text-right">
                             <span
-                              className={`font-mono text-xs font-extrabold tabular ${
+                              className={`font-mono text-sm font-extrabold tabular ${
                                 isActive ? "text-ax-blue-deep" : "text-ax-blue"
                               }`}
                             >
                               {item.percent}%
                             </span>
-                            <div className="mt-1 h-1 w-10 overflow-hidden rounded-full bg-ax-border">
+                            <div className="mt-1.5 h-1.5 w-12 overflow-hidden rounded-full bg-ax-border">
                               <div
                                 className="h-full rounded-full bg-ax-blue-btn transition-all duration-300"
                                 style={{ width: `${item.percent}%` }}

@@ -162,7 +162,7 @@ export function FreeAccountModal() {
               id="free-account-modal-title"
               className="mt-2 text-xl font-extrabold tracking-tight text-ax-text"
             >
-              Opprett gratis konto på Helhetlig ROS
+              Opprett gratis konto på ROSapp
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-ax-text-subtle">
               Få full tilgang til DSB-analyseskjema, SSB/Brreg/Kartverket-import, Sløyfemodell,
@@ -180,28 +180,26 @@ export function FreeAccountModal() {
         </div>
 
         <div className="space-y-5 p-6">
-          {/* Google Sign-up option when Firebase is configured */}
-          {configured && (
-            <>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => void handleGoogleSignup()}
-                className="flex w-full items-center justify-center gap-2.5 rounded-[8px] border-2 border-ax-border-strong bg-ax-bg px-4 py-3 text-sm font-extrabold text-ax-text shadow-2xs transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue disabled:opacity-60"
-              >
-                <GoogleMark />
-                <span>{loading ? "Kobler til Google…" : "Opprett gratis konto med Google"}</span>
-              </button>
+          {/* Google Sign-in option */}
+          <div className="space-y-2">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void handleGoogleSignup()}
+              className="flex w-full items-center justify-center gap-2.5 rounded-[8px] border-2 border-ax-border-strong bg-ax-bg px-4 py-3 text-sm font-extrabold text-ax-text shadow-2xs transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue disabled:opacity-60"
+            >
+              <GoogleMark />
+              <span>{loading ? "Kobler til Google…" : "Logg inn med Google"}</span>
+            </button>
 
-              <div className="relative flex items-center py-0.5">
-                <div className="flex-grow border-t border-ax-border" />
-                <span className="mx-3 shrink-0 text-[11px] font-bold tracking-wide text-ax-text-subtle uppercase">
-                  eller registrer med e-post
-                </span>
-                <div className="flex-grow border-t border-ax-border" />
-              </div>
-            </>
-          )}
+            <div className="relative flex items-center py-0.5">
+              <div className="flex-grow border-t border-ax-border" />
+              <span className="mx-3 shrink-0 text-[11px] font-bold tracking-wide text-ax-text-subtle uppercase">
+                eller registrer med e-post
+              </span>
+              <div className="flex-grow border-t border-ax-border" />
+            </div>
+          </div>
 
           {(formError || error) && (
             <div className="flex items-start gap-2 rounded-[6px] border border-ax-danger-border bg-ax-danger-bg p-3 text-xs font-semibold text-ax-danger-text">

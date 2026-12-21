@@ -164,6 +164,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInWithGoogle = useCallback(async (): Promise<boolean> => {
     const auth = getFirebaseAuth();
     if (!auth) {
+      setError(
+        "Google-innlogging krever at Firebase-nøkler (NEXT_PUBLIC_FIREBASE_*) er konfigurert i miljøvariablene. Du kan registrere deg med navn og e-post nedenfor i mellomtiden."
+      );
       setAccountModalOpen(true);
       return false;
     }
