@@ -186,10 +186,11 @@ export function OverviewView() {
       {/* 1. HERO: Reklame-hero med stor knapp for Gratis Konto */}
       <section className="relative overflow-visible rounded-[12px] border-2 border-ax-blue-border bg-ax-blue-soft px-5 pt-12 pb-10 shadow-xs sm:px-10 sm:py-14">
         <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-ax-blue-border-strong bg-ax-surface px-4 py-1.5 text-[11px] font-extrabold tracking-wide text-ax-blue-deep uppercase">
-            <span>En tjeneste fra Risikofag.no</span>
-            <span className="text-ax-border-strong">·</span>
-            <span>Basert på Sivilbeskyttelsesloven § 14 og metodeveileder fra DSB</span>
+          <div className="inline-flex flex-col items-center justify-center gap-0.5 rounded-2xl border border-ax-blue-border-strong bg-ax-surface px-5 py-2 text-center tracking-wide text-ax-blue-deep uppercase">
+            <span className="text-xs font-extrabold sm:text-sm">En tjeneste fra Risikofag.no</span>
+            <span className="text-[11px] font-bold text-ax-blue-deep/90">
+              Basert på Sivilbeskyttelsesloven § 14 og metodeveileder fra DSB
+            </span>
           </div>
 
           <h1 className="mt-5 text-3xl leading-[1.12] font-extrabold tracking-[-0.025em] text-ax-text sm:text-5xl">
