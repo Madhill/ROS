@@ -17,6 +17,7 @@ import {
   SsbMunicipalityCode,
 } from "@/lib/ssbMunicipalities";
 import { fetchOrganizationFromOrgNumber } from "@/lib/websiteImporter";
+import { fetchLogoFromWeb } from "@/lib/logoFetcher";
 import { MAX_LOGO_DATA_URL_CHARS, sanitizeImageDataUrl } from "@/lib/security";
 import { AnalysisMode, CustomThresholdMap, SizeProfile } from "@/types/ros";
 import {
@@ -36,7 +37,7 @@ import {
 const LOGO_TARGET_PX = 300;
 const MAX_RAW_LOGO_BYTES = 5 * 1024 * 1024;
 
-function resizeImageTo300x300(file: File): Promise<string> {
+function resizeImageTo300x300(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
     const img = new Image();
@@ -114,6 +115,7 @@ export function ProfileScopeView() {
   const [municipalities, setMunicipalities] = useState<SsbMunicipalityCode[]>([]);
   const [loadingMunicipalities, setLoadingMunicipalities] = useState(false);
   const [logoUploading, setLogoUploading] = useState(false);
+  const [logoFetchingWeb, setLogoFetchingWeb] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const { profile } = project;
   const activeThresholds = getActiveThresholds(profile.sizeProfile, profile.customThresholds);
@@ -173,6 +175,26 @@ export function ProfileScopeView() {
       );
     } finally {
       setLogoUploading(false);
+    }
+  };
+
+  const handleFetchLogoFromWeb = async () => {
+    setLogoFetchingWeb(true);
+    try {
+      const { blob, sourceLabel } = await fetchLogoFromWeb(
+        profile.organizationName,
+        profile.mode
+      );
+      const resized = await resizeImageTo300x300(blob);
+      setProfileField("logoDataUrl", resized);
+      showToast(`Hentet fra ${sourceLabel} og tilpasset 300×300 px.`, "success");
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Kunne ikke hente kommunevåpen/logo fra nett.",
+        "warning"
+      );
+    } finally {
+      setLogoFetchingWeb(false);
     }
   };
 
@@ -545,9 +567,7 @@ export function ProfileScopeView() {
           {/* Municipality coat of arms / Organization logo upload (300x300 px) */}
           <div className="sm:col-span-2">
             <label className="mb-1.5 block text-xs font-bold text-ax-text">
-              {profile.mode === "kommune"
-                ? "Kommuneskjold / kommunevåpen eller logo (300×300 px)"
-                : "Virksomhetslogo (300×300 px)"}
+              Kommunevåpen eller logo (300×300 px)
             </label>
             <div className="flex flex-wrap items-center gap-4 rounded-[8px] border border-ax-border bg-ax-bg p-3.5">
               <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border-2 border-dashed border-ax-border-strong bg-ax-surface p-1.5">
@@ -567,9 +587,10 @@ export function ProfileScopeView() {
 
               <div className="min-w-0 flex-1 space-y-2">
                 <p className="text-xs leading-relaxed text-ax-text-subtle">
-                  Last opp kommuneskjold eller en liten logo (PNG, JPG eller WebP). Bildet
-                  tilpasses automatisk til <strong className="text-ax-text">300×300 px</strong> og
-                  vises på rapporter og PDF-eksport (Del 3).
+                  Last opp bildefil (PNG, JPG eller WebP) eller hent kommunevåpen/logo automatisk
+                  fra nett. Bildet tilpasses til{" "}
+                  <strong className="text-ax-text">300×300 px</strong> og vises på rapporter og
+                  PDF-eksport (Del 3).
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <input
@@ -581,7 +602,7 @@ export function ProfileScopeView() {
                   />
                   <button
                     type="button"
-                    disabled={logoUploading}
+                    disabled={logoUploading || logoFetchingWeb}
                     onClick={() => logoInputRef.current?.click()}
                     className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-3.5 py-1.5 text-xs font-bold text-ax-blue transition hover:bg-ax-blue-soft disabled:opacity-60"
                   >
@@ -593,7 +614,26 @@ export function ProfileScopeView() {
                     ) : (
                       <>
                         <ImagePlus className="h-3.5 w-3.5" />
-                        {profile.logoDataUrl ? "Bytt logo / skjold" : "Last opp logo / skjold"}
+                        {profile.logoDataUrl ? "Bytt bilde" : "Last opp fil"}
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={logoUploading || logoFetchingWeb}
+                    onClick={() => void handleFetchLogoFromWeb()}
+                    className="inline-flex items-center gap-1.5 rounded-[6px] bg-ax-blue-btn px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-ax-blue-btn-hover disabled:opacity-60"
+                    title="Hent kommunevåpen eller offentlig logo automatisk fra Wikimedia Commons"
+                  >
+                    {logoFetchingWeb ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        Henter fra nett…
+                      </>
+                    ) : (
+                      <>
+                        <Globe className="h-3.5 w-3.5" />
+                        Hent fra nett
                       </>
                     )}
                   </button>
@@ -602,7 +642,7 @@ export function ProfileScopeView() {
                       type="button"
                       onClick={() => {
                         setProfileField("logoDataUrl", undefined);
-                        showToast("Logo / kommuneskjold fjernet.", "info");
+                        showToast("Kommunevåpen / logo fjernet.", "info");
                       }}
                       className="inline-flex items-center gap-1.5 rounded-[6px] border border-ax-danger-border bg-ax-danger-bg px-3 py-1.5 text-xs font-bold text-ax-danger-text transition hover:bg-ax-danger-strong-bg"
                     >

@@ -271,7 +271,13 @@ body {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 14mm 12mm;
+    margin: 14mm 12mm 16mm 12mm;
+    @bottom-center {
+      content: "rosapp.risikofag.no";
+      font-size: 8.5pt;
+      font-weight: 600;
+      color: #595959;
+    }
   }
 
   :root,
