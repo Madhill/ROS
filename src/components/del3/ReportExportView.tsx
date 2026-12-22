@@ -217,7 +217,21 @@ export function ReportExportView() {
                 Bakgrunn og omfang
               </h3>
               <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-ax-text">
-                {project.profile.background}
+                {project.profile.background
+                  .split(/\r?\n\s*\r?\n/)
+                  .filter(
+                    (para) => !/^Virksomhetsomtale fra offisiell kilde:/i.test(para.trim())
+                  )
+                  .map((para) =>
+                    para
+                      .split(/\r?\n/)
+                      .filter(
+                        (line) => !/^Virksomhetsomtale fra offisiell kilde:/i.test(line.trim())
+                      )
+                      .join("\n")
+                  )
+                  .filter((para) => para.trim().length > 0)
+                  .join("\n\n")}
               </p>
             </div>
           )}

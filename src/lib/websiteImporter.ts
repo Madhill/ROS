@@ -1114,11 +1114,6 @@ async function completeResearchDraft(params: {
       )} (primærkilde: ${url}).`
     );
   }
-  if (meta?.description) {
-    backgroundParts.push(`Virksomhetsomtale fra offisiell kilde: ${meta.description}`);
-  } else if (meta?.excerpt) {
-    backgroundParts.push(`Virksomhetsomtale fra offisiell kilde: ${meta.excerpt}`);
-  }
   if (wikipediaExtract) {
     backgroundParts.push(`Regional og historisk kontekst: ${wikipediaExtract}`);
   }
