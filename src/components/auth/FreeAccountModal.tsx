@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useRos } from "@/context/RosContext";
 import { AnalysisMode } from "@/types/ros";
@@ -41,16 +42,18 @@ function GoogleMark() {
 }
 
 export function FreeAccountModal() {
+  const router = useRouter();
   const {
     accountModalOpen,
     closeAccountModal,
+    consumePendingRedirectPath,
     configured,
     loading,
     error,
     registerFreeAccount,
     signInWithGoogle,
   } = useAuth();
-  const { project, updateProject, setActiveSection, showToast } = useRos();
+  const { project, updateProject, showToast } = useRos();
 
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -121,19 +124,21 @@ export function FreeAccountModal() {
       },
     }));
 
+    const targetPath = consumePendingRedirectPath() || "/del-1/profil";
     closeAccountModal();
     showToast(
       `Gratis konto opprettet for ${cleanName}! Du er nå klar til å sette rammer i Del 1.`,
       "success"
     );
-    setActiveSection("del1-profil");
+    router.push(targetPath);
   };
 
   const handleGoogleSignup = async () => {
     const ok = await signInWithGoogle();
     if (ok) {
+      const targetPath = consumePendingRedirectPath() || "/del-1/profil";
       showToast("Innlogget med Google-konto!", "success");
-      setActiveSection("del1-profil");
+      router.push(targetPath);
     }
   };
 

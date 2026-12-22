@@ -190,7 +190,7 @@ export function AuthControl({ compact = false }: { compact?: boolean }) {
         <button
           type="button"
           disabled={loading}
-          onClick={openAccountModal}
+          onClick={() => openAccountModal()}
           className={`inline-flex shrink-0 items-center gap-2 rounded-[6px] border-2 border-[#06893A] bg-[#06893A] font-bold text-white shadow-xs transition hover:bg-[#056e2e] disabled:opacity-60 ${
             compact ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm"
           }`}

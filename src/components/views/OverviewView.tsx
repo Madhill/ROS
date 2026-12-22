@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { useAuth } from "@/context/AuthContext";
+import { SECTION_PATHS } from "@/lib/navigation";
+import { NavSectionId } from "@/types/ros";
 import { ImportObjectModal } from "@/components/import/ImportObjectModal";
 import { ImportOrgModal } from "@/components/import/ImportOrgModal";
 import {
@@ -45,7 +47,35 @@ export function OverviewView() {
     hydrated &&
     (project.events.length > 0 || project.profile.organizationName.trim().length > 0);
 
+  const goToSection = (section: NavSectionId) => {
+    if (!user && section !== "oversikt") {
+      openAccountModal(SECTION_PATHS[section]);
+      return;
+    }
+    setActiveSection(section);
+  };
+
+  const openImportOrg = () => {
+    if (!user) {
+      openAccountModal("/del-1/profil");
+      return;
+    }
+    setImportModalOpen(true);
+  };
+
+  const openImportObject = () => {
+    if (!user) {
+      openAccountModal("/del-1/profil");
+      return;
+    }
+    setImportObjectOpen(true);
+  };
+
   const handleStartBlank = () => {
+    if (!user) {
+      openAccountModal("/del-1/profil");
+      return;
+    }
     if (hasSavedWork) {
       const ok = window.confirm(
         `Vil du starte en ny, blank ROS-analyse? Nåværende lagrede analyse (${
@@ -141,7 +171,7 @@ export function OverviewView() {
         "Forhåndsutfylt med DSBs 13 kritiske samfunnsfunksjoner og planstrategisyklus",
       ],
       ctaLabel: "Utforsk kommunal modus",
-      onClick: () => setActiveSection("del1-profil"),
+      onClick: () => goToSection("del1-profil"),
     },
     {
       icon: Building2,
@@ -153,7 +183,7 @@ export function OverviewView() {
         "Ideell for energi, industri, IKT, eiendom, helse, logistikk og rådgivning",
       ],
       ctaLabel: "Importer virksomhet",
-      onClick: () => setImportModalOpen(true),
+      onClick: openImportOrg,
     },
     {
       icon: MapPin,
@@ -165,7 +195,7 @@ export function OverviewView() {
         "Skreddersydde objektscenarioer med konkrete fysiske og organisatoriske tiltak",
       ],
       ctaLabel: "Importer objekt",
-      onClick: () => setImportObjectOpen(true),
+      onClick: openImportObject,
     },
   ];
 
@@ -207,7 +237,7 @@ export function OverviewView() {
             {!user ? (
               <button
                 type="button"
-                onClick={openAccountModal}
+                onClick={() => openAccountModal("/del-1")}
                 className="group inline-flex w-full max-w-xl items-center justify-center gap-3.5 rounded-[10px] bg-[#06893A] px-8 py-5 text-xl font-black tracking-tight text-white shadow-lg transition hover:scale-[1.01] hover:bg-[#056e2e] sm:px-12 sm:py-6 sm:text-2xl"
               >
                 <UserPlus className="h-7 w-7 shrink-0" />
@@ -254,7 +284,7 @@ export function OverviewView() {
           {hasSavedWork && (
             <button
               type="button"
-              onClick={() => setActiveSection("del1")}
+              onClick={() => goToSection("del1")}
               className="group mx-auto mt-6 flex w-full max-w-2xl cursor-pointer items-center justify-between gap-3 rounded-[8px] border-2 border-ax-blue-border-strong border-l-4 border-l-ax-blue bg-ax-surface px-4 py-3 text-left shadow-xs transition hover:border-ax-blue hover:bg-ax-surface-hover"
             >
               <span className="flex items-start gap-2.5">
@@ -277,11 +307,11 @@ export function OverviewView() {
             </button>
           )}
 
-          {/* Direct Action Trio: Importer virksomhet | Importer objekt | Start uten konto */}
+          {/* Direct Action Trio: Importer virksomhet | Importer objekt | Start ny ROS-analyse */}
           <div className="mx-auto mt-7 grid max-w-3xl gap-3 sm:grid-cols-3">
             <button
               type="button"
-              onClick={() => setImportModalOpen(true)}
+              onClick={openImportOrg}
               className="group flex items-center justify-between gap-2.5 rounded-[8px] border-2 border-ax-blue bg-ax-surface px-4 py-3.5 text-left shadow-2xs transition hover:bg-ax-surface-hover"
             >
               <span className="flex min-w-0 items-center gap-2.5">
@@ -302,7 +332,7 @@ export function OverviewView() {
 
             <button
               type="button"
-              onClick={() => setImportObjectOpen(true)}
+              onClick={openImportObject}
               className="group flex items-center justify-between gap-2.5 rounded-[8px] border-2 border-ax-blue bg-ax-surface px-4 py-3.5 text-left shadow-2xs transition hover:bg-ax-surface-hover"
             >
               <span className="flex min-w-0 items-center gap-2.5">
@@ -335,7 +365,7 @@ export function OverviewView() {
                     Start ny ROS-analyse
                   </span>
                   <span className="block truncate text-[11px] text-ax-text-subtle">
-                    Prøv direkte i nettleseren
+                    {user ? "Gå direkte til Del 1" : "Krever gratis konto"}
                   </span>
                 </span>
               </span>
@@ -427,7 +457,7 @@ export function OverviewView() {
                 <button
                   key={item.section}
                   type="button"
-                  onClick={() => setActiveSection(item.section)}
+                  onClick={() => goToSection(item.section)}
                   className="inline-flex items-center gap-1.5 rounded-[6px] border border-ax-border-strong bg-ax-bg px-3 py-1.5 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue"
                 >
                   <Icon className="h-3.5 w-3.5 text-ax-blue" />
@@ -468,7 +498,7 @@ export function OverviewView() {
                     <button
                       key={sub.section}
                       type="button"
-                      onClick={() => setActiveSection(sub.section)}
+                      onClick={() => goToSection(sub.section)}
                       className="rounded-[5px] border border-ax-border-strong bg-ax-surface px-2.5 py-1 text-[11px] font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue"
                     >
                       {sub.label}
@@ -479,7 +509,7 @@ export function OverviewView() {
 
               <button
                 type="button"
-                onClick={() => setActiveSection(step.section)}
+                onClick={() => goToSection(step.section)}
                 className="mt-5 inline-flex items-center gap-1.5 border-t border-ax-border pt-3 text-xs font-extrabold text-ax-blue hover:underline"
               >
                 <span>Åpne Del {step.num}</span>
@@ -504,7 +534,7 @@ export function OverviewView() {
               </div>
               <button
                 type="button"
-                onClick={() => setActiveSection("del3-sloyfe")}
+                onClick={() => goToSection("del3-sloyfe")}
                 className="text-xs font-bold text-ax-blue hover:underline"
               >
                 Se sløyfemodell →
@@ -812,7 +842,7 @@ export function OverviewView() {
             {!user ? (
               <button
                 type="button"
-                onClick={openAccountModal}
+                onClick={() => openAccountModal("/del-1")}
                 className="mt-5 inline-flex w-full items-center justify-center gap-2.5 rounded-[8px] bg-[#06893A] px-6 py-4 text-lg font-black text-white shadow-md transition hover:bg-[#056e2e]"
               >
                 <UserPlus className="h-5 w-5 shrink-0" />
@@ -825,14 +855,14 @@ export function OverviewView() {
                 onClick={() => setActiveSection("del1")}
                 className="mt-5 inline-flex w-full items-center justify-center gap-2.5 rounded-[8px] bg-ax-blue-btn px-6 py-4 text-lg font-black text-white shadow-md transition hover:bg-ax-blue-btn-hover"
               >
-                <span>Åpne Del 1: Sette rammer</span>
+                <span>Åpne Del 1: Rammer</span>
                 <ArrowRight className="h-5 w-5 shrink-0" />
               </button>
             )}
 
             <button
               type="button"
-              onClick={() => setImportModalOpen(true)}
+              onClick={openImportOrg}
               className="mt-3 text-xs font-bold text-ax-blue hover:underline"
             >
               Eller importer kommune / virksomhet direkte →

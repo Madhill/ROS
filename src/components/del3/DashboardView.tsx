@@ -8,6 +8,7 @@ import { getProbabilityMeta } from "@/lib/calculations";
 import { RiskMatrixChart } from "@/components/del3/RiskMatrixChart";
 import { RiskControllabilityChart } from "@/components/del3/RiskControllabilityChart";
 import { LatestNewsPanel } from "@/components/news/LatestNewsPanel";
+import { sanitizeImageDataUrl } from "@/lib/security";
 import { ArrowRight, FileText, GitFork } from "lucide-react";
 
 export function DashboardView() {
@@ -44,14 +45,26 @@ export function DashboardView() {
         title="Samlet risiko- og sårbarhetsbilde"
         subtitle={`Automatisk sammenstilling av alle vurderte hendelser, risikonivå, usikkerhet, styrbarhet og berørte kritiske samfunnsfunksjoner i ${terms.orgDef} (DSB kap. 2.4 og Vedlegg 6).`}
         rightSlot={
-          <button
-            type="button"
-            onClick={() => setActiveSection("del3-rapport")}
-            className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
-          >
-            <FileText className="h-4 w-4" />
-            Gå til Rapport & PDF-eksport
-          </button>
+          <div className="flex items-center gap-3">
+            {sanitizeImageDataUrl(project.profile.logoDataUrl) && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={sanitizeImageDataUrl(project.profile.logoDataUrl)}
+                alt={`Logo for ${project.profile.organizationName || terms.org}`}
+                width={48}
+                height={48}
+                className="h-12 w-12 shrink-0 rounded-[6px] border border-ax-border bg-white p-1 object-contain shadow-2xs"
+              />
+            )}
+            <button
+              type="button"
+              onClick={() => setActiveSection("del3-rapport")}
+              className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
+            >
+              <FileText className="h-4 w-4" />
+              Gå til Rapport & PDF-eksport
+            </button>
+          </div>
         }
       />
 

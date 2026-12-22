@@ -1,4 +1,15 @@
 export const MAX_IMPORT_JSON_BYTES = 5 * 1024 * 1024;
+export const MAX_LOGO_DATA_URL_CHARS = 450_000;
+
+export function sanitizeImageDataUrl(raw?: string | null): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > MAX_LOGO_DATA_URL_CHARS) return undefined;
+  if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+    return undefined;
+  }
+  return trimmed;
+}
 
 export function sanitizeHttpUrl(raw?: string | null): string | undefined {
   if (typeof raw !== "string") return undefined;

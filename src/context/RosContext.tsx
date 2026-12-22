@@ -28,6 +28,7 @@ import {
   MAX_IMPORT_JSON_BYTES,
   sanitizeDependencyMatrix,
   sanitizeHttpUrl,
+  sanitizeImageDataUrl,
 } from "@/lib/security";
 import {
   ActionPlanItem,
@@ -136,6 +137,7 @@ function normalizeLoadedProject(raw: Partial<RosProject>): RosProject {
       ...rawProfile,
       background: mergeUniqueText(rawProfile.background, rawProfile.guidelines),
       guidelines: undefined,
+      logoDataUrl: sanitizeImageDataUrl(rawProfile.logoDataUrl),
       customThresholds: {
         ...blank.profile.customThresholds,
         ...(rawProfile.customThresholds ?? {}),

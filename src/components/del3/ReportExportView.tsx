@@ -12,7 +12,9 @@ import { getProbabilityMeta } from "@/lib/calculations";
 import { RiskMatrixChart } from "@/components/del3/RiskMatrixChart";
 import { RiskControllabilityChart } from "@/components/del3/RiskControllabilityChart";
 import { BowTieGraphic } from "@/components/del3/BowTieDiagram";
+import { CauseConsequenceSvg } from "@/components/del3/CauseConsequenceSvg";
 import { getEventCauseConsequenceImages } from "@/lib/bowTieVisuals";
+import { sanitizeImageDataUrl } from "@/lib/security";
 import { Download, Eye, Lock, Printer, ShieldCheck } from "lucide-react";
 
 export function ReportExportView() {
@@ -122,15 +124,27 @@ export function ReportExportView() {
         {/* Aksel Report Header Block */}
         <header className="border-b-2 border-ax-blue-deep pb-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <div className="text-xs font-bold tracking-wide text-ax-blue uppercase">
-                Helhetlig risiko- og sårbarhetsanalyse · DSB-metodikk 2022
-              </div>
-              <h1 className="mt-1.5 text-3xl leading-tight font-bold tracking-[-0.02em] text-ax-text">
-                {project.profile.analysisTitle || "Helhetlig risiko- og sårbarhetsanalyse"}
-              </h1>
-              <div className="mt-1 text-base font-semibold text-ax-text-subtle">
-                {project.profile.organizationName || `Navn på ${terms.org} ikke angitt`}
+            <div className="flex items-start gap-4">
+              {sanitizeImageDataUrl(project.profile.logoDataUrl) && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={sanitizeImageDataUrl(project.profile.logoDataUrl)}
+                  alt={`Logo for ${project.profile.organizationName || terms.org}`}
+                  width={84}
+                  height={84}
+                  className="h-20 w-20 shrink-0 rounded-[6px] border border-ax-border bg-white p-1.5 object-contain print:h-20 print:w-20 print:border-none print:p-0"
+                />
+              )}
+              <div>
+                <div className="text-xs font-bold tracking-wide text-ax-blue uppercase">
+                  Helhetlig risiko- og sårbarhetsanalyse · DSB-metodikk 2022
+                </div>
+                <h1 className="mt-1.5 text-3xl leading-tight font-bold tracking-[-0.02em] text-ax-text">
+                  {project.profile.analysisTitle || "Helhetlig risiko- og sårbarhetsanalyse"}
+                </h1>
+                <div className="mt-1 text-base font-semibold text-ax-text-subtle">
+                  {project.profile.organizationName || `Navn på ${terms.org} ikke angitt`}
+                </div>
               </div>
             </div>
             <div className="text-right">
@@ -648,7 +662,7 @@ export function ReportExportView() {
 
                     <div className="print-avoid-break rounded-[6px] border border-ax-border bg-ax-bg p-3">
                       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold tracking-wider text-ax-text-subtle uppercase">
-                        <span>Visuell årsak- og konsekvenskjede (AI-generert)</span>
+                        <span>Visuell årsak- og konsekvenskjede (SVG-illustrasjoner)</span>
                         <span>← Årsaker (venstre) · Konsekvenser (høyre) →</span>
                       </div>
                       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
@@ -660,12 +674,7 @@ export function ReportExportView() {
                               className="overflow-hidden rounded-[6px] border border-ax-border-strong bg-ax-surface shadow-xs"
                             >
                               <div className="relative">
-                                <img
-                                  src={img.src}
-                                  alt={img.alt}
-                                  loading="lazy"
-                                  className="aspect-[16/10] w-full object-cover"
-                                />
+                                <CauseConsequenceSvg event={evt} item={img} />
                                 <span
                                   className={`absolute top-1.5 left-1.5 rounded-[4px] px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-wide text-white uppercase shadow ${
                                     isCause ? "bg-ax-navy-fill" : "bg-ax-blue-btn"

@@ -154,7 +154,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       href: SECTION_PATHS["del3-avhengigheter"],
       icon: Network,
       statusText: `${activeFunctionsCount}×${activeFunctionsCount} avhengighetsmatrise`,
-      done: activeFunctionsCount > 0,
+      done: project.events.length > 0 && activeFunctionsCount > 0,
     },
     {
       code: "3.5",

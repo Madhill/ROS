@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { ImportObjectModal } from "@/components/import/ImportObjectModal";
 import { ImportOrgModal } from "@/components/import/ImportOrgModal";
@@ -17,18 +17,77 @@ import {
   SsbMunicipalityCode,
 } from "@/lib/ssbMunicipalities";
 import { fetchOrganizationFromOrgNumber } from "@/lib/websiteImporter";
+import { MAX_LOGO_DATA_URL_CHARS, sanitizeImageDataUrl } from "@/lib/security";
 import { AnalysisMode, CustomThresholdMap, SizeProfile } from "@/types/ros";
 import {
   BookMarked,
   Building2,
   Globe,
   Hash,
+  ImagePlus,
   Landmark,
   Loader2,
   MapPin,
   RotateCcw,
   Search,
+  Trash2,
 } from "lucide-react";
+
+const LOGO_TARGET_PX = 300;
+const MAX_RAW_LOGO_BYTES = 5 * 1024 * 1024;
+
+function resizeImageTo300x300(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = LOGO_TARGET_PX;
+        canvas.height = LOGO_TARGET_PX;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Nettleseren støtter ikke bildebehandling (canvas)."));
+          return;
+        }
+        ctx.clearRect(0, 0, LOGO_TARGET_PX, LOGO_TARGET_PX);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        const scale = Math.min(LOGO_TARGET_PX / img.width, LOGO_TARGET_PX / img.height);
+        const drawW = Math.round(img.width * scale);
+        const drawH = Math.round(img.height * scale);
+        const dx = Math.round((LOGO_TARGET_PX - drawW) / 2);
+        const dy = Math.round((LOGO_TARGET_PX - drawH) / 2);
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+
+        let dataUrl = canvas.toDataURL("image/png");
+        if (dataUrl.length > MAX_LOGO_DATA_URL_CHARS) {
+          dataUrl = canvas.toDataURL("image/webp", 0.9);
+        }
+        if (dataUrl.length > MAX_LOGO_DATA_URL_CHARS) {
+          dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+        }
+
+        const safe = sanitizeImageDataUrl(dataUrl);
+        if (!safe) {
+          reject(new Error("Bildet kunne ikke lagres i gyldig format."));
+          return;
+        }
+        resolve(safe);
+      } catch {
+        reject(new Error("Kunne ikke behandle bildet."));
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Kunne ikke lese bildefilen. Bruk PNG, JPG eller WebP."));
+    };
+    img.src = objectUrl;
+  });
+}
 
 const SIZE_OPTIONS: { id: SizeProfile; title: string; subtitle: string }[] = [
   { id: "liten", title: "Liten", subtitle: "~1 000 innb. / liten organisasjon" },
@@ -54,6 +113,8 @@ export function ProfileScopeView() {
   const [orgLookupError, setOrgLookupError] = useState<string | null>(null);
   const [municipalities, setMunicipalities] = useState<SsbMunicipalityCode[]>([]);
   const [loadingMunicipalities, setLoadingMunicipalities] = useState(false);
+  const [logoUploading, setLogoUploading] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const { profile } = project;
   const activeThresholds = getActiveThresholds(profile.sizeProfile, profile.customThresholds);
 
@@ -84,6 +145,35 @@ export function ProfileScopeView() {
         [key]: value,
       },
     }));
+  };
+
+  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      showToast("Kun PNG, JPG eller WebP støttes for logo / kommuneskjold.", "warning");
+      return;
+    }
+    if (file.size > MAX_RAW_LOGO_BYTES) {
+      showToast("Bildefilen er for stor (maks 5 MB før skalering).", "warning");
+      return;
+    }
+
+    setLogoUploading(true);
+    try {
+      const resized = await resizeImageTo300x300(file);
+      setProfileField("logoDataUrl", resized);
+      showToast("Logo / kommuneskjold lastet opp og tilpasset 300×300 px.", "success");
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Kunne ikke laste opp logo / kommuneskjold.",
+        "warning"
+      );
+    } finally {
+      setLogoUploading(false);
+    }
   };
 
   const handleModeChange = (mode: AnalysisMode) => {
@@ -450,6 +540,79 @@ export function ProfileScopeView() {
               onChange={(e) => setProfileField("versionDate", e.target.value)}
               className={`${inputClass} font-mono tabular`}
             />
+          </div>
+
+          {/* Municipality coat of arms / Organization logo upload (300x300 px) */}
+          <div className="sm:col-span-2">
+            <label className="mb-1.5 block text-xs font-bold text-ax-text">
+              {profile.mode === "kommune"
+                ? "Kommuneskjold / kommunevåpen eller logo (300×300 px)"
+                : "Virksomhetslogo (300×300 px)"}
+            </label>
+            <div className="flex flex-wrap items-center gap-4 rounded-[8px] border border-ax-border bg-ax-bg p-3.5">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border-2 border-dashed border-ax-border-strong bg-ax-surface p-1.5">
+                {sanitizeImageDataUrl(profile.logoDataUrl) ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={sanitizeImageDataUrl(profile.logoDataUrl)}
+                    alt={`Logo for ${profile.organizationName || terms.org}`}
+                    width={72}
+                    height={72}
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <ImagePlus className="h-7 w-7 text-ax-text-subtle/60" />
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1 space-y-2">
+                <p className="text-xs leading-relaxed text-ax-text-subtle">
+                  Last opp kommuneskjold eller en liten logo (PNG, JPG eller WebP). Bildet
+                  tilpasses automatisk til <strong className="text-ax-text">300×300 px</strong> og
+                  vises på rapporter og PDF-eksport (Del 3).
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => void handleLogoFileChange(e)}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={logoUploading}
+                    onClick={() => logoInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-3.5 py-1.5 text-xs font-bold text-ax-blue transition hover:bg-ax-blue-soft disabled:opacity-60"
+                  >
+                    {logoUploading ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        Behandler bilde…
+                      </>
+                    ) : (
+                      <>
+                        <ImagePlus className="h-3.5 w-3.5" />
+                        {profile.logoDataUrl ? "Bytt logo / skjold" : "Last opp logo / skjold"}
+                      </>
+                    )}
+                  </button>
+                  {profile.logoDataUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileField("logoDataUrl", undefined);
+                        showToast("Logo / kommuneskjold fjernet.", "info");
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-ax-danger-border bg-ax-danger-bg px-3 py-1.5 text-xs font-bold text-ax-danger-text transition hover:bg-ax-danger-strong-bg"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Fjern
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </Card>

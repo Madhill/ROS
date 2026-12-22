@@ -25,6 +25,7 @@ import {
   GitFork,
   Grid3X3,
   Layers,
+  Lock,
   Network,
   RotateCcw,
   Shield,
@@ -52,7 +53,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     terms,
     toast,
   } = useRos();
-  const { user } = useAuth();
+  const { user, openAccountModal } = useAuth();
 
   const [paletteOpen, setPaletteOpen] = useState(false);
 
@@ -330,6 +331,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <Link
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
+                        title={
+                          !user && item.phase !== "oversikt"
+                            ? "Krever gratis konto (Google eller e-post)"
+                            : undefined
+                        }
+                        onClick={(e) => {
+                          if (!user && item.phase !== "oversikt") {
+                            e.preventDefault();
+                            openAccountModal(item.href);
+                          }
+                        }}
                         className={`group relative flex w-full items-center justify-between gap-2.5 rounded-[10px] border-2 px-3.5 py-3.5 transition sm:px-4 sm:py-4 ${
                           isActive
                             ? "border-ax-blue bg-ax-blue-soft shadow-xs"
@@ -367,13 +379,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                           <div className="min-w-0">
                             <div
-                              className={`leading-tight font-extrabold whitespace-nowrap text-sm sm:text-[15px] ${
+                              className={`flex items-center gap-1.5 leading-tight font-extrabold whitespace-nowrap text-sm sm:text-[15px] ${
                                 isActive
                                   ? "text-ax-blue-deep"
                                   : "text-ax-text group-hover:text-ax-blue"
                               }`}
                             >
-                              {item.title}
+                              <span>{item.title}</span>
+                              {!user && item.phase !== "oversikt" && (
+                                <Lock
+                                  className="h-3.5 w-3.5 shrink-0 text-ax-text-subtle"
+                                  aria-label="Krever registrering"
+                                />
+                              )}
                             </div>
                             <div className="mt-0.5 truncate text-xs text-ax-text-subtle">
                               {item.subtitle}
@@ -539,6 +557,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {nextNode && (
                 <Link
                   href={nextNode.path}
+                  onClick={(e) => {
+                    if (!user && nextNode.path !== "/oversikt") {
+                      e.preventDefault();
+                      openAccountModal(nextNode.path);
+                    }
+                  }}
                   className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-ax-blue-btn-hover sm:text-sm"
                 >
                   <span>Neste: {nextNode.shortTitle}</span>

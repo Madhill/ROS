@@ -48,6 +48,7 @@ export interface RosProfile {
   timeframe: string;
   responsibleLead: string;
   versionDate: string;
+  logoDataUrl?: string;
   customThresholds: CustomThresholdMap;
 }
 

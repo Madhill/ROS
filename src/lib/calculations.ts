@@ -301,13 +301,24 @@ export interface ProgressSummary {
 }
 
 export function isEventCompleted(event: RosEvent): boolean {
-  return (
-    event.description.trim().length > 5 &&
-    (hasAnyConsequenceScore(event.consequence.entries) ||
-      event.consequence.overallRationale.trim().length > 5) &&
-    (event.probability.takenForGranted || event.probability.rationale.trim().length > 5) &&
-    event.risk.rationale.trim().length > 5
-  );
+  const hasScenario =
+    event.description.trim().length > 0 ||
+    event.contributingFactors.length > 0 ||
+    event.existingMeasures.trim().length > 0;
+  const hasConsequence =
+    hasAnyConsequenceScore(event.consequence.entries) ||
+    event.consequence.overallRationale.trim().length > 0;
+  const hasAssessmentDepth =
+    event.risk.rationale.trim().length > 0 ||
+    event.probability.takenForGranted ||
+    event.probability.annualProbabilityPercent !== null ||
+    event.probability.rationale.trim().length > 0 ||
+    event.vulnerability.affectedFunctions.length > 0 ||
+    event.vulnerability.overallSummary.trim().length > 0 ||
+    event.preventiveMeasures.length > 0 ||
+    event.mitigatingMeasures.length > 0;
+
+  return hasScenario && hasConsequence && hasAssessmentDepth;
 }
 
 export function computeProjectProgress(project: RosProject): ProgressSummary {
@@ -335,14 +346,18 @@ export function computeProjectProgress(project: RosProject): ProgressSummary {
       ? 0
       : Math.round(25 + (completedEvents / totalEvents) * 75);
 
-  // Del 3: analyzed events + action plan items + assigned owners
-  const hasEvents = completedEvents > 0;
+  // Del 3: synchronized with Del 3 step cards (events, active functions, action plan, report ready)
+  const hasEvents = project.events.length > 0;
+  const hasActiveFuncs = hasEvents && project.criticalFunctions.some((f) => f.active);
   const hasActions = project.actionPlan.length > 0;
-  const hasAssignedActions = project.actionPlan.some(
-    (a) => a.ansvarlig.trim().length > 0 && a.frist.trim().length > 0
-  );
+  const isReportReady = hasEvents && hasActions;
   const del3Percent = Math.round(
-    (((hasEvents ? 1 : 0) + (hasActions ? 1 : 0) + (hasAssignedActions ? 1 : 0)) / 3) * 100
+    (((hasEvents ? 1 : 0) +
+      (hasActiveFuncs ? 1 : 0) +
+      (hasActions ? 1 : 0) +
+      (isReportReady ? 1 : 0)) /
+      4) *
+      100
   );
 
   const totalPercent = Math.round((del1Percent + del2Percent + del3Percent) / 3);

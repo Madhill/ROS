@@ -10,14 +10,17 @@ import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
+  Check,
   CheckCircle2,
   CloudRain,
   FileSpreadsheet,
   Lock,
+  Pencil,
   Plus,
   Search,
   ShieldAlert,
   Trash2,
+  X,
 } from "lucide-react";
 
 const inputClass =
@@ -35,6 +38,83 @@ export function EventSelectionView() {
 
   const [librarySearch, setLibrarySearch] = useState("");
   const [selectedLibCat, setSelectedLibCat] = useState<string>("alle");
+
+  const [editingEventId, setEditingEventId] = useState<string | null>(null);
+  const [editNumber, setEditNumber] = useState<number>(1);
+  const [editName, setEditName] = useState("");
+  const [editCategory, setEditCategory] = useState(DSB_EVENT_LIBRARY[0].category);
+  const [editRationale, setEditRationale] = useState("");
+  const [editClimate, setEditClimate] = useState(false);
+  const [editSecurity, setEditSecurity] = useState(false);
+  const [editExempt, setEditExempt] = useState(false);
+
+  const startEditingEvent = (evt: (typeof project.events)[number]) => {
+    setEditingEventId(evt.id);
+    setEditNumber(evt.number);
+    setEditName(evt.name);
+    setEditCategory(evt.category);
+    setEditRationale(evt.selectionRationale);
+    setEditClimate(evt.climateFactor);
+    setEditSecurity(evt.securityCrisis);
+    setEditExempt(evt.exemptFromPublic);
+  };
+
+  const cancelEditingEvent = () => {
+    setEditingEventId(null);
+  };
+
+  const saveEditingEvent = (e: React.FormEvent, id: string) => {
+    e.preventDefault();
+    const cleanName = editName.trim();
+    if (!cleanName) return;
+    const cleanNum = Number.isFinite(editNumber) && editNumber > 0 ? Math.floor(editNumber) : 1;
+
+    updateProject((prev) => {
+      const nextEvents = prev.events.map((ev) => {
+        if (ev.id !== id) return ev;
+        const nextTakenForGranted = editSecurity ? true : ev.probability.takenForGranted;
+        const nextRiskLevel = ev.risk.manualOverride
+          ? ev.risk.level
+          : suggestRiskLevel(
+              ev.probability.level,
+              ev.consequence.overallLevel,
+              nextTakenForGranted
+            );
+        return {
+          ...ev,
+          number: cleanNum,
+          name: cleanName,
+          category: editCategory,
+          selectionRationale: editRationale.trim(),
+          climateFactor: editClimate,
+          securityCrisis: editSecurity,
+          exemptFromPublic: editExempt,
+          probability: {
+            ...ev.probability,
+            takenForGranted: nextTakenForGranted,
+          },
+          risk: {
+            ...ev.risk,
+            level: nextRiskLevel,
+          },
+        };
+      });
+
+      const nextLabel = `${cleanNum}. ${cleanName}`;
+      const nextActionPlan = prev.actionPlan.map((a) =>
+        a.sourceEventId === id ? { ...a, sourceEventName: nextLabel } : a
+      );
+
+      return {
+        ...prev,
+        events: nextEvents,
+        actionPlan: nextActionPlan,
+      };
+    });
+
+    setEditingEventId(null);
+    showToast(`Hendelsen «${cleanName}» er oppdatert.`, "success");
+  };
 
   const filteredLibrary = useMemo(() => {
     const q = librarySearch.trim().toLowerCase();
@@ -206,6 +286,139 @@ export function EventSelectionView() {
           <div className="space-y-3">
             {project.events.map((evt) => {
               const completed = isEventCompleted(evt);
+              const isEditing = editingEventId === evt.id;
+
+              if (isEditing) {
+                return (
+                  <form
+                    key={evt.id}
+                    onSubmit={(e) => saveEditingEvent(e, evt.id)}
+                    className="rounded-[6px] border-2 border-ax-blue bg-ax-blue-soft/35 p-4 shadow-xs"
+                  >
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold tracking-wide text-ax-blue-deep uppercase">
+                        Rediger uønsket hendelse
+                      </span>
+                      <button
+                        type="button"
+                        onClick={cancelEditingEvent}
+                        className="rounded p-1 text-ax-text-subtle hover:bg-ax-surface hover:text-ax-text"
+                        aria-label="Avbryt redigering"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-12">
+                      <div className="sm:col-span-2">
+                        <label className="mb-1 block text-[11px] font-bold text-ax-text">
+                          Nr.
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          value={editNumber}
+                          onChange={(e) => setEditNumber(Number(e.target.value) || 1)}
+                          className={`${inputClass} font-mono tabular`}
+                          required
+                        />
+                      </div>
+                      <div className="sm:col-span-6">
+                        <label className="mb-1 block text-[11px] font-bold text-ax-text">
+                          Navn på uønsket hendelse
+                        </label>
+                        <input
+                          type="text"
+                          value={editName}
+                          onChange={(e) => setEditName(e.target.value)}
+                          className={inputClass}
+                          required
+                        />
+                      </div>
+                      <div className="sm:col-span-4">
+                        <label className="mb-1 block text-[11px] font-bold text-ax-text">
+                          DSB-kategori
+                        </label>
+                        <select
+                          value={editCategory}
+                          onChange={(e) => setEditCategory(e.target.value)}
+                          className={inputClass}
+                        >
+                          {DSB_EVENT_LIBRARY.map((c) => (
+                            <option key={c.category} value={c.category}>
+                              {c.category}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="sm:col-span-12">
+                        <label className="mb-1 block text-[11px] font-bold text-ax-text">
+                          Begrunnelse for utvalg
+                        </label>
+                        <input
+                          type="text"
+                          value={editRationale}
+                          onChange={(e) => setEditRationale(e.target.value)}
+                          placeholder="Beskriv kort hvorfor hendelsen er relevant for helhetlig ROS..."
+                          className={inputClass}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-4 text-xs">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 text-ax-text">
+                        <input
+                          type="checkbox"
+                          checked={editClimate}
+                          onChange={(e) => setEditClimate(e.target.checked)}
+                          className="h-3.5 w-3.5 accent-ax-blue-btn"
+                        />
+                        <CloudRain className="h-3.5 w-3.5 text-ax-blue" />
+                        Klimapåslag
+                      </label>
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 text-ax-text">
+                        <input
+                          type="checkbox"
+                          checked={editSecurity}
+                          onChange={(e) => setEditSecurity(e.target.checked)}
+                          className="h-3.5 w-3.5 accent-ax-blue-btn"
+                        />
+                        <ShieldAlert className="h-3.5 w-3.5 text-ax-warn-text" />
+                        Sikkerhetspolitisk krise
+                      </label>
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 text-ax-text">
+                        <input
+                          type="checkbox"
+                          checked={editExempt}
+                          onChange={(e) => setEditExempt(e.target.checked)}
+                          className="h-3.5 w-3.5 accent-ax-blue-btn"
+                        />
+                        <Lock className="h-3.5 w-3.5 text-ax-text-subtle" />
+                        Unntatt offentlighet
+                      </label>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={cancelEditingEvent}
+                        className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-3.5 py-1.5 text-xs font-bold text-ax-text hover:bg-ax-subtle"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        Avbryt
+                      </button>
+                      <button
+                        type="submit"
+                        className="inline-flex items-center gap-1.5 rounded-[6px] bg-ax-blue-btn px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        Lagre endringer
+                      </button>
+                    </div>
+                  </form>
+                );
+              }
+
               return (
                 <div
                   key={evt.id}
@@ -283,8 +496,17 @@ export function EventSelectionView() {
                     </div>
 
                     <div className="flex shrink-0 flex-col items-end gap-2">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5">
                         <LevelBadge level={evt.risk.level} size="xs" />
+                        <button
+                          type="button"
+                          onClick={() => startEditingEvent(evt)}
+                          className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-3 py-2 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue"
+                          title="Rediger hendelsesnavn, kategori og innstillinger"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Rediger
+                        </button>
                         <button
                           type="button"
                           onClick={() => openEventForm(evt.id)}

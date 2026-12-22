@@ -35,12 +35,14 @@ export interface FreeAccountInput {
 interface AuthContextValue {
   user: AccountUser | null;
   loading: boolean;
+  authHydrated: boolean;
   configured: boolean;
   error: string | null;
   clearError: () => void;
   accountModalOpen: boolean;
-  openAccountModal: () => void;
+  openAccountModal: (nextPath?: string) => void;
   closeAccountModal: () => void;
+  consumePendingRedirectPath: () => string | null;
   registerFreeAccount: (input: FreeAccountInput) => AccountUser;
   signInWithGoogle: () => Promise<boolean>;
   signOutUser: () => Promise<void>;
@@ -86,9 +88,11 @@ function firebaseUserToAccount(fbUser: User): AccountUser {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [localUser, setLocalUser] = useState<AccountUser | null>(null);
+  const [localHydrated, setLocalHydrated] = useState(false);
   const [loading, setLoading] = useState<boolean>(isFirebaseConfigured);
   const [error, setError] = useState<string | null>(null);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [pendingRedirectPath, setPendingRedirectPath] = useState<string | null>(null);
 
   // Hydrate saved free account from localStorage
   useEffect(() => {
@@ -105,6 +109,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
       // Ignore invalid local account data
+    } finally {
+      setLocalHydrated(true);
     }
   }, []);
 
@@ -135,14 +141,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const clearError = useCallback(() => setError(null), []);
-  const openAccountModal = useCallback(() => {
+  const openAccountModal = useCallback((nextPath?: string) => {
     setError(null);
+    if (typeof nextPath === "string" && nextPath.startsWith("/")) {
+      setPendingRedirectPath(nextPath);
+    }
     setAccountModalOpen(true);
   }, []);
   const closeAccountModal = useCallback(() => {
     setError(null);
     setAccountModalOpen(false);
   }, []);
+  const consumePendingRedirectPath = useCallback((): string | null => {
+    const target = pendingRedirectPath;
+    setPendingRedirectPath(null);
+    return target;
+  }, [pendingRedirectPath]);
 
   const registerFreeAccount = useCallback((input: FreeAccountInput): AccountUser => {
     const created: AccountUser = {
@@ -267,12 +281,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         loading,
+        authHydrated: localHydrated && !loading,
         configured: isFirebaseConfigured,
         error,
         clearError,
         accountModalOpen,
         openAccountModal,
         closeAccountModal,
+        consumePendingRedirectPath,
         registerFreeAccount,
         signInWithGoogle,
         signOutUser,

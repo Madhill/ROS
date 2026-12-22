@@ -86,6 +86,7 @@ export function AnalysisFormView() {
   const activeTab: FormTabId = activeFormStep;
   const setActiveTab = setActiveFormStep;
   const [newFactor, setNewFactor] = useState("");
+  const [newExistingMeasure, setNewExistingMeasure] = useState("");
   const [newPreventive, setNewPreventive] = useState("");
   const [newPreventiveType, setNewPreventiveType] = useState<
     "Forebygging" | "Beredskap" | "Kvalitetssikring"
@@ -148,19 +149,37 @@ export function AnalysisFormView() {
   const tabIndex = FORM_TABS.findIndex((t) => t.id === activeTab);
 
   const tabDone: Record<FormTabId, boolean> = {
-    beskrivelse: currentEvent.description.trim().length > 5,
+    beskrivelse:
+      currentEvent.description.trim().length > 0 ||
+      currentEvent.contributingFactors.length > 0 ||
+      currentEvent.existingMeasures.trim().length > 0,
     sarbarhet:
-      currentEvent.vulnerability.overallSummary.trim().length > 3 ||
-      currentEvent.vulnerability.affectedFunctions.length > 0,
+      currentEvent.vulnerability.overallSummary.trim().length > 0 ||
+      currentEvent.vulnerability.affectedFunctions.length > 0 ||
+      currentEvent.vulnerability.aggravatingCharacteristics.trim().length > 0 ||
+      currentEvent.vulnerability.cascadingEffects.trim().length > 0,
     sannsynlighet:
       currentEvent.probability.takenForGranted ||
-      currentEvent.probability.rationale.trim().length > 3,
-    konsekvens: currentEvent.consequence.overallRationale.trim().length > 3,
-    usikkerhet: currentEvent.uncertainty.rationale.trim().length > 3,
-    risiko: currentEvent.risk.rationale.trim().length > 3,
+      currentEvent.probability.annualProbabilityPercent !== null ||
+      currentEvent.probability.rationale.trim().length > 0,
+    konsekvens:
+      hasAnyConsequenceScore(currentEvent.consequence.entries) ||
+      currentEvent.consequence.overallRationale.trim().length > 0,
+    usikkerhet:
+      currentEvent.uncertainty.rationale.trim().length > 0 ||
+      currentEvent.uncertainty.manualOverride ||
+      Object.values(currentEvent.uncertainty.criteria).some(Boolean),
+    risiko:
+      currentEvent.risk.rationale.trim().length > 0 ||
+      currentEvent.risk.manualOverride ||
+      (hasAnyConsequenceScore(currentEvent.consequence.entries) &&
+        (currentEvent.probability.takenForGranted ||
+          currentEvent.probability.annualProbabilityPercent !== null ||
+          currentEvent.probability.rationale.trim().length > 0)),
     tiltak:
       currentEvent.preventiveMeasures.length > 0 ||
-      currentEvent.mitigatingMeasures.length > 0,
+      currentEvent.mitigatingMeasures.length > 0 ||
+      currentEvent.controllability.rationale.trim().length > 0,
   };
 
   const patchEvent = (fn: (evt: RosEvent) => RosEvent) => {
@@ -217,6 +236,30 @@ export function AnalysisFormView() {
     patchEvent((e) => ({
       ...e,
       contributingFactors: e.contributingFactors.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const existingMeasuresList = currentEvent.existingMeasures
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*[•\-*]\s*/, "").trim())
+    .filter(Boolean);
+
+  const addExistingMeasure = () => {
+    const trimmed = newExistingMeasure.trim();
+    if (!trimmed) return;
+    const nextList = [...existingMeasuresList, trimmed];
+    patchEvent((e) => ({
+      ...e,
+      existingMeasures: nextList.join("\n"),
+    }));
+    setNewExistingMeasure("");
+  };
+
+  const removeExistingMeasure = (idx: number) => {
+    const nextList = existingMeasuresList.filter((_, i) => i !== idx);
+    patchEvent((e) => ({
+      ...e,
+      existingMeasures: nextList.join("\n"),
     }));
   };
 
@@ -449,23 +492,29 @@ export function AnalysisFormView() {
                   className={`inline-flex shrink-0 items-center gap-2 rounded-[6px] border-2 px-3 py-2 text-xs font-bold transition sm:text-[13px] ${
                     active
                       ? "border-ax-blue bg-ax-blue-btn text-white"
+                      : done
+                      ? "border-ax-success-border bg-ax-success-bg text-ax-success-text hover:border-ax-success-dot"
                       : "border-ax-border bg-ax-bg text-ax-text hover:border-ax-blue hover:bg-ax-blue-soft"
                   }`}
                 >
                   <span
                     className={`inline-flex h-4 w-4 items-center justify-center rounded font-mono text-[10px] font-bold ${
-                      active ? "bg-white text-[#0067C5]" : "bg-ax-subtle text-ax-text-subtle"
+                      active
+                        ? "bg-white text-[#0067C5]"
+                        : done
+                        ? "bg-ax-success-dot text-white"
+                        : "bg-ax-subtle text-ax-text-subtle"
                     }`}
                   >
                     {tab.short}
                   </span>
                   <span>{tab.label}</span>
                   {done && (
-                    <span
-                      className={`h-2 w-2 rounded-full ${
-                        active ? "bg-[#CCF1D6]" : "bg-ax-success-dot"
+                    <CheckCircle2
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        active ? "text-[#CCF1D6]" : "text-ax-success-dot"
                       }`}
-                      title="Underside har registrerte data"
+                      aria-label="Gjennomført"
                     />
                   )}
                 </button>
@@ -600,21 +649,61 @@ export function AnalysisFormView() {
             </div>
 
             {/* Existing measures */}
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ax-text">
+            <div className="rounded-[8px] border border-ax-border bg-ax-bg p-4">
+              <label className="block text-xs font-bold text-ax-text">
                 Eksisterende tiltak / barrierer og hvordan de fungerer
               </label>
-              <p className="mb-2 text-[11px] text-ax-text-subtle">
+              <p className="mt-0.5 text-[11px] text-ax-text-subtle">
                 Naturlige, tekniske eller organisatoriske barrierer som allerede er på plass, samt
                 kjente svakheter.
               </p>
-              <textarea
-                rows={5}
-                value={currentEvent.existingMeasures}
-                onChange={(e) => patchEvent((ev) => ({ ...ev, existingMeasures: e.target.value }))}
-                placeholder="Beskriv eksisterende barrierer (f.eks. evakueringsplan, varslingsrutiner, flomvoll, nødstrøm) og hvor godt de fungerer..."
-                className={inputClass}
-              />
+              <div className="mt-2.5 flex gap-2">
+                <input
+                  type="text"
+                  value={newExistingMeasure}
+                  onChange={(e) => setNewExistingMeasure(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addExistingMeasure();
+                    }
+                  }}
+                  placeholder="F.eks. Evakueringsplan, varslingsrutiner, flomvoll, nødstrøm..."
+                  className="flex-1 rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-1.5 text-xs text-ax-text focus:border-ax-blue focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={addExistingMeasure}
+                  className="inline-flex items-center gap-1.5 rounded-[6px] bg-ax-blue-btn px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover sm:text-sm"
+                >
+                  <Plus className="h-4 w-4" />
+                  Legg til
+                </button>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {existingMeasuresList.length === 0 ? (
+                  <span className="text-xs text-ax-text-subtle italic">
+                    Ingen eksisterende tiltak / barrierer lagt til ennå.
+                  </span>
+                ) : (
+                  existingMeasuresList.map((measure, idx) => (
+                    <span
+                      key={`${measure}-${idx}`}
+                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-ax-border-strong bg-ax-surface px-2.5 py-1 text-xs font-medium text-ax-text"
+                    >
+                      {measure}
+                      <button
+                        type="button"
+                        onClick={() => removeExistingMeasure(idx)}
+                        className="text-ax-text-subtle hover:text-ax-danger-text"
+                        aria-label={`Fjern ${measure}`}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))
+                )}
+              </div>
             </div>
           </div>
 
