@@ -1,5 +1,5 @@
 import { RosNewsItem, RosProject } from "@/types/ros";
-import { sanitizeHttpUrl } from "@/lib/security";
+import { readResponseTextBounded, sanitizeHttpUrl } from "@/lib/security";
 
 export type NewsFilterMode = "ros" | "alle" | "nrk";
 
@@ -240,7 +240,9 @@ async function fetchGoogleNewsNo(
   )}`;
   const res = await fetchWithTimeout(endpoint, 8000);
   if (!res.ok) return [];
-  const data = (await res.json()) as Rss2JsonResponse;
+  const rawJson = await readResponseTextBounded(res);
+  if (!rawJson) return [];
+  const data = JSON.parse(rawJson) as Rss2JsonResponse;
   if (data.status !== "ok" || !Array.isArray(data.items)) return [];
 
   return data.items
@@ -273,8 +275,8 @@ async function fetchNrkRss(
 ): Promise<RosNewsItem[]> {
   const res = await fetchWithTimeout(`https://www.nrk.no/${slug}/toppsaker.rss`, 8000);
   if (!res.ok) return [];
-  const xmlText = await res.text();
-  if (typeof DOMParser === "undefined") return [];
+  const xmlText = await readResponseTextBounded(res);
+  if (!xmlText || typeof DOMParser === "undefined") return [];
 
   const doc = new DOMParser().parseFromString(xmlText, "application/xml");
   const itemNodes = Array.from(doc.querySelectorAll("item"));

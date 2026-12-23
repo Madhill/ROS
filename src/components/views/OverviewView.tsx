@@ -120,42 +120,43 @@ export function OverviewView() {
     {
       num: "1",
       section: "del1" as const,
-      title: "Del 1: Sette rammer",
+      title: "Del 1: Rammer",
       subtitle: "4 dedikerte undersider (1.1–1.4)",
       description:
         "Velg kommune, virksomhet eller objekt, fastsett konsekvensterskler, gjennomgå kunnskapskilder, bekreft 13 kritiske funksjoner og registrer involverte aktører.",
       subLinks: [
-        { label: "1.1 Profil", section: "del1-profil" as const },
+        { label: "1.1 Profil og omfang", section: "del1-profil" as const },
         { label: `1.2 ${terms.descriptionTitle}`, section: "del1-beskrivelse" as const },
-        { label: "1.3 Funksjoner", section: "del1-funksjoner" as const },
-        { label: "1.4 Aktører", section: "del1-aktorer" as const },
+        { label: "1.3 Kritiske funksjoner", section: "del1-funksjoner" as const },
+        { label: "1.4 Aktører og involvering", section: "del1-aktorer" as const },
       ],
     },
     {
       num: "2",
       section: "del2" as const,
-      title: "Del 2: Gjennomføre helhetlig ROS",
+      title: "Del 2: Gjennomføring",
       subtitle: "Hendelsesutvalg + 7 skjema-undersider",
       description:
         "Velg scenarioer fra DSBs 17 kategorier og vurder sårbarhet, 100-årssannsynlighet, konsekvenser (0–5), usikkerhet, samlet risiko og tiltak steg for steg.",
       subLinks: [
-        { label: "2.1 Hendelsesutvalg", section: "del2-hendelser" as const },
+        { label: "2.1 Utvalg av hendelser", section: "del2-hendelser" as const },
         { label: "2.2 Digitalt analyseskjema", section: "del2-skjema" as const },
       ],
     },
     {
       num: "3",
       section: "del3" as const,
-      title: "Del 3: Sammenstilling & oppfølging",
+      title: "Del 3: Rapporter",
       subtitle: "6 dedikerte undersider (3.1–3.6)",
       description:
         "Sammenstill hele risikobildet i dashbord, Sløyfemodell, 5×5 matrise, 13×13 avhengigheter, forpliktende handlingsplan og utskriftsklar PDF-rapport.",
       subLinks: [
-        { label: "3.1 Dashbord", section: "del3-dashbord" as const },
+        { label: "3.1 ROS-dashbord", section: "del3-dashbord" as const },
         { label: "3.2 Sløyfemodell", section: "del3-sloyfe" as const },
         { label: "3.3 Matriser", section: "del3-matriser" as const },
+        { label: "3.4 Avhengigheter", section: "del3-avhengigheter" as const },
         { label: "3.5 Oppfølging", section: "del3-oppfolging" as const },
-        { label: "3.6 PDF-rapport", section: "del3-rapport" as const },
+        { label: "3.6 Rapport & PDF", section: "del3-rapport" as const },
       ],
     },
   ];

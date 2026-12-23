@@ -22,6 +22,10 @@
             "value": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'unsafe-inline' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://lh3.googleusercontent.com https://upload.wikimedia.org https://thumb.wikimedia.org; font-src 'self' data:; frame-src 'self' https://maps.google.com https://www.google.com https://*.firebaseapp.com https://accounts.google.com; connect-src 'self' https://data.ssb.no https://data.brreg.no https://api.kartverket.no https://ws.geonorge.no https://api01.nve.no https://no.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org https://nominatim.openstreetmap.org https://www.nrk.no https://api.rss2json.com https://api.allorigins.win https://r.jina.ai https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; upgrade-insecure-requests"
           },
           {
+            "key": "Strict-Transport-Security",
+            "value": "max-age=63072000; includeSubDomains; preload"
+          },
+          {
             "key": "X-Frame-Options",
             "value": "DENY"
           },

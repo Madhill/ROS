@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useRos } from "@/context/RosContext";
 import { useAuth } from "@/context/AuthContext";
 import { NavSectionId, PhaseId } from "@/types/ros";
@@ -54,6 +55,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     toast,
   } = useRos();
   const { user, openAccountModal } = useAuth();
+  const pathname = usePathname();
+  const isPrivacyPage = pathname === "/personvern";
 
   const [paletteOpen, setPaletteOpen] = useState(false);
 
@@ -244,7 +247,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 
       {/* Top Sticky Horizontal Navigation Header */}
-      <header className="no-print sticky top-0 z-30 border-b border-ax-border bg-ax-surface shadow-2xs">
+      <header className="no-print sticky top-0 z-30 bg-ax-surface shadow-2xs">
         {/* Row 1: Brand + Active Entity + Global Utilities */}
         <div className="border-b border-ax-border">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
@@ -318,16 +321,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="bg-ax-bg/85 backdrop-blur-xs"
         >
           <div className="mx-auto max-w-7xl overflow-x-auto px-4 py-3.5 sm:px-6 lg:px-8">
-            <ol className="flex min-w-max items-center gap-2.5 lg:min-w-0">
+            <ol className="flex min-w-max items-stretch gap-2.5 lg:min-w-0">
               {mainPhases.map((item, idx) => {
-                const isActive = activePhase === item.phase;
+                const isActive = !isPrivacyPage && activePhase === item.phase;
                 const isComplete = (item.percent ?? 0) >= 100 && item.phase !== "oversikt";
                 const itemFlex =
                   item.phase === "oversikt" ? "min-w-[205px] shrink-0" : "min-w-[240px] flex-1";
 
                 return (
                   <React.Fragment key={item.phase}>
-                    <li className={`flex items-center ${itemFlex}`}>
+                    <li className={`flex items-stretch ${itemFlex}`}>
                       <Link
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
@@ -342,7 +345,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             openAccountModal(item.href);
                           }
                         }}
-                        className={`group relative flex w-full items-center justify-between gap-2.5 rounded-[10px] border-2 px-3.5 py-3.5 transition sm:px-4 sm:py-4 ${
+                        className={`group relative flex h-full w-full items-center justify-between gap-2.5 rounded-[10px] border-2 px-3.5 py-3.5 transition sm:px-4 sm:py-4 ${
                           isActive
                             ? "border-ax-blue bg-ax-blue-soft shadow-xs"
                             : "border-ax-border-strong bg-ax-surface hover:border-ax-blue hover:bg-ax-surface-hover"
@@ -422,7 +425,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     {idx === 0 && (
                       <li
                         aria-hidden="true"
-                        className="shrink-0 px-0.5 text-ax-border-strong select-none"
+                        className="flex shrink-0 items-center px-0.5 text-ax-border-strong select-none"
                       >
                         |
                       </li>
@@ -450,19 +453,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             aria-label={`Undersider for ${activePhase.toUpperCase()}`}
             className="border-t border-ax-border bg-ax-surface"
           >
-            <div className="mx-auto max-w-7xl overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
-              <ol className="flex min-w-max items-center gap-1.5">
+            <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
+              <ol className="flex flex-wrap items-center justify-start gap-1.5 xl:flex-nowrap xl:gap-1.5">
                 {activeSubPages.map((sub, idx) => {
                   const Icon = sub.icon;
                   const isActive = activeSection === sub.id;
 
                   return (
                     <React.Fragment key={sub.id}>
-                      <li>
+                      <li className="shrink-0">
                         <Link
                           href={sub.href}
                           aria-current={isActive ? "page" : undefined}
-                          className={`inline-flex items-center gap-2 rounded-[6px] border-2 px-3 py-1.5 text-xs font-bold transition sm:text-[13px] ${
+                          className={`inline-flex items-center gap-1.5 rounded-[6px] border-2 px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition ${
                             isActive
                               ? "border-ax-blue bg-ax-blue-btn text-white shadow-2xs"
                               : sub.isHub
@@ -500,11 +503,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </li>
 
                       {idx < activeSubPages.length - 1 && (
-                        <li aria-hidden="true" className="text-ax-text-subtle/70">
+                        <li
+                          aria-hidden="true"
+                          className="hidden shrink-0 text-ax-text-subtle/70 xl:flex xl:items-center"
+                        >
                           {sub.isHub ? (
-                            <span className="px-1 text-ax-border-strong">|</span>
+                            <span className="px-0.5 text-ax-border-strong">|</span>
                           ) : (
-                            <ChevronRight className="h-4 w-4" />
+                            <ChevronRight className="h-3.5 w-3.5" />
                           )}
                         </li>
                       )}
@@ -522,7 +528,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex-1">{children}</div>
 
         {/* Bottom Horizontal Step Paginator across Individual Pages */}
-        {activeSection !== "del2-skjema" && (prevNode || nextNode) && (
+        {!isPrivacyPage && activeSection !== "del2-skjema" && (prevNode || nextNode) && (
           <nav
             aria-label="Forrige og neste side i prosessen"
             className="no-print mt-10 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border-2 border-ax-border-strong bg-ax-surface px-5 py-4 shadow-2xs"

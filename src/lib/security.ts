@@ -1,5 +1,35 @@
 export const MAX_IMPORT_JSON_BYTES = 5 * 1024 * 1024;
 export const MAX_LOGO_DATA_URL_CHARS = 450_000;
+export const MAX_REMOTE_RESPONSE_BYTES = 1_000_000;
+
+export async function readResponseTextBounded(
+  res: Response,
+  maxBytes = MAX_REMOTE_RESPONSE_BYTES
+): Promise<string | null> {
+  const contentLength = Number(res.headers.get("content-length") ?? 0);
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    return null;
+  }
+  const text = await res.text();
+  if (text.length > maxBytes) {
+    return text.slice(0, maxBytes);
+  }
+  return text;
+}
+
+export function sanitizeGoogleMapsEmbedUrl(raw?: string | null): string | undefined {
+  const safe = sanitizeHttpUrl(raw);
+  if (!safe) return undefined;
+  try {
+    const parsed = new URL(safe);
+    if (parsed.protocol !== "https:" || parsed.hostname !== "maps.google.com") {
+      return undefined;
+    }
+    return parsed.toString();
+  } catch {
+    return undefined;
+  }
+}
 
 export function sanitizeImageDataUrl(raw?: string | null): string | undefined {
   if (typeof raw !== "string") return undefined;
@@ -48,7 +78,8 @@ export function isPrivateOrReservedHost(hostname: string): boolean {
     if (
       host === "::1" ||
       host === "::" ||
-      host.startsWith("fe80:") ||
+      /^fe[89ab][0-9a-f]:/.test(host) ||
+      /^ff[0-9a-f]{2}:/.test(host) ||
       host.startsWith("fc") ||
       host.startsWith("fd") ||
       host.includes("::ffff:")

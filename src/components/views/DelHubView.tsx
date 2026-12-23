@@ -168,9 +168,9 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
     },
     {
       code: "3.6",
-      title: "Rapport & eksport (PDF)",
+      title: "Rapport & PDF",
       description:
-        "Generer komplett offentlig eller skjermet PDF-rapport med tabeller, matriser, sløyfemodeller og 4 årsak/konsekvens-bilder per hendelse.",
+        "Generer komplett offentlig eller skjermet PDF-rapport med tabeller, matriser, sløyfemodeller og 4 årsak/konsekvens-illustrasjoner (SVG) per hendelse.",
       href: SECTION_PATHS["del3-rapport"],
       icon: FileText,
       statusText: "Offentlig & skjermet utgave",
@@ -183,7 +183,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       ? {
           num: "1",
           eyebrow: "Del 1 av 3 · DSB metodeveileder kap. 1",
-          title: "Del 1: Sette rammer",
+          title: "Del 1: Rammer",
           subtitle:
             "Avklar organisasjonsprofil, konsekvensterskler, kunnskapsgrunnlag, kritiske samfunnsfunksjoner og involverte aktører før selve hendelsesanalysen.",
           percent: progress.del1Percent,
@@ -196,7 +196,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       ? {
           num: "2",
           eyebrow: "Del 2 av 3 · DSB metodeveileder kap. 2",
-          title: "Del 2: Gjennomføre helhetlig ROS",
+          title: "Del 2: Gjennomføring",
           subtitle:
             "Velg ut uønskede hendelser og fyll ut det digitale analyseskjemaet steg for steg gjennom de horisontale undersidene.",
           percent: progress.del2Percent,
@@ -208,12 +208,12 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       : {
           num: "3",
           eyebrow: "Del 3 av 3 · DSB metodeveileder kap. 3–4",
-          title: "Del 3: Sammenstilling, visualisering og oppfølging",
+          title: "Del 3: Rapporter",
           subtitle:
             "Utforsk det samlede risikobildet på egne sider for dashbord, sløyfemodell, matriser, kaskadeavhengigheter, handlingsplan og utskriftsklar PDF-rapport.",
           percent: progress.del3Percent,
           primaryHref: SECTION_PATHS["del3-dashbord"],
-          primaryLabel: "Åpne 3.1 Samlet ROS-dashbord",
+          primaryLabel: "Åpne 3.1 ROS-dashbord",
           steps: del3Steps,
           gridClass: "md:grid-cols-2 xl:grid-cols-3",
         };

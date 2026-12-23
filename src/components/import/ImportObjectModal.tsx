@@ -9,7 +9,7 @@ import {
   ObjectResearchStep,
 } from "@/lib/objectImporter";
 import { NavSectionId, SizeProfile } from "@/types/ros";
-import { sanitizeHttpUrl } from "@/lib/security";
+import { sanitizeGoogleMapsEmbedUrl, sanitizeHttpUrl } from "@/lib/security";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -372,10 +372,10 @@ export function ImportObjectModal({
                     </a>
                   )}
                 </div>
-                {sanitizeHttpUrl(draft.googleMapsEmbedUrl) &&
+                {sanitizeGoogleMapsEmbedUrl(draft.googleMapsEmbedUrl) &&
                   (showMap ? (
                     <iframe
-                      src={sanitizeHttpUrl(draft.googleMapsEmbedUrl)}
+                      src={sanitizeGoogleMapsEmbedUrl(draft.googleMapsEmbedUrl)}
                       title="Kartforhåndsvisning i Google Maps"
                       loading="lazy"
                       referrerPolicy="no-referrer"

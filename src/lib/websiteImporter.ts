@@ -1,5 +1,5 @@
 import { AnalysisMode, SizeProfile } from "@/types/ros";
-import { isPrivateOrReservedHost } from "@/lib/security";
+import { isPrivateOrReservedHost, readResponseTextBounded } from "@/lib/security";
 import {
   DSB_EXAMPLE_GOALS_KOMMUNE,
   DSB_EXAMPLE_GOALS_VIRKSOMHET,
@@ -219,7 +219,9 @@ async function fetchWebsiteMeta(url: string): Promise<WebsiteMetaResult | null> 
       8000
     );
     if (res.ok) {
-      const payload = (await res.json()) as { contents?: string };
+      const rawJson = await readResponseTextBounded(res);
+      if (!rawJson) return null;
+      const payload = JSON.parse(rawJson) as { contents?: string };
       const html = payload?.contents;
       if (html && typeof html === "string" && html.trim().length > 0) {
         const doc = new DOMParser().parseFromString(html, "text/html");
@@ -264,7 +266,8 @@ async function fetchWebsiteMeta(url: string): Promise<WebsiteMetaResult | null> 
   try {
     const res = await fetchWithTimeout(`https://r.jina.ai/${url}`, 8000);
     if (res.ok) {
-      const text = await res.text();
+      const text = await readResponseTextBounded(res);
+      if (!text) return null;
       const titleMatch = text.match(/^Title:\s*(.+)$/m);
       const lines = text
         .split(/\r?\n/)

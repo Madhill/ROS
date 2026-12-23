@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { useAuth } from "@/context/AuthContext";
+import { SECTION_PATHS } from "@/lib/navigation";
 import { useTheme } from "@/context/ThemeContext";
 import { NavSectionId } from "@/types/ros";
 import {
@@ -64,65 +65,65 @@ export function CommandPalette({
 
   const items = useMemo<CommandItem[]>(() => {
     const navItems: { id: NavSectionId; title: string; subtitle: string }[] = [
-      { id: "oversikt", title: "Oversikt og arbeidsflyt", subtitle: "Horisontal prosessoversikt" },
-      { id: "del1", title: "Del 1: Sette rammer (oversiktsside)", subtitle: "Del 1 · Egen side" },
-      { id: "del1-profil", title: "1.1 Profil og omfang", subtitle: "Del 1: Sette rammer" },
+      { id: "oversikt", title: "Oversikt", subtitle: "Om tjenesten & gratis konto" },
+      { id: "del1", title: "Del 1: Rammer (oversikt)", subtitle: "Del 1 · Rammer" },
+      { id: "del1-profil", title: "1.1 Profil og omfang", subtitle: "Del 1: Rammer" },
       {
         id: "del1-beskrivelse",
         title: `1.2 ${terms.descriptionTitle}`,
-        subtitle: "Del 1: Sette rammer",
+        subtitle: "Del 1: Rammer",
       },
-      { id: "del1-funksjoner", title: "1.3 Kritiske funksjoner", subtitle: "Del 1: Sette rammer" },
-      { id: "del1-aktorer", title: "1.4 Aktører og involvering", subtitle: "Del 1: Sette rammer" },
+      { id: "del1-funksjoner", title: "1.3 Kritiske funksjoner", subtitle: "Del 1: Rammer" },
+      { id: "del1-aktorer", title: "1.4 Aktører og involvering", subtitle: "Del 1: Rammer" },
       {
         id: "del2",
-        title: "Del 2: Gjennomføre helhetlig ROS (oversiktsside)",
-        subtitle: "Del 2 · Egen side",
+        title: "Del 2: Gjennomføring (oversikt)",
+        subtitle: "Del 2 · Gjennomføring",
       },
       {
         id: "del2-hendelser",
         title: "2.1 Utvalg av hendelser",
-        subtitle: "Del 2: Gjennomføre ROS",
+        subtitle: "Del 2: Gjennomføring",
       },
       {
         id: "del2-skjema",
         title: "2.2 Digitalt analyseskjema",
-        subtitle: "Del 2: Gjennomføre ROS",
+        subtitle: "Del 2: Gjennomføring",
       },
       {
         id: "del3",
-        title: "Del 3: Sammenstilling og oppfølging (oversiktsside)",
-        subtitle: "Del 3 · Egen side",
+        title: "Del 3: Rapporter (oversikt)",
+        subtitle: "Del 3 · Rapporter",
       },
       {
         id: "del3-dashbord",
-        title: "3.1 Samlet ROS-dashbord",
-        subtitle: "Del 3: Sammenstilling",
+        title: "3.1 ROS-dashbord",
+        subtitle: "Del 3: Rapporter",
       },
       {
         id: "del3-sloyfe",
-        title: "3.2 Sløyfemodell (Bow-tie)",
-        subtitle: "Del 3: Sammenstilling",
+        title: "3.2 Sløyfemodell",
+        subtitle: "Del 3: Rapporter",
       },
       {
         id: "del3-matriser",
-        title: "3.3 Risikomatrise & Styrbarhet",
-        subtitle: "Del 3: Sammenstilling",
+        title: "3.3 Matriser",
+        subtitle: "Del 3: Rapporter",
       },
       {
         id: "del3-avhengigheter",
-        title: "3.4 Sårbarhet & avhengighet (13×13)",
-        subtitle: "Del 3: Sammenstilling",
+        title: "3.4 Avhengigheter",
+        subtitle: "Del 3: Rapporter",
       },
       {
         id: "del3-oppfolging",
-        title: "3.5 Plan for oppfølging",
-        subtitle: "Del 3: Sammenstilling",
+        title: "3.5 Oppfølging",
+        subtitle: "Del 3: Rapporter",
       },
       {
         id: "del3-rapport",
-        title: "3.6 Rapport & eksport (PDF)",
-        subtitle: "Del 3: Sammenstilling",
+        title: "3.6 Rapport & PDF",
+        subtitle: "Del 3: Rapporter",
       },
     ];
 
@@ -134,8 +135,12 @@ export function CommandPalette({
         subtitle: n.subtitle,
         icon: ArrowUpRight,
         onRun: () => {
-          setActiveSection(n.id);
           onClose();
+          if (!user && n.id !== "oversikt") {
+            openAccountModal(SECTION_PATHS[n.id]);
+            return;
+          }
+          setActiveSection(n.id);
         },
       })),
       ...project.events.flatMap((evt) => [

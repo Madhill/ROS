@@ -21,6 +21,7 @@ import { ImportedOrgDraft } from "@/lib/websiteImporter";
 import {
   computeProjectProgress,
   createBlankProject,
+  createEmptyEvent,
   ProgressSummary,
 } from "@/lib/calculations";
 import { getTerminology, Terminology } from "@/lib/terminology";
@@ -103,31 +104,104 @@ function mergeUniqueText(primary?: string, secondary?: string): string {
   return `${p}\n\n${s}`;
 }
 
+const MAX_IMPORT_EVENTS = 200;
+const MAX_IMPORT_ACTORS = 500;
+const MAX_IMPORT_ACTIONS = 500;
+const MAX_IMPORT_NEWS = 100;
+
+function isPlainObject(val: unknown): val is Record<string, unknown> {
+  return Boolean(val && typeof val === "object" && !Array.isArray(val));
+}
+
 function normalizeLoadedProject(raw: Partial<RosProject>): RosProject {
   const blank = createBlankProject();
-  const rawProfile: Partial<RosProject["profile"]> = raw.profile ?? {};
-  const rawDesc: Partial<RosProject["description"]> = raw.description ?? {};
-  const rawEvents = Array.isArray(raw.events) ? raw.events : [];
+  const rawProfile: Partial<RosProject["profile"]> = isPlainObject(raw.profile)
+    ? (raw.profile as Partial<RosProject["profile"]>)
+    : {};
+  const rawDesc: Partial<RosProject["description"]> = isPlainObject(raw.description)
+    ? (raw.description as Partial<RosProject["description"]>)
+    : {};
+  const rawEvents = Array.isArray(raw.events)
+    ? raw.events.filter((evt): evt is RosEvent => isPlainObject(evt)).slice(0, MAX_IMPORT_EVENTS)
+    : [];
 
-  const migratedEvents: RosEvent[] = rawEvents.map((evt) => ({
-    ...evt,
-    vulnerability: {
-      ...evt.vulnerability,
-      cascadingEffects: mergeUniqueText(
-        evt.vulnerability?.cascadingEffects,
-        evt.vulnerability?.longTermImpact
-      ),
-      longTermImpact: undefined,
-    },
-    probability: {
-      ...evt.probability,
-      rationale: mergeUniqueText(
-        evt.probability?.rationale,
-        evt.probability?.transferability
-      ),
-      transferability: undefined,
-    },
-  }));
+  const migratedEvents: RosEvent[] = rawEvents.map((evt, idx) => {
+    const base = createEmptyEvent(
+      typeof evt.number === "number" && Number.isFinite(evt.number) ? evt.number : idx + 1,
+      typeof evt.name === "string" ? evt.name : "",
+      typeof evt.category === "string" ? evt.category : "Annet"
+    );
+    const rawVuln = isPlainObject(evt.vulnerability) ? evt.vulnerability : base.vulnerability;
+    const rawProb = isPlainObject(evt.probability) ? evt.probability : base.probability;
+    const rawCons = isPlainObject(evt.consequence) ? evt.consequence : base.consequence;
+    const rawUnc = isPlainObject(evt.uncertainty) ? evt.uncertainty : base.uncertainty;
+    const rawRisk = isPlainObject(evt.risk) ? evt.risk : base.risk;
+    const rawCtrl = isPlainObject(evt.controllability) ? evt.controllability : base.controllability;
+
+    return {
+      ...base,
+      ...evt,
+      id: typeof evt.id === "string" && evt.id.trim() ? evt.id : base.id,
+      name: typeof evt.name === "string" ? evt.name : base.name,
+      category: typeof evt.category === "string" ? evt.category : base.category,
+      description: typeof evt.description === "string" ? evt.description : "",
+      existingMeasures: typeof evt.existingMeasures === "string" ? evt.existingMeasures : "",
+      selectionRationale: typeof evt.selectionRationale === "string" ? evt.selectionRationale : "",
+      exemptRationale: typeof evt.exemptRationale === "string" ? evt.exemptRationale : "",
+      contributingFactors: Array.isArray(evt.contributingFactors)
+        ? evt.contributingFactors.filter((f): f is string => typeof f === "string")
+        : [],
+      preventiveMeasures: Array.isArray(evt.preventiveMeasures)
+        ? evt.preventiveMeasures.filter((m) => isPlainObject(m))
+        : [],
+      mitigatingMeasures: Array.isArray(evt.mitigatingMeasures)
+        ? evt.mitigatingMeasures.filter((m) => isPlainObject(m))
+        : [],
+      vulnerability: {
+        ...base.vulnerability,
+        ...rawVuln,
+        affectedFunctions: Array.isArray(rawVuln.affectedFunctions)
+          ? rawVuln.affectedFunctions.filter((id): id is string => typeof id === "string")
+          : [],
+        cascadingEffects: mergeUniqueText(
+          typeof rawVuln.cascadingEffects === "string" ? rawVuln.cascadingEffects : "",
+          typeof rawVuln.longTermImpact === "string" ? rawVuln.longTermImpact : ""
+        ),
+        longTermImpact: undefined,
+      },
+      probability: {
+        ...base.probability,
+        ...rawProb,
+        rationale: mergeUniqueText(
+          typeof rawProb.rationale === "string" ? rawProb.rationale : "",
+          typeof rawProb.transferability === "string" ? rawProb.transferability : ""
+        ),
+        transferability: undefined,
+      },
+      consequence: {
+        ...base.consequence,
+        ...rawCons,
+        entries: isPlainObject(rawCons.entries)
+          ? { ...base.consequence.entries, ...rawCons.entries }
+          : base.consequence.entries,
+      },
+      uncertainty: {
+        ...base.uncertainty,
+        ...rawUnc,
+        criteria: isPlainObject(rawUnc.criteria)
+          ? { ...base.uncertainty.criteria, ...rawUnc.criteria }
+          : base.uncertainty.criteria,
+      },
+      risk: {
+        ...base.risk,
+        ...rawRisk,
+      },
+      controllability: {
+        ...base.controllability,
+        ...rawCtrl,
+      },
+    };
+  });
 
   return {
     ...blank,
@@ -140,7 +214,7 @@ function normalizeLoadedProject(raw: Partial<RosProject>): RosProject {
       logoDataUrl: sanitizeImageDataUrl(rawProfile.logoDataUrl),
       customThresholds: {
         ...blank.profile.customThresholds,
-        ...(rawProfile.customThresholds ?? {}),
+        ...(isPlainObject(rawProfile.customThresholds) ? rawProfile.customThresholds : {}),
       },
     },
     description: {
@@ -151,30 +225,35 @@ function normalizeLoadedProject(raw: Partial<RosProject>): RosProject {
       businessAndActivities: undefined,
       totalDefense: undefined,
       knowledgeSources: Array.isArray(rawDesc.knowledgeSources)
-        ? rawDesc.knowledgeSources
+        ? rawDesc.knowledgeSources.filter((k) => isPlainObject(k))
         : blank.description.knowledgeSources,
     },
     criticalFunctions: Array.isArray(raw.criticalFunctions)
-      ? raw.criticalFunctions
+      ? raw.criticalFunctions.filter((f) => isPlainObject(f))
       : blank.criticalFunctions,
-    actors: Array.isArray(raw.actors) ? raw.actors : [],
+    actors: Array.isArray(raw.actors)
+      ? raw.actors.filter((a) => isPlainObject(a)).slice(0, MAX_IMPORT_ACTORS)
+      : [],
     events: migratedEvents,
     dependencyMatrix: sanitizeDependencyMatrix(
       raw.dependencyMatrix,
       blank.dependencyMatrix
     ),
-    actionPlan: Array.isArray(raw.actionPlan) ? raw.actionPlan : [],
+    actionPlan: Array.isArray(raw.actionPlan)
+      ? raw.actionPlan.filter((a) => isPlainObject(a)).slice(0, MAX_IMPORT_ACTIONS)
+      : [],
     savedNews: Array.isArray(raw.savedNews)
       ? raw.savedNews
+          .slice(0, MAX_IMPORT_NEWS)
           .map((item) => {
-            if (!item || typeof item !== "object") return null;
+            if (!isPlainObject(item)) return null;
             const safeUrl = sanitizeHttpUrl(item.url);
             if (!safeUrl) return null;
             return { ...item, url: safeUrl };
           })
           .filter((item): item is NonNullable<typeof item> => item !== null)
       : undefined,
-    researchMetadata: raw.researchMetadata
+    researchMetadata: isPlainObject(raw.researchMetadata)
       ? {
           ...raw.researchMetadata,
           sourceUrl: sanitizeHttpUrl(raw.researchMetadata.sourceUrl) ?? "",
