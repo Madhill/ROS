@@ -216,9 +216,9 @@ export function ImportOrgModal({
           </button>
         </div>
 
-        <div className="space-y-5 p-6">
+        <div className="space-y-5 p-4 sm:p-6">
           {/* Input Method Switcher: Kommune (SSB 582) vs URL vs Org.nummer */}
-          <div className="grid grid-cols-3 gap-1.5 rounded-[8px] border border-ax-border bg-ax-bg p-1.5">
+          <div className="grid grid-cols-1 gap-1.5 rounded-[8px] border border-ax-border bg-ax-bg p-1.5 sm:grid-cols-3">
             <button
               type="button"
               disabled={fetching}
@@ -670,7 +670,7 @@ export function ImportOrgModal({
                 <span className="mb-1.5 block text-xs font-bold text-ax-text">
                   Foreslått størrelsesprofil (terskelverdier i Del 1)
                 </span>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {SIZE_CHOICES.map((sz) => {
                     const selected = draft.sizeProfile === sz.id;
                     return (

@@ -211,13 +211,13 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ax-blue-btn font-mono text-sm font-bold text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ax-blue-btn text-sm font-bold text-white tabular">
                 {meta.num}
               </span>
               <h1 className="text-xl leading-tight font-bold tracking-[-0.02em] text-ax-text sm:text-2xl">
                 {meta.title}
               </h1>
-              <span className="rounded-[4px] bg-ax-surface px-2.5 py-0.5 font-mono text-xs font-bold text-ax-blue tabular">
+              <span className="rounded-[4px] bg-ax-surface px-2.5 py-0.5 text-xs font-bold text-ax-blue tabular">
                 {meta.percent}%
               </span>
             </div>
@@ -250,7 +250,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
           <h2 className="text-base font-bold tracking-[-0.01em] text-ax-text">
             Steg i Del {meta.num}
           </h2>
-          <span className="font-mono text-xs font-semibold text-ax-text-subtle">
+          <span className="text-xs font-semibold text-ax-text-subtle tabular">
             {meta.steps.length} steg
           </span>
         </div>
@@ -317,7 +317,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
                     className="group flex items-start justify-between gap-2 rounded-[6px] border border-ax-border-strong bg-ax-bg p-3 transition hover:border-ax-blue hover:bg-ax-blue-soft"
                   >
                     <div>
-                      <div className="text-xs font-extrabold text-ax-text group-hover:text-ax-blue">
+                      <div className="text-xs font-bold text-ax-text group-hover:text-ax-blue">
                         <span className="mr-1.5 font-mono text-ax-blue">{fs.short}</span>
                         {fs.label}
                       </div>

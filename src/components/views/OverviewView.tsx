@@ -207,11 +207,11 @@ export function OverviewView() {
       <ImportObjectModal open={importObjectOpen} onClose={() => setImportObjectOpen(false)} />
 
       {/* 1. HERO: Dominant visual element visible above the fold on 14" laptops */}
-      <section className="relative overflow-visible rounded-[12px] border-2 border-ax-blue-border bg-ax-blue-soft px-5 py-7 shadow-xs sm:px-8 sm:py-9">
+      <section className="relative overflow-visible rounded-[10px] border-2 border-ax-blue-border bg-ax-blue-soft px-5 py-7 shadow-xs sm:px-8 sm:py-9">
         <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <div className="inline-flex flex-col items-center justify-center gap-0.5 rounded-2xl border border-ax-blue-border-strong bg-ax-surface px-4 py-1.5 text-center tracking-wide text-ax-blue-deep uppercase">
-            <span className="text-xs font-extrabold sm:text-sm">En tjeneste fra Risikofag.no</span>
-            <span className="text-[11px] font-bold text-ax-blue-deep/90">
+          <div className="inline-flex flex-col items-center justify-center gap-0.5 rounded-[10px] border border-ax-blue-border-strong bg-ax-surface px-4 py-1.5 text-center tracking-wide text-ax-blue-deep uppercase">
+            <span className="text-xs font-bold sm:text-sm">En tjeneste fra Risikofag.no</span>
+            <span className="text-[11px] font-semibold text-ax-blue-deep/90">
               Basert på Sivilbeskyttelsesloven § 14 og metodeveileder fra DSB
             </span>
           </div>
@@ -235,7 +235,7 @@ export function OverviewView() {
               </button>
             ) : (
               <div className="flex w-full max-w-lg flex-col items-center gap-2.5">
-                <div className="inline-flex items-center gap-2 rounded-full border border-ax-success-border bg-ax-success-bg px-4 py-1 text-xs font-extrabold text-ax-success-text">
+                <div className="inline-flex items-center gap-2 rounded-full border border-ax-success-border bg-ax-success-bg px-4 py-1 text-xs font-semibold text-ax-success-text">
                   <CheckCircle2 className="h-4 w-4" />
                   <span>
                     Gratis konto aktiv for {user.displayName || user.email}
@@ -245,7 +245,7 @@ export function OverviewView() {
                 <button
                   type="button"
                   onClick={() => setActiveSection("del1")}
-                  className="group inline-flex w-full items-center justify-center gap-3 rounded-[10px] bg-ax-blue-btn px-7 py-4 text-lg font-black text-white shadow-md transition hover:bg-ax-blue-btn-hover sm:text-xl"
+                  className="group inline-flex w-full items-center justify-center gap-3 rounded-[10px] bg-ax-blue-btn px-7 py-4 text-lg font-bold text-white shadow-md transition hover:bg-ax-blue-btn-hover sm:text-xl"
                 >
                   <span>Gå til arbeidsområdet (Del 1)</span>
                   <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
@@ -284,8 +284,8 @@ export function OverviewView() {
                   </span>{" "}
                   <span className="text-ax-text-subtle">
                     {project.profile.organizationName || "Aktivt prosjekt"} (
-                    <span className="font-mono tabular">{project.events.length}</span> hendelser ·{" "}
-                    <span className="font-mono font-bold text-ax-blue tabular">
+                    <span className="tabular">{project.events.length}</span> hendelser ·{" "}
+                    <span className="font-semibold text-ax-blue tabular">
                       {progress.totalPercent}%
                     </span>
                     )
@@ -297,7 +297,7 @@ export function OverviewView() {
           )}
 
           {/* Direct Action Trio: Importer virksomhet | Importer objekt | Start ny ROS-analyse */}
-          <div className="mx-auto mt-5 grid max-w-4xl gap-3 sm:grid-cols-3">
+          <div className="mx-auto mt-5 grid max-w-4xl gap-3 md:grid-cols-3">
             <button
               type="button"
               onClick={openImportOrg}
@@ -375,7 +375,7 @@ export function OverviewView() {
             >
               <div>
                 <BoxIllustrationSvg kind={pillar.illustration} className="h-14 w-14" />
-                <h3 className="mt-3.5 text-[15px] leading-snug font-bold text-ax-text">
+                <h3 className="mt-3.5 text-sm leading-snug font-bold text-ax-text">
                   {pillar.title}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-ax-text-subtle">
@@ -409,7 +409,7 @@ export function OverviewView() {
                   <div className="min-w-0 flex-1 pt-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="text-base font-bold text-ax-text">{step.title}</h3>
-                      <span className="shrink-0 font-mono text-xs font-semibold text-ax-text-subtle">
+                      <span className="shrink-0 text-xs font-semibold text-ax-text-subtle tabular">
                         {step.subtitle}
                       </span>
                     </div>
@@ -425,7 +425,7 @@ export function OverviewView() {
                       key={sub.section}
                       type="button"
                       onClick={() => goToSection(sub.section)}
-                      className="rounded-[5px] border border-ax-border bg-ax-bg px-2.5 py-1 text-[11px] font-semibold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue"
+                      className="rounded-[4px] border border-ax-border bg-ax-bg px-2.5 py-1 text-xs font-medium text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue"
                     >
                       {sub.label}
                     </button>
@@ -493,7 +493,7 @@ export function OverviewView() {
       </section>
 
       {/* 5. BOTTOM CTA */}
-      <section className="rounded-[12px] border border-ax-blue-border-strong bg-ax-blue-soft p-5 sm:p-6">
+      <section className="rounded-[10px] border border-ax-blue-border-strong bg-ax-blue-soft p-5 sm:p-6">
         <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
           <div>
             <h2 className="text-xl font-bold tracking-[-0.02em] text-ax-text sm:text-2xl">

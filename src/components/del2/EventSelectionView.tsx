@@ -296,7 +296,7 @@ export function EventSelectionView() {
                     className="rounded-[6px] border-2 border-ax-blue bg-ax-blue-soft/35 p-4 shadow-xs"
                   >
                     <div className="mb-3 flex items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold tracking-wide text-ax-blue-deep uppercase">
+                      <span className="text-xs font-bold tracking-wide text-ax-blue-deep uppercase">
                         Rediger uønsket hendelse
                       </span>
                       <button

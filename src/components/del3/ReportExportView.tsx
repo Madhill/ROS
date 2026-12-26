@@ -128,7 +128,7 @@ export function ReportExportView() {
             <div className="text-center text-xs font-bold tracking-wide text-ax-blue-deep sm:text-sm">
               Helhetlig ROS-analyse med ROSapp fra Risikofag.no
             </div>
-            <div className="text-right font-mono text-xs font-semibold text-ax-text-subtle tabular">
+            <div className="text-right text-xs font-semibold text-ax-text-subtle tabular">
               Dato: {project.profile.versionDate || new Date().toISOString().slice(0, 10)}
             </div>
           </div>
@@ -300,7 +300,8 @@ export function ReportExportView() {
               <h3 className="mb-2 text-[11px] font-bold tracking-wider text-ax-text-subtle uppercase">
                 Involverte aktører ({project.actors.length})
               </h3>
-              <table className="w-full border-collapse border border-ax-border text-left text-xs">
+              <div className="overflow-x-auto print:overflow-visible">
+              <table className="w-full min-w-[540px] border-collapse border border-ax-border text-left text-xs print:min-w-0">
                 <thead>
                   <tr className="bg-ax-subtle text-[11px] font-bold text-ax-text">
                     <th className="border border-ax-border px-2.5 py-1.5">Aktør</th>
@@ -328,6 +329,7 @@ export function ReportExportView() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
 
@@ -336,7 +338,8 @@ export function ReportExportView() {
               <h3 className="mb-2 text-[11px] font-bold tracking-wider text-ax-text-subtle uppercase">
                 Aktuelle nyheter og hendelsesgrunnlag ({project.savedNews.length})
               </h3>
-              <table className="w-full border-collapse border border-ax-border text-left text-xs">
+              <div className="overflow-x-auto print:overflow-visible">
+              <table className="w-full min-w-[540px] border-collapse border border-ax-border text-left text-xs print:min-w-0">
                 <thead>
                   <tr className="bg-ax-subtle text-[11px] font-bold text-ax-text">
                     <th className="border border-ax-border px-2.5 py-1.5">Nyhetssak</th>
@@ -364,6 +367,7 @@ export function ReportExportView() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
         </section>
@@ -384,7 +388,8 @@ export function ReportExportView() {
                 <h3 className="mb-2 text-[11px] font-bold tracking-wider text-ax-text-subtle uppercase">
                   Oppsummeringstabell (DSB Tabell 7)
                 </h3>
-                <table className="w-full border-collapse border border-ax-border text-left text-xs">
+                <div className="overflow-x-auto print:overflow-visible">
+                <table className="w-full min-w-[680px] border-collapse border border-ax-border text-left text-xs print:min-w-0">
                   <thead>
                     <tr className="bg-ax-subtle text-[11px] font-bold text-ax-text">
                       <th className="border border-ax-border px-2.5 py-2">Hendelse</th>
@@ -438,6 +443,7 @@ export function ReportExportView() {
                     })}
                   </tbody>
                 </table>
+                </div>
               </div>
 
               <div className="print-avoid-break">
@@ -696,7 +702,7 @@ export function ReportExportView() {
                               <div className="relative">
                                 <CauseConsequenceSvg event={evt} item={img} />
                                 <span
-                                  className={`absolute top-1.5 left-1.5 rounded-[4px] px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-wide text-white uppercase shadow ${
+                                  className={`absolute top-1.5 left-1.5 rounded-[4px] px-1.5 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase shadow ${
                                     isCause ? "bg-ax-navy-fill" : "bg-ax-blue-btn"
                                   }`}
                                 >
@@ -730,7 +736,8 @@ export function ReportExportView() {
                 : "Ingen offentlige tiltak tilgjengelig i denne versjonen (øvrige tiltak tilhører skjermede hendelser)."}
             </p>
           ) : (
-            <table className="w-full border-collapse border border-ax-border text-left text-xs">
+            <div className="overflow-x-auto print:overflow-visible">
+            <table className="w-full min-w-[680px] border-collapse border border-ax-border text-left text-xs print:min-w-0">
               <thead>
                 <tr className="bg-ax-subtle text-[11px] font-bold text-ax-text">
                   <th className="border border-ax-border px-2 py-2">Hovedmål / Delmål</th>
@@ -771,6 +778,7 @@ export function ReportExportView() {
                   ))}
               </tbody>
             </table>
+            </div>
           )}
         </section>
 

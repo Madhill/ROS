@@ -153,6 +153,7 @@ export function AuthControl({ compact = false }: { compact?: boolean }) {
                   onClick={async () => {
                     setMenuOpen(false);
                     await signOutUser();
+                    window.location.replace("/oversikt");
                   }}
                   className="flex w-full items-center gap-2 rounded-[6px] px-3 py-2 text-left text-sm font-bold text-ax-text transition hover:bg-ax-surface-hover"
                 >

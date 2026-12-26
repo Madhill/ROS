@@ -251,12 +251,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Row 1: Brand + Active Entity + Global Utilities */}
         <div className="border-b border-ax-border">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
               <Link
                 href="/oversikt"
                 title="Til Oversikt (forsiden)"
                 aria-label="Til Oversikt (forsiden)"
-                className="group flex shrink-0 items-center gap-3 text-left sm:gap-3.5"
+                className="group flex min-w-0 items-center gap-3 text-left sm:gap-3.5"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -264,9 +264,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   alt="ROSapp logo"
                   width={72}
                   height={72}
-                  className="h-14 w-14 shrink-0 rounded-[10px] border border-ax-border-strong/40 object-cover shadow-sm transition group-hover:scale-[1.02] group-hover:opacity-95 sm:h-[72px] sm:w-[72px]"
+                  className="h-12 w-12 shrink-0 rounded-[10px] border border-ax-border-strong/40 object-cover shadow-sm transition group-hover:scale-[1.02] group-hover:opacity-95 sm:h-[72px] sm:w-[72px]"
                 />
-                <span className="text-base leading-tight font-extrabold tracking-[-0.02em] text-ax-text sm:text-xl lg:text-[26px]">
+                <span className="min-w-0 text-sm leading-tight font-bold tracking-[-0.02em] text-ax-text sm:text-xl lg:text-2xl">
                   Helhetlig risiko- og sårbarhetsanalyse
                 </span>
               </Link>
@@ -301,7 +301,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span className="max-w-[200px] truncate text-xs font-bold text-ax-text">
                     {project.profile.organizationName || `Uten navn (${terms.org})`}
                   </span>
-                  <span className="font-mono text-xs font-bold text-ax-blue tabular">
+                  <span className="text-xs font-semibold text-ax-blue tabular">
                     {progress.totalPercent}%
                   </span>
                 </div>
@@ -319,15 +319,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Hovedprosess (Del 1 til Del 3)"
           className="bg-ax-bg/85 backdrop-blur-xs"
         >
-          <div className="mx-auto max-w-7xl overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
-            <ol className="flex min-w-max items-stretch gap-2 lg:min-w-0">
+          <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
+            <ol className="grid grid-cols-2 gap-2 lg:flex lg:items-stretch lg:gap-2">
               {mainPhases.map((item, idx) => {
                 const isActive = !isPrivacyPage && activePhase === item.phase;
                 const isComplete = (item.percent ?? 0) >= 100 && item.phase !== "oversikt";
                 const itemFlex =
                   item.phase === "oversikt"
-                    ? "min-w-[160px] shrink-0 lg:min-w-[175px]"
-                    : "min-w-[200px] flex-1 lg:min-w-0";
+                    ? "lg:w-[180px] lg:shrink-0"
+                    : "lg:min-w-0 lg:flex-1";
 
                 return (
                   <React.Fragment key={item.phase}>
@@ -355,7 +355,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <div className="flex min-w-0 items-center gap-2.5">
                           {item.stepNum ? (
                             <span
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-sm font-extrabold transition sm:h-9 sm:w-9 ${
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular transition sm:h-9 sm:w-9 ${
                                 isActive
                                   ? "bg-ax-blue-btn text-white"
                                   : isComplete
@@ -383,7 +383,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                           <div className="min-w-0">
                             <div
-                              className={`flex items-center gap-1.5 leading-tight font-extrabold whitespace-nowrap text-sm ${
+                              className={`flex items-center gap-1.5 leading-tight font-bold whitespace-nowrap text-sm ${
                                 isActive
                                   ? "text-ax-blue-deep"
                                   : "text-ax-text group-hover:text-ax-blue"
@@ -406,7 +406,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         {typeof item.percent === "number" && item.phase !== "oversikt" && (
                           <div className="shrink-0 text-right">
                             <span
-                              className={`font-mono text-xs font-extrabold tabular sm:text-sm ${
+                              className={`text-xs font-bold tabular sm:text-sm ${
                                 isActive ? "text-ax-blue-deep" : "text-ax-blue"
                               }`}
                             >
@@ -424,14 +424,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </li>
 
                     {idx === 0 && (
-                      <li aria-hidden="true" className="w-1 shrink-0" />
+                      <li aria-hidden="true" className="hidden w-1 shrink-0 lg:block" />
                     )}
 
                     {/* Horizontal connector arrow between Del 1 -> Del 2 -> Del 3 */}
                     {idx >= 1 && idx < mainPhases.length - 1 && (
                       <li
                         aria-hidden="true"
-                        className="flex shrink-0 items-center justify-center text-ax-blue/70"
+                        className="hidden shrink-0 items-center justify-center text-ax-blue/70 lg:flex"
                       >
                         <ArrowRight className="h-4 w-4" />
                       </li>
@@ -476,7 +476,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           />
                           {sub.code && (
                             <span
-                              className={`font-mono text-[11px] font-extrabold ${
+                              className={`text-[11px] font-bold tabular ${
                                 isActive ? "text-white/90" : "text-ax-blue"
                               }`}
                             >
@@ -486,7 +486,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           <span>{sub.label}</span>
                           {sub.badge !== undefined && (
                             <span
-                              className={`rounded-[4px] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular ${
+                              className={`rounded-[4px] px-1.5 py-0.5 text-[11px] font-semibold tabular ${
                                 isActive
                                   ? "bg-white/20 text-white"
                                   : "bg-ax-subtle text-ax-text-subtle"
@@ -530,14 +530,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             aria-label="Forrige og neste side i prosessen"
             className="no-print mt-8 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-ax-border bg-ax-surface px-4 py-3 shadow-[0_1px_2px_rgba(35,38,42,0.04)]"
           >
-            <div>
+            <div className="w-full sm:w-auto">
               {prevNode ? (
                 <Link
                   href={prevNode.path}
-                  className="inline-flex h-10 items-center gap-2 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-4 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue sm:text-sm"
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-4 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue sm:w-auto sm:text-sm"
                 >
-                  <ArrowLeft className="h-4 w-4" />
-                  <span>Forrige: {prevNode.shortTitle}</span>
+                  <ArrowLeft className="h-4 w-4 shrink-0" />
+                  <span className="truncate">Forrige: {prevNode.shortTitle}</span>
                 </Link>
               ) : (
                 <span className="inline-flex items-center gap-2 text-xs font-bold text-ax-text-subtle">
@@ -547,7 +547,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="hidden items-center gap-3 text-xs text-ax-text-subtle md:flex">
-              <span className="font-mono font-bold text-ax-blue">
+              <span className="font-semibold text-ax-blue tabular">
                 Side {flowIndex + 1} av {HORIZONTAL_PROCESS_FLOW.length}
               </span>
               <span className="font-semibold text-ax-text">
@@ -555,7 +555,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
             </div>
 
-            <div>
+            <div className="w-full sm:w-auto">
               {nextNode && (
                 <Link
                   href={nextNode.path}
@@ -565,10 +565,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       openAccountModal(nextNode.path);
                     }
                   }}
-                  className="inline-flex h-10 items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 text-xs font-bold text-white shadow-xs transition hover:bg-ax-blue-btn-hover sm:text-sm"
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 text-xs font-bold text-white shadow-xs transition hover:bg-ax-blue-btn-hover sm:w-auto sm:text-sm"
                 >
-                  <span>Neste: {nextNode.shortTitle}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <span className="truncate">Neste: {nextNode.shortTitle}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" />
                 </Link>
               )}
             </div>

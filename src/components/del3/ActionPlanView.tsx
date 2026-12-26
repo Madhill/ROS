@@ -115,27 +115,27 @@ export function ActionPlanView() {
 
       {/* KPI summary */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-[8px] border border-ax-border bg-ax-surface p-4">
+        <div className="rounded-[10px] border border-ax-border bg-ax-surface p-4">
           <div className="text-xs font-medium text-ax-text-subtle">Totalt antall tiltak</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-ax-text tabular">
+          <div className="mt-1 text-2xl font-bold text-ax-text tabular">
             {counts.total}
           </div>
         </div>
-        <div className="rounded-[8px] border border-ax-success-border bg-ax-success-bg p-4">
+        <div className="rounded-[10px] border border-ax-success-border bg-ax-success-bg p-4">
           <div className="text-xs font-semibold text-ax-success-text">Fullført</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-ax-success-text tabular">
+          <div className="mt-1 text-2xl font-bold text-ax-success-text tabular">
             {counts.fullfort}
           </div>
         </div>
-        <div className="rounded-[8px] border border-ax-warn-border bg-ax-warn-bg p-4">
+        <div className="rounded-[10px] border border-ax-warn-border bg-ax-warn-bg p-4">
           <div className="text-xs font-semibold text-ax-warn-text">Pågår</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-ax-warn-text tabular">
+          <div className="mt-1 text-2xl font-bold text-ax-warn-text tabular">
             {counts.pagar}
           </div>
         </div>
-        <div className="rounded-[8px] border border-ax-blue-border-strong bg-ax-blue-soft p-4">
+        <div className="rounded-[10px] border border-ax-blue-border-strong bg-ax-blue-soft p-4">
           <div className="text-xs font-semibold text-ax-blue-deep">Høy styrbarhet</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-ax-blue tabular">
+          <div className="mt-1 text-2xl font-bold text-ax-blue tabular">
             {counts.hoyStyrbarhet}
           </div>
         </div>
@@ -147,8 +147,8 @@ export function ActionPlanView() {
         title="Redigerbar handlingsplan"
         description="Endringer i tabellen lagres automatisk. Bruk filtrene for å sortere på virkemiddel, styrbarhet eller status."
       >
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[200px] flex-1">
+        <div className="mb-4 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <div className="relative min-w-0 sm:min-w-[200px] sm:flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-ax-text-subtle" />
             <input
               type="text"
@@ -161,7 +161,7 @@ export function ActionPlanView() {
           <select
             value={filterVirkemiddel}
             onChange={(e) => setFilterVirkemiddel(e.target.value)}
-            className="h-9 rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 text-xs text-ax-text"
+            className="h-9 w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 text-xs text-ax-text sm:w-auto"
           >
             <option value="alle">Alle virkemidler</option>
             <option value="Forebygging">Forebygging</option>
@@ -171,7 +171,7 @@ export function ActionPlanView() {
           <select
             value={filterStyrbarhet}
             onChange={(e) => setFilterStyrbarhet(e.target.value)}
-            className="h-9 rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 text-xs text-ax-text"
+            className="h-9 w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 text-xs text-ax-text sm:w-auto"
           >
             <option value="alle">All styrbarhet</option>
             <option value="Høy">Høy styrbarhet</option>
@@ -181,7 +181,7 @@ export function ActionPlanView() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="h-9 rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 text-xs text-ax-text"
+            className="h-9 w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 text-xs text-ax-text sm:w-auto"
           >
             <option value="alle">Alle statuser</option>
             <option value="Ikke startet">Ikke startet</option>

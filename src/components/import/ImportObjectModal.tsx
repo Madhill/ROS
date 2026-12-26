@@ -533,7 +533,7 @@ export function ImportObjectModal({
                 <span className="mb-1.5 block text-xs font-bold text-ax-text">
                   Foreslått størrelsesprofil (terskelverdier i Del 1)
                 </span>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {SIZE_CHOICES.map((sz) => {
                     const selected = draft.sizeProfile === sz.id;
                     return (

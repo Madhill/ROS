@@ -489,7 +489,7 @@ export function AnalysisFormView() {
                 <button
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-[6px] border-2 px-3 text-xs font-bold transition sm:text-[13px] ${
+                  className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-[6px] border-2 px-3 text-xs font-semibold transition ${
                     active
                       ? "border-ax-blue bg-ax-blue-btn text-white"
                       : done
@@ -1068,7 +1068,7 @@ export function AnalysisFormView() {
             <div className="mb-2 text-xs font-bold text-ax-text">
               Velg sannsynlighetskategori (100-årsperspektiv)
             </div>
-            <div className="grid gap-2 sm:grid-cols-5">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
               {PROBABILITY_SCALE.map((item) => {
                 const selected = currentEvent.probability.level === item.level;
                 return (
@@ -1547,7 +1547,7 @@ export function AnalysisFormView() {
           title="6. Beskrive risiko"
           description="Gjør en samlet risikovurdering basert på sannsynlighet, konsekvenser, sårbarhet og usikkerhet."
         >
-          <div className="mb-5 grid gap-3 sm:grid-cols-4">
+          <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div className="rounded-[4px] border border-ax-border bg-ax-bg p-3">
               <div className="text-[11px] font-semibold text-ax-text-subtle">Sannsynlighet</div>
               <div className="mt-1 font-mono text-sm font-bold text-ax-text tabular">

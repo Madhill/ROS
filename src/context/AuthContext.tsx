@@ -76,6 +76,39 @@ function mapFirebaseAuthError(err: unknown): string {
   }
 }
 
+async function clearBrowserCachesAndStorage(): Promise<void> {
+  if (typeof window === "undefined") return;
+
+  try {
+    window.localStorage.clear();
+  } catch {
+    // Ignore storage error
+  }
+
+  try {
+    window.sessionStorage.clear();
+  } catch {
+    // Ignore storage error
+  }
+
+  try {
+    if ("caches" in window) {
+      const cacheNames = await window.caches.keys();
+      await Promise.all(cacheNames.map((name) => window.caches.delete(name)));
+    }
+  } catch {
+    // Ignore Cache Storage API errors
+  }
+
+  try {
+    if ("indexedDB" in window) {
+      window.indexedDB.deleteDatabase("firebaseLocalStorageDb");
+    }
+  } catch {
+    // Ignore IndexedDB errors
+  }
+}
+
 function firebaseUserToAccount(fbUser: User): AccountUser {
   return {
     displayName: fbUser.displayName,
@@ -219,18 +252,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOutUser = useCallback(async () => {
     setError(null);
     setLocalUser(null);
-    try {
-      window.localStorage.removeItem(LOCAL_ACCOUNT_KEY);
-    } catch {
-      // Ignore storage error
-    }
+    setFirebaseUser(null);
+    setPendingRedirectPath(null);
+
     const auth = getFirebaseAuth();
-    if (!auth || !firebaseUser) return;
-    try {
-      await signOut(auth);
-    } catch (err) {
-      setError(mapFirebaseAuthError(err));
+    if (auth && (firebaseUser || auth.currentUser)) {
+      try {
+        await signOut(auth);
+      } catch (err) {
+        setError(mapFirebaseAuthError(err));
+      }
     }
+
+    await clearBrowserCachesAndStorage();
   }, [firebaseUser]);
 
   const deleteAccountAndData = useCallback(async (): Promise<{
@@ -261,13 +295,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     setFirebaseUser(null);
     setLocalUser(null);
-    try {
-      window.localStorage.removeItem(LOCAL_ACCOUNT_KEY);
-      window.localStorage.removeItem("helhetlig-ros-dsb-v1");
-      window.localStorage.removeItem("helhetlig-ros-theme-v1");
-    } catch {
-      // Ignore storage error
-    }
+    setPendingRedirectPath(null);
+    await clearBrowserCachesAndStorage();
     return { ok: true };
   }, []);
 

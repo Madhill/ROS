@@ -91,7 +91,7 @@ export function DashboardView() {
           <div className="grid grid-cols-2 divide-y divide-ax-border overflow-hidden rounded-[10px] border border-ax-border bg-ax-surface sm:grid-cols-5 sm:divide-x sm:divide-y-0">
             <div className="p-4">
               <div className="text-xs text-ax-text-subtle">Analyserte hendelser</div>
-              <div className="mt-1 font-mono text-2xl font-bold text-ax-text tabular">
+              <div className="mt-1 text-2xl font-bold text-ax-text tabular">
                 {stats.total}
               </div>
             </div>
@@ -104,7 +104,7 @@ export function DashboardView() {
                 Høy risiko
               </div>
               <div
-                className={`mt-1 font-mono text-2xl font-bold tabular ${
+                className={`mt-1 text-2xl font-bold tabular ${
                   stats.highRisk > 0 ? "text-ax-danger-text" : "text-ax-text"
                 }`}
               >
@@ -120,7 +120,7 @@ export function DashboardView() {
                 Høy usikkerhet
               </div>
               <div
-                className={`mt-1 font-mono text-2xl font-bold tabular ${
+                className={`mt-1 text-2xl font-bold tabular ${
                   stats.highUnc > 0 ? "text-ax-warn-text" : "text-ax-text"
                 }`}
               >
@@ -129,13 +129,13 @@ export function DashboardView() {
             </div>
             <div className="p-4">
               <div className="text-xs text-ax-text-subtle">Unntatt offentlighet</div>
-              <div className="mt-1 font-mono text-2xl font-bold text-ax-text tabular">
+              <div className="mt-1 text-2xl font-bold text-ax-text tabular">
                 {stats.exempt}
               </div>
             </div>
             <div className="col-span-2 p-4 sm:col-span-1">
               <div className="text-xs text-ax-text-subtle">Oppfølgingstiltak</div>
-              <div className="mt-1 font-mono text-2xl font-bold text-ax-blue tabular">
+              <div className="mt-1 text-2xl font-bold text-ax-blue tabular">
                 {stats.actions}
               </div>
             </div>
@@ -180,12 +180,12 @@ export function DashboardView() {
                             {evt.exemptFromPublic && <ExemptBadge />}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-ax-text tabular">
+                        <td className="px-3 py-2.5 text-xs font-semibold text-ax-text tabular">
                           {evt.probability.takenForGranted
                             ? "Tatt for gitt"
                             : `${prob.code}: ${prob.label}`}
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-ax-text tabular">
+                        <td className="px-3 py-2.5 text-xs font-semibold text-ax-text tabular">
                           {evt.consequence.overallLevel}:{" "}
                           {OVERALL_CONSEQUENCE_LABELS[evt.consequence.overallLevel]}
                         </td>

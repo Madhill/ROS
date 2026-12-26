@@ -213,7 +213,17 @@ body {
   background-color: var(--ax-bg);
   color: var(--ax-text);
   font-family: var(--font-sans);
+  line-height: 1.5;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+input,
+select,
+option,
+textarea,
+button {
+  font-family: inherit;
 }
 
 .tabular {

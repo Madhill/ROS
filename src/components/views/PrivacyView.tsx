@@ -42,12 +42,12 @@ export function PrivacyView() {
         </span>
       </div>
 
-      <section className="rounded-[12px] border-2 border-ax-blue-border bg-ax-blue-soft p-5 sm:p-6">
-        <div className="inline-flex items-center gap-2 rounded-full border border-ax-blue-border-strong bg-ax-surface px-3.5 py-1 text-[11px] font-extrabold tracking-wide text-ax-blue-deep uppercase">
+      <section className="rounded-[10px] border-2 border-ax-blue-border bg-ax-blue-soft p-5 sm:p-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-ax-blue-border-strong bg-ax-surface px-3.5 py-1 text-xs font-semibold tracking-wide text-ax-blue-deep uppercase">
           <ShieldCheck className="h-3.5 w-3.5" />
           Personvern og GDPR
         </div>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ax-text sm:text-3xl">
+        <h1 className="mt-3 text-xl font-bold tracking-tight text-ax-text sm:text-2xl">
           Personvernerklæring for ROSapp
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-ax-text/90">
@@ -58,7 +58,7 @@ export function PrivacyView() {
 
       <div className="space-y-5">
         <section className="rounded-[10px] border border-ax-border bg-ax-surface p-6 shadow-2xs">
-          <h2 className="text-base font-extrabold text-ax-text">1. Behandlingsansvarlig</h2>
+          <h2 className="text-base font-bold text-ax-text">1. Behandlingsansvarlig</h2>
           <p className="mt-2 text-sm leading-relaxed text-ax-text-subtle">
             Behandlingsansvarlig for drift av tjenesten ROSapp er <strong>Risikofag.no</strong>.
             Dersom din kommune eller virksomhet bruker ROSapp til å gjennomføre ROS-analyser, er
@@ -70,7 +70,7 @@ export function PrivacyView() {
         <section className="rounded-[10px] border border-ax-border bg-ax-surface p-6 shadow-2xs">
           <div className="flex items-center gap-2">
             <Database className="h-4 w-4 text-ax-blue" />
-            <h2 className="text-base font-extrabold text-ax-text">
+            <h2 className="text-base font-bold text-ax-text">
               2. Hvilke opplysninger som behandles og hvor de lagres
             </h2>
           </div>
@@ -101,7 +101,7 @@ export function PrivacyView() {
         <section className="rounded-[10px] border border-ax-border bg-ax-surface p-6 shadow-2xs">
           <div className="flex items-center gap-2">
             <Globe className="h-4 w-4 text-ax-blue" />
-            <h2 className="text-base font-extrabold text-ax-text">
+            <h2 className="text-base font-bold text-ax-text">
               3. Underleverandører og eksterne oppslag
             </h2>
           </div>
@@ -131,7 +131,7 @@ export function PrivacyView() {
         <section className="rounded-[10px] border border-ax-border bg-ax-surface p-6 shadow-2xs">
           <div className="flex items-center gap-2">
             <Lock className="h-4 w-4 text-ax-blue" />
-            <h2 className="text-base font-extrabold text-ax-text">
+            <h2 className="text-base font-bold text-ax-text">
               4. Rettslig grunnlag, dataminimering og sikkerhet
             </h2>
           </div>
@@ -149,7 +149,7 @@ export function PrivacyView() {
         </section>
 
         <section className="rounded-[10px] border border-ax-border bg-ax-surface p-6 shadow-2xs">
-          <h2 className="text-base font-extrabold text-ax-text">
+          <h2 className="text-base font-bold text-ax-text">
             5. Dine rettigheter (GDPR art. 15–20)
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ax-text-subtle">

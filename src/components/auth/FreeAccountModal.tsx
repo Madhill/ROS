@@ -185,7 +185,7 @@ export function FreeAccountModal() {
               type="button"
               disabled={loading}
               onClick={() => void handleGoogleSignup()}
-              className="flex w-full items-center justify-center gap-2.5 rounded-[8px] border-2 border-ax-border-strong bg-ax-bg px-4 py-3 text-sm font-extrabold text-ax-text shadow-2xs transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2.5 rounded-[8px] border-2 border-ax-border-strong bg-ax-bg px-4 py-3 text-sm font-semibold text-ax-text shadow-2xs transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue disabled:opacity-60"
             >
               <GoogleMark />
               <span>{loading ? "Kobler til Google…" : "Logg inn med Google"}</span>
@@ -210,7 +210,7 @@ export function FreeAccountModal() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Mode Selector */}
             <div>
-              <label className="mb-1.5 block text-xs font-extrabold text-ax-text">
+              <label className="mb-1.5 block text-xs font-semibold text-ax-text">
                 Hva skal du analysere?
               </label>
               <div className="grid grid-cols-2 gap-2.5">
@@ -244,7 +244,7 @@ export function FreeAccountModal() {
             <div>
               <label
                 htmlFor="free-acc-name"
-                className="mb-1 block text-xs font-extrabold text-ax-text"
+                className="mb-1 block text-xs font-semibold text-ax-text"
               >
                 Fullt navn *
               </label>
@@ -265,7 +265,7 @@ export function FreeAccountModal() {
             <div>
               <label
                 htmlFor="free-acc-email"
-                className="mb-1 block text-xs font-extrabold text-ax-text"
+                className="mb-1 block text-xs font-semibold text-ax-text"
               >
                 E-postadresse *
               </label>
@@ -286,7 +286,7 @@ export function FreeAccountModal() {
             <div>
               <label
                 htmlFor="free-acc-org"
-                className="mb-1 block text-xs font-extrabold text-ax-text"
+                className="mb-1 block text-xs font-semibold text-ax-text"
               >
                 {mode === "kommune"
                   ? "Kommune (valgfritt)"

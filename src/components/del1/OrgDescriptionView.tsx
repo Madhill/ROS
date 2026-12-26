@@ -223,7 +223,7 @@ export function OrgDescriptionView() {
             value={newSourceName}
             onChange={(e) => setNewSourceName(e.target.value)}
             placeholder="Legg til annen kunnskapskilde (f.eks. lokal geoteknisk rapport)..."
-            className="min-w-[240px] flex-1 rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-2 text-xs text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:outline-none"
+            className="min-w-0 w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-2 text-xs text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:outline-none sm:flex-1"
           />
           <input
             type="text"

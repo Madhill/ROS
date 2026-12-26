@@ -379,7 +379,7 @@ export function BowTieGraphic({
                     })
                   }
                   title={text}
-                  className={`flex flex-col items-center justify-center overflow-hidden rounded-[5px] border px-1 text-white shadow-sm transition hover:-translate-y-0.5 ${
+                  className={`flex flex-col items-center justify-center overflow-hidden rounded-[4px] border px-1 text-white shadow-sm transition hover:-translate-y-0.5 ${
                     fullscreen
                       ? "h-52 w-11 border-sky-300/40 bg-slate-900/80 backdrop-blur-md hover:border-sky-300 hover:bg-sky-700/85"
                       : "h-44 w-9 border-ax-navy-fill bg-ax-navy-fill hover:border-ax-blue-btn hover:bg-ax-blue-btn"
@@ -431,7 +431,7 @@ export function BowTieGraphic({
                   </span>
                   <span
                     className={`mt-1 line-clamp-3 leading-tight font-bold ${
-                      fullscreen ? "text-sm" : "text-[13px]"
+                      fullscreen ? "text-sm" : "text-xs"
                     }`}
                   >
                     {event.name}
@@ -471,7 +471,7 @@ export function BowTieGraphic({
                     })
                   }
                   title={text}
-                  className={`flex flex-col items-center justify-center overflow-hidden rounded-[5px] border px-1 text-white shadow-sm transition hover:-translate-y-0.5 ${
+                  className={`flex flex-col items-center justify-center overflow-hidden rounded-[4px] border px-1 text-white shadow-sm transition hover:-translate-y-0.5 ${
                     fullscreen
                       ? "h-52 w-11 border-sky-300/50 bg-sky-700/80 backdrop-blur-md hover:border-white hover:bg-sky-600/90"
                       : "h-44 w-9 border-ax-blue-btn bg-ax-blue-btn hover:border-ax-navy-fill hover:bg-ax-navy-fill"
@@ -854,7 +854,7 @@ export function BowTieView() {
               />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-sm font-extrabold text-white sm:text-base">
+                  <span className="truncate text-sm font-bold text-white sm:text-base">
                     {currentEvent.number}. {currentEvent.name}
                   </span>
                   <LevelBadge level={currentEvent.risk.level} size="xs" />
@@ -944,7 +944,7 @@ export function BowTieView() {
               <button
                 type="button"
                 onClick={exitFullscreen}
-                className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-white/40 bg-white/10 px-3.5 py-1.5 text-xs font-extrabold text-white transition hover:border-white hover:bg-white/20"
+                className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-white/40 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white transition hover:border-white hover:bg-white/20"
               >
                 <Minimize2 className="h-3.5 w-3.5" />
                 Lukk fullskjerm
