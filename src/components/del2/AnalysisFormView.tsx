@@ -434,7 +434,7 @@ export function AnalysisFormView() {
             <button
               type="button"
               onClick={() => setActiveSection("del3-sloyfe")}
-              className="inline-flex items-center gap-2 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-4 py-2 text-sm font-bold text-ax-blue shadow-xs hover:bg-ax-blue-soft"
+              className="inline-flex h-10 items-center gap-2 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-4 text-sm font-bold text-ax-blue shadow-xs hover:bg-ax-blue-soft"
             >
               <GitFork className="h-4 w-4" />
               Se i Sløyfemodell
@@ -442,7 +442,7 @@ export function AnalysisFormView() {
             <button
               type="button"
               onClick={() => setActiveSection("del3-dashbord")}
-              className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
+              className="inline-flex h-10 items-center gap-2 rounded-[6px] bg-ax-blue-btn px-4 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
             >
               Sammenstilt ROS (Del 3)
               <ArrowRight className="h-4 w-4" />
@@ -454,12 +454,12 @@ export function AnalysisFormView() {
       {/* Event Switcher & 7-Step Aksel Stepper Tabs */}
       <div className="rounded-[8px] border border-ax-border bg-ax-surface p-3.5 shadow-[0_1px_2px_rgba(35,38,42,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-ax-text-subtle">Aktiv hendelse:</span>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <span className="shrink-0 text-xs font-bold text-ax-text-subtle">Aktiv hendelse:</span>
             <select
               value={currentEvent.id}
               onChange={(e) => setSelectedEventId(e.target.value)}
-              className="max-w-md rounded-[4px] border border-ax-border-input bg-ax-bg px-3 py-1.5 text-sm font-bold text-ax-text focus:border-ax-blue focus:bg-ax-surface focus:outline-none"
+              className="h-9 w-full rounded-[4px] border border-ax-border-input bg-ax-bg px-3 text-sm font-bold text-ax-text focus:border-ax-blue focus:bg-ax-surface focus:outline-none sm:w-auto sm:min-w-[280px] sm:max-w-xl"
             >
               {project.events.map((ev) => (
                 <option key={ev.id} value={ev.id}>
@@ -469,7 +469,7 @@ export function AnalysisFormView() {
             </select>
             {currentEvent.exemptFromPublic && <ExemptBadge />}
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs">
             <span className="text-ax-text-subtle">Risiko:</span>
             <LevelBadge level={currentEvent.risk.level} size="xs" />
             <span className="text-ax-text-subtle">Usikkerhet:</span>
@@ -489,7 +489,7 @@ export function AnalysisFormView() {
                 <button
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-[6px] border-2 px-3 py-2 text-xs font-bold transition sm:text-[13px] ${
+                  className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-[6px] border-2 px-3 text-xs font-bold transition sm:text-[13px] ${
                     active
                       ? "border-ax-blue bg-ax-blue-btn text-white"
                       : done

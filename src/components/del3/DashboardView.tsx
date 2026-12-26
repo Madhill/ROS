@@ -59,7 +59,7 @@ export function DashboardView() {
             <button
               type="button"
               onClick={() => setActiveSection("del3-rapport")}
-              className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
+              className="inline-flex h-10 items-center gap-2 rounded-[6px] bg-ax-blue-btn px-4 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
             >
               <FileText className="h-4 w-4" />
               Gå til Rapport & PDF-eksport
@@ -133,7 +133,7 @@ export function DashboardView() {
                 {stats.exempt}
               </div>
             </div>
-            <div className="p-4">
+            <div className="col-span-2 p-4 sm:col-span-1">
               <div className="text-xs text-ax-text-subtle">Oppfølgingstiltak</div>
               <div className="mt-1 font-mono text-2xl font-bold text-ax-blue tabular">
                 {stats.actions}

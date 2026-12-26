@@ -96,7 +96,7 @@ export function ActionPlanView() {
             <button
               type="button"
               onClick={syncMeasuresToActionPlan}
-              className="inline-flex items-center gap-2 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-4 py-2 text-sm font-bold text-ax-blue shadow-xs hover:bg-ax-blue-soft"
+              className="inline-flex h-10 items-center gap-2 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-4 text-sm font-bold text-ax-blue shadow-xs hover:bg-ax-blue-soft"
             >
               <RefreshCw className="h-4 w-4" />
               Hent tiltak fra analyseskjemaer
@@ -104,7 +104,7 @@ export function ActionPlanView() {
             <button
               type="button"
               onClick={addActionRow}
-              className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
+              className="inline-flex h-10 items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 text-sm font-bold text-white shadow-xs hover:bg-ax-blue-btn-hover"
             >
               <Plus className="h-4 w-4" />
               Nytt tiltak
@@ -147,21 +147,21 @@ export function ActionPlanView() {
         title="Redigerbar handlingsplan"
         description="Endringer i tabellen lagres automatisk. Bruk filtrene for å sortere på virkemiddel, styrbarhet eller status."
       >
-        <div className="mb-4 flex flex-wrap gap-2">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px] flex-1">
-            <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-ax-text-subtle" />
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-ax-text-subtle" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Søk i tiltak, mål, ansvarlig eller hendelse..."
-              className="w-full rounded-[4px] border border-ax-border-input bg-ax-surface py-1.5 pr-3 pl-8 text-xs text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:outline-none"
+              className="h-9 w-full rounded-[4px] border border-ax-border-input bg-ax-surface pr-3 pl-8 text-xs text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:outline-none"
             />
           </div>
           <select
             value={filterVirkemiddel}
             onChange={(e) => setFilterVirkemiddel(e.target.value)}
-            className="rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 py-1.5 text-xs text-ax-text"
+            className="h-9 rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 text-xs text-ax-text"
           >
             <option value="alle">Alle virkemidler</option>
             <option value="Forebygging">Forebygging</option>
@@ -171,7 +171,7 @@ export function ActionPlanView() {
           <select
             value={filterStyrbarhet}
             onChange={(e) => setFilterStyrbarhet(e.target.value)}
-            className="rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 py-1.5 text-xs text-ax-text"
+            className="h-9 rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 text-xs text-ax-text"
           >
             <option value="alle">All styrbarhet</option>
             <option value="Høy">Høy styrbarhet</option>
@@ -181,7 +181,7 @@ export function ActionPlanView() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 py-1.5 text-xs text-ax-text"
+            className="h-9 rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 text-xs text-ax-text"
           >
             <option value="alle">Alle statuser</option>
             <option value="Ikke startet">Ikke startet</option>

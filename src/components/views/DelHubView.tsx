@@ -205,30 +205,30 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
         };
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       {/* Phase Hero Banner */}
-      <header className="rounded-[10px] border border-ax-blue-border bg-ax-blue-soft p-6">
+      <header className="rounded-[10px] border border-ax-blue-border bg-ax-blue-soft p-5">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div className="max-w-3xl">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ax-blue-btn font-mono text-base font-bold text-white">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ax-blue-btn font-mono text-sm font-bold text-white">
                 {meta.num}
               </span>
-              <h1 className="text-2xl leading-tight font-bold tracking-[-0.02em] text-ax-text sm:text-[28px]">
+              <h1 className="text-xl leading-tight font-bold tracking-[-0.02em] text-ax-text sm:text-2xl">
                 {meta.title}
               </h1>
-              <span className="rounded-[4px] bg-ax-surface px-2.5 py-1 font-mono text-xs font-bold text-ax-blue tabular">
+              <span className="rounded-[4px] bg-ax-surface px-2.5 py-0.5 font-mono text-xs font-bold text-ax-blue tabular">
                 {meta.percent}%
               </span>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-ax-text/85">
+            <p className="mt-1.5 text-sm leading-relaxed text-ax-text/85">
               {meta.subtitle}
             </p>
           </div>
 
           <Link
             href={meta.primaryHref}
-            className="inline-flex shrink-0 items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-ax-blue-btn-hover"
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 text-sm font-bold text-white shadow-xs transition hover:bg-ax-blue-btn-hover"
           >
             <span>{meta.primaryLabel}</span>
             <ArrowRight className="h-4 w-4" />
@@ -236,7 +236,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
         </div>
 
         {/* Horizontal Progress Bar */}
-        <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-ax-surface">
+        <div className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-ax-surface">
           <div
             className="h-full rounded-full bg-ax-blue-btn transition-all duration-300"
             style={{ width: `${meta.percent}%` }}
@@ -246,10 +246,13 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
 
       {/* Horizontal Sub-Page Pipeline Cards */}
       <section aria-label={`Steg i Del ${meta.num}`}>
-        <div className="mb-3">
+        <div className="mb-3 flex items-baseline justify-between gap-2">
           <h2 className="text-base font-bold tracking-[-0.01em] text-ax-text">
             Steg i Del {meta.num}
           </h2>
+          <span className="font-mono text-xs font-semibold text-ax-text-subtle">
+            {meta.steps.length} steg
+          </span>
         </div>
 
         <div className={`grid gap-4 ${meta.gridClass}`}>

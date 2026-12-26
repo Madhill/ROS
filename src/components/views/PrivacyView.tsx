@@ -28,11 +28,11 @@ export function PrivacyView() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-8">
+    <div className="space-y-5 pb-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/oversikt"
-          className="inline-flex items-center gap-2 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-3.5 py-2 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue"
+          className="inline-flex h-9 items-center gap-2 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-3.5 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue"
         >
           <ArrowLeft className="h-4 w-4" />
           Tilbake til Oversikt
@@ -42,7 +42,7 @@ export function PrivacyView() {
         </span>
       </div>
 
-      <section className="rounded-[12px] border-2 border-ax-blue-border bg-ax-blue-soft p-6 sm:p-8">
+      <section className="rounded-[12px] border-2 border-ax-blue-border bg-ax-blue-soft p-5 sm:p-6">
         <div className="inline-flex items-center gap-2 rounded-full border border-ax-blue-border-strong bg-ax-surface px-3.5 py-1 text-[11px] font-extrabold tracking-wide text-ax-blue-deep uppercase">
           <ShieldCheck className="h-3.5 w-3.5" />
           Personvern og GDPR

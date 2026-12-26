@@ -202,40 +202,40 @@ export function OverviewView() {
   ];
 
   return (
-    <div className="space-y-10 pb-4">
+    <div className="space-y-8 pb-4">
       <ImportOrgModal open={importModalOpen} onClose={() => setImportModalOpen(false)} />
       <ImportObjectModal open={importObjectOpen} onClose={() => setImportObjectOpen(false)} />
 
-      {/* 1. HERO: Reklame-hero med stor knapp for Gratis Konto */}
-      <section className="relative overflow-visible rounded-[12px] border-2 border-ax-blue-border bg-ax-blue-soft px-5 pt-12 pb-10 shadow-xs sm:px-10 sm:py-14">
+      {/* 1. HERO: Dominant visual element visible above the fold on 14" laptops */}
+      <section className="relative overflow-visible rounded-[12px] border-2 border-ax-blue-border bg-ax-blue-soft px-5 py-7 shadow-xs sm:px-8 sm:py-9">
         <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <div className="inline-flex flex-col items-center justify-center gap-0.5 rounded-2xl border border-ax-blue-border-strong bg-ax-surface px-5 py-2 text-center tracking-wide text-ax-blue-deep uppercase">
+          <div className="inline-flex flex-col items-center justify-center gap-0.5 rounded-2xl border border-ax-blue-border-strong bg-ax-surface px-4 py-1.5 text-center tracking-wide text-ax-blue-deep uppercase">
             <span className="text-xs font-extrabold sm:text-sm">En tjeneste fra Risikofag.no</span>
             <span className="text-[11px] font-bold text-ax-blue-deep/90">
               Basert på Sivilbeskyttelsesloven § 14 og metodeveileder fra DSB
             </span>
           </div>
 
-          <h1 className="mx-auto mt-5 max-w-3xl text-xl leading-snug font-bold text-balance text-ax-text sm:text-2xl">
+          <h1 className="mx-auto mt-4 max-w-3xl text-lg leading-snug font-bold text-balance text-ax-text sm:text-2xl">
             Gjennomfør, visualiser og følg opp ROS-analyser i tråd med etablert metodikk - tiltak
             for objekter i offentlig og privat sektor
           </h1>
 
           {/* HUGE PRIMARY CTA: GRATIS KONTO */}
-          <div className="mt-8 flex flex-col items-center justify-center gap-3">
+          <div className="mt-6 flex flex-col items-center justify-center gap-2.5">
             {!user ? (
               <button
                 type="button"
                 onClick={() => openAccountModal("/del-1")}
-                className="group inline-flex w-full max-w-xl items-center justify-center gap-3 rounded-[10px] bg-[#06893A] px-8 py-4 text-xl font-bold tracking-tight text-white shadow-sm transition hover:bg-[#056e2e] sm:px-10 sm:py-5 sm:text-2xl"
+                className="group inline-flex w-full max-w-lg items-center justify-center gap-3 rounded-[10px] bg-[#06893A] px-7 py-3.5 text-lg font-bold tracking-tight text-white shadow-sm transition hover:bg-[#056e2e] sm:px-9 sm:py-4 sm:text-xl"
               >
-                <UserPlus className="h-7 w-7 shrink-0" />
+                <UserPlus className="h-6 w-6 shrink-0" />
                 <span>Opprett gratis konto</span>
-                <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
               </button>
             ) : (
-              <div className="flex w-full max-w-xl flex-col items-center gap-3">
-                <div className="inline-flex items-center gap-2 rounded-full border border-ax-success-border bg-ax-success-bg px-4 py-1.5 text-xs font-extrabold text-ax-success-text">
+              <div className="flex w-full max-w-lg flex-col items-center gap-2.5">
+                <div className="inline-flex items-center gap-2 rounded-full border border-ax-success-border bg-ax-success-bg px-4 py-1 text-xs font-extrabold text-ax-success-text">
                   <CheckCircle2 className="h-4 w-4" />
                   <span>
                     Gratis konto aktiv for {user.displayName || user.email}
@@ -245,10 +245,10 @@ export function OverviewView() {
                 <button
                   type="button"
                   onClick={() => setActiveSection("del1")}
-                  className="group inline-flex w-full items-center justify-center gap-3 rounded-[10px] bg-ax-blue-btn px-8 py-5 text-xl font-black text-white shadow-lg transition hover:bg-ax-blue-btn-hover sm:text-2xl"
+                  className="group inline-flex w-full items-center justify-center gap-3 rounded-[10px] bg-ax-blue-btn px-7 py-4 text-lg font-black text-white shadow-md transition hover:bg-ax-blue-btn-hover sm:text-xl"
                 >
                   <span>Gå til arbeidsområdet (Del 1)</span>
-                  <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
                 </button>
               </div>
             )}
@@ -297,7 +297,7 @@ export function OverviewView() {
           )}
 
           {/* Direct Action Trio: Importer virksomhet | Importer objekt | Start ny ROS-analyse */}
-          <div className="mx-auto mt-7 grid max-w-3xl gap-3 sm:grid-cols-3">
+          <div className="mx-auto mt-5 grid max-w-4xl gap-3 sm:grid-cols-3">
             <button
               type="button"
               onClick={openImportOrg}
@@ -406,8 +406,13 @@ export function OverviewView() {
               <div>
                 <div className="flex items-start gap-3.5">
                   <BoxIllustrationSvg kind={step.illustration} className="h-14 w-14 shrink-0" />
-                  <div className="min-w-0 pt-1">
-                    <h3 className="text-base font-bold text-ax-text">{step.title}</h3>
+                  <div className="min-w-0 flex-1 pt-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="text-base font-bold text-ax-text">{step.title}</h3>
+                      <span className="shrink-0 font-mono text-xs font-semibold text-ax-text-subtle">
+                        {step.subtitle}
+                      </span>
+                    </div>
                     <p className="mt-1 text-xs leading-relaxed text-ax-text-subtle">
                       {step.description}
                     </p>
@@ -488,9 +493,9 @@ export function OverviewView() {
       </section>
 
       {/* 5. BOTTOM CTA */}
-      <section className="rounded-[12px] border border-ax-blue-border-strong bg-ax-blue-soft p-6 sm:p-8">
-        <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
-          <div className="max-w-xl">
+      <section className="rounded-[12px] border border-ax-blue-border-strong bg-ax-blue-soft p-5 sm:p-6">
+        <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+          <div>
             <h2 className="text-xl font-bold tracking-[-0.02em] text-ax-text sm:text-2xl">
               Start din første ROS-analyse
             </h2>

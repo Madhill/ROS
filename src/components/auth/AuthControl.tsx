@@ -73,7 +73,7 @@ export function AuthControl({ compact = false }: { compact?: boolean }) {
             aria-expanded={menuOpen}
             aria-haspopup="menu"
             className={`inline-flex items-center gap-2 rounded-[6px] border-2 border-ax-border-input bg-ax-surface font-bold text-ax-text shadow-xs transition hover:border-ax-blue hover:bg-ax-blue-soft ${
-              compact ? "px-3 py-1.5 text-xs sm:text-sm" : "px-3.5 py-2 text-sm"
+              compact ? "h-9 px-3 text-xs" : "h-10 px-3.5 text-sm"
             }`}
           >
             {user.photoURL ? (
@@ -192,7 +192,7 @@ export function AuthControl({ compact = false }: { compact?: boolean }) {
           disabled={loading}
           onClick={() => openAccountModal()}
           className={`inline-flex shrink-0 items-center gap-2 rounded-[6px] border-2 border-[#06893A] bg-[#06893A] font-bold text-white shadow-xs transition hover:bg-[#056e2e] disabled:opacity-60 ${
-            compact ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm"
+            compact ? "h-9 px-3 text-xs" : "h-10 px-4 text-sm"
           }`}
         >
           <UserPlus className="h-3.5 w-3.5" />

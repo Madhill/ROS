@@ -98,7 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       phase: "del2",
       stepNum: "2",
       title: "Del 2: Gjennomføring",
-      subtitle: `${progress.completedEvents}/${progress.totalEvents} ferdig`,
+      subtitle: "2 steg",
       href: "/del-2",
       percent: progress.del2Percent,
     },
@@ -250,29 +250,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="no-print bg-ax-surface">
         {/* Row 1: Brand + Active Entity + Global Utilities */}
         <div className="border-b border-ax-border">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-4">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-3">
               <Link
                 href="/oversikt"
                 title="Til Oversikt (forsiden)"
                 aria-label="Til Oversikt (forsiden)"
-                className="group flex shrink-0 items-center gap-3.5 text-left sm:gap-4"
+                className="group flex shrink-0 items-center gap-3 text-left sm:gap-3.5"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/rosapp-logo.png"
                   alt="ROSapp logo"
-                  width={108}
-                  height={108}
-                  className="h-[88px] w-[88px] shrink-0 rounded-[12px] border border-ax-border-strong/40 object-cover shadow-md transition group-hover:scale-[1.02] group-hover:opacity-95 sm:h-[108px] sm:w-[108px]"
+                  width={72}
+                  height={72}
+                  className="h-14 w-14 shrink-0 rounded-[10px] border border-ax-border-strong/40 object-cover shadow-sm transition group-hover:scale-[1.02] group-hover:opacity-95 sm:h-[72px] sm:w-[72px]"
                 />
-                <span className="text-lg leading-tight font-extrabold tracking-[-0.02em] text-ax-text sm:text-2xl lg:text-[26px]">
+                <span className="text-base leading-tight font-extrabold tracking-[-0.02em] text-ax-text sm:text-xl lg:text-[26px]">
                   Helhetlig risiko- og sårbarhetsanalyse
                 </span>
               </Link>
             </div>
 
-            {/* Right Utility Controls */}
+            {/* Right Utility Controls — uniform h-9 sibling heights */}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -287,9 +287,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   }
                 }}
                 title="Nullstill til blank analyse"
-                className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-2.5 py-1.5 text-xs font-bold text-ax-text-subtle transition hover:border-ax-danger-border hover:bg-ax-danger-bg hover:text-ax-danger-text"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-3 text-xs font-bold text-ax-text-subtle transition hover:border-ax-danger-border hover:bg-ax-danger-bg hover:text-ax-danger-text"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden xl:inline">Nullstill</span>
               </button>
 
@@ -297,11 +297,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {(activePhase !== "oversikt" ||
                 project.profile.organizationName.trim().length > 0 ||
                 project.events.length > 0) && (
-                <div className="hidden items-center gap-2 rounded-[6px] border border-ax-border bg-ax-bg px-3 py-1.5 md:flex">
-                  <span className="max-w-[210px] truncate text-xs font-bold text-ax-text">
+                <div className="hidden h-9 items-center gap-2 rounded-[6px] border border-ax-border bg-ax-bg px-3 md:flex">
+                  <span className="max-w-[200px] truncate text-xs font-bold text-ax-text">
                     {project.profile.organizationName || `Uten navn (${terms.org})`}
                   </span>
-                  <span className="font-mono text-[11px] font-bold text-ax-blue tabular">
+                  <span className="font-mono text-xs font-bold text-ax-blue tabular">
                     {progress.totalPercent}%
                   </span>
                 </div>
@@ -313,20 +313,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        {/* Row 2: Horizontal Main Process Bar (Oversikt | Del 1 -> Del 2 -> Del 3) */}
         {/* Row 2 + Row 3: Sticky Process & Sub-Page Navigation */}
         <div className="sticky top-0 z-30 bg-ax-surface/95 backdrop-blur-xs">
         <nav
           aria-label="Hovedprosess (Del 1 til Del 3)"
           className="bg-ax-bg/85 backdrop-blur-xs"
         >
-          <div className="mx-auto max-w-7xl overflow-x-auto px-4 py-3.5 sm:px-6 lg:px-8">
-            <ol className="flex min-w-max items-stretch gap-2.5 lg:min-w-0">
+          <div className="mx-auto max-w-7xl overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
+            <ol className="flex min-w-max items-stretch gap-2 lg:min-w-0">
               {mainPhases.map((item, idx) => {
                 const isActive = !isPrivacyPage && activePhase === item.phase;
                 const isComplete = (item.percent ?? 0) >= 100 && item.phase !== "oversikt";
                 const itemFlex =
-                  item.phase === "oversikt" ? "min-w-[205px] shrink-0" : "min-w-[240px] flex-1";
+                  item.phase === "oversikt"
+                    ? "min-w-[160px] shrink-0 lg:min-w-[175px]"
+                    : "min-w-[200px] flex-1 lg:min-w-0";
 
                 return (
                   <React.Fragment key={item.phase}>
@@ -345,7 +346,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             openAccountModal(item.href);
                           }
                         }}
-                        className={`group relative flex h-full w-full items-center justify-between gap-2.5 rounded-[10px] border-2 px-3.5 py-3.5 transition sm:px-4 sm:py-4 ${
+                        className={`group relative flex h-full w-full items-center justify-between gap-2 rounded-[10px] border-2 px-3 py-2.5 transition sm:px-3.5 ${
                           isActive
                             ? "border-ax-blue bg-ax-blue-soft shadow-xs"
                             : "border-ax-border-strong bg-ax-surface hover:border-ax-blue hover:bg-ax-surface-hover"
@@ -354,7 +355,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <div className="flex min-w-0 items-center gap-2.5">
                           {item.stepNum ? (
                             <span
-                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-sm font-extrabold transition sm:h-10 sm:w-10 sm:text-base ${
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-sm font-extrabold transition sm:h-9 sm:w-9 ${
                                 isActive
                                   ? "bg-ax-blue-btn text-white"
                                   : isComplete
@@ -370,25 +371,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             </span>
                           ) : (
                             <span
-                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] sm:h-10 sm:w-10 ${
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] sm:h-9 sm:w-9 ${
                                 isActive
                                   ? "bg-ax-blue-btn text-white"
                                   : "bg-ax-subtle text-ax-blue"
                               }`}
                             >
-                              <Compass className="h-5 w-5" />
+                              <Compass className="h-4 w-4" />
                             </span>
                           )}
 
                           <div className="min-w-0">
                             <div
-                              className={`flex items-center gap-1.5 leading-tight font-extrabold whitespace-nowrap text-sm sm:text-[15px] ${
+                              className={`flex items-center gap-1.5 leading-tight font-extrabold whitespace-nowrap text-sm ${
                                 isActive
                                   ? "text-ax-blue-deep"
                                   : "text-ax-text group-hover:text-ax-blue"
                               }`}
                             >
-                              <span>{item.title}</span>
+                              <span className="truncate">{item.title}</span>
                               {!user && item.phase !== "oversikt" && (
                                 <Lock
                                   className="h-3.5 w-3.5 shrink-0 text-ax-text-subtle"
@@ -405,13 +406,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         {typeof item.percent === "number" && item.phase !== "oversikt" && (
                           <div className="shrink-0 text-right">
                             <span
-                              className={`font-mono text-sm font-extrabold tabular ${
+                              className={`font-mono text-xs font-extrabold tabular sm:text-sm ${
                                 isActive ? "text-ax-blue-deep" : "text-ax-blue"
                               }`}
                             >
                               {item.percent}%
                             </span>
-                            <div className="mt-1.5 h-1.5 w-12 overflow-hidden rounded-full bg-ax-border">
+                            <div className="mt-1 h-1.5 w-11 overflow-hidden rounded-full bg-ax-border">
                               <div
                                 className="h-full rounded-full bg-ax-blue-btn transition-all duration-300"
                                 style={{ width: `${item.percent}%` }}
@@ -423,7 +424,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </li>
 
                     {idx === 0 && (
-                      <li aria-hidden="true" className="w-2 shrink-0" />
+                      <li aria-hidden="true" className="w-1 shrink-0" />
                     )}
 
                     {/* Horizontal connector arrow between Del 1 -> Del 2 -> Del 3 */}
@@ -448,7 +449,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             aria-label={`Undersider for ${activePhase.toUpperCase()}`}
             className="border-t border-ax-border bg-ax-surface"
           >
-            <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl px-4 py-1.5 sm:px-6 lg:px-8">
               <ol className="flex flex-wrap items-center justify-start gap-1.5 xl:flex-nowrap xl:gap-1.5">
                 {activeSubPages.map((sub, idx) => {
                   const Icon = sub.icon;
@@ -460,7 +461,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <Link
                           href={sub.href}
                           aria-current={isActive ? "page" : undefined}
-                          className={`inline-flex items-center gap-1.5 rounded-[6px] border-2 px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition ${
+                          className={`inline-flex h-8 items-center gap-1.5 rounded-[6px] border-2 px-2.5 text-xs font-bold whitespace-nowrap transition ${
                             isActive
                               ? "border-ax-blue bg-ax-blue-btn text-white shadow-2xs"
                               : sub.isHub
@@ -520,20 +521,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Individual Page Content */}
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-5 sm:px-6 lg:px-8">
         <div className="flex-1">{children}</div>
 
         {/* Bottom Horizontal Step Paginator across Individual Pages */}
         {!isPrivacyPage && activeSection !== "del2-skjema" && (prevNode || nextNode) && (
           <nav
             aria-label="Forrige og neste side i prosessen"
-            className="no-print mt-10 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-ax-border bg-ax-surface px-5 py-3.5 shadow-[0_1px_2px_rgba(35,38,42,0.04)]"
+            className="no-print mt-8 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-ax-border bg-ax-surface px-4 py-3 shadow-[0_1px_2px_rgba(35,38,42,0.04)]"
           >
             <div>
               {prevNode ? (
                 <Link
                   href={prevNode.path}
-                  className="inline-flex items-center gap-2 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-4 py-2.5 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue sm:text-sm"
+                  className="inline-flex h-10 items-center gap-2 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-4 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue sm:text-sm"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Forrige: {prevNode.shortTitle}</span>
@@ -564,7 +565,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       openAccountModal(nextNode.path);
                     }
                   }}
-                  className="inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-ax-blue-btn-hover sm:text-sm"
+                  className="inline-flex h-10 items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 text-xs font-bold text-white shadow-xs transition hover:bg-ax-blue-btn-hover sm:text-sm"
                 >
                   <span>Neste: {nextNode.shortTitle}</span>
                   <ArrowRight className="h-4 w-4" />

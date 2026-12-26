@@ -21,8 +21,8 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       aria-label={label}
       aria-pressed={isDark}
       title={label}
-      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-[6px] border-2 border-ax-border-input bg-ax-surface font-bold text-ax-text shadow-xs transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue ${
-        compact ? "px-3.5 py-2 text-xs sm:text-sm" : "px-4 py-2 text-sm"
+      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface font-bold text-ax-text shadow-xs transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue ${
+        compact ? "h-9 px-3 text-xs" : "h-10 px-4 text-sm"
       }`}
     >
       {!mounted ? (
