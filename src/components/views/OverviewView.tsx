@@ -216,14 +216,10 @@ export function OverviewView() {
             </span>
           </div>
 
-          <h1 className="mt-5 text-3xl leading-[1.12] font-extrabold tracking-[-0.025em] text-ax-text sm:text-5xl">
-            Helhetlig risiko- og sårbarhetsanalyse
-          </h1>
-
-          <p className="mx-auto mt-4 max-w-3xl text-base leading-relaxed font-medium text-balance text-ax-text/90 sm:text-xl">
+          <h1 className="mx-auto mt-5 max-w-3xl text-xl leading-snug font-bold text-balance text-ax-text sm:text-2xl">
             Gjennomfør, visualiser og følg opp ROS-analyser i tråd med etablert metodikk - tiltak
             for objekter i offentlig og privat sektor
-          </p>
+          </h1>
 
           {/* HUGE PRIMARY CTA: GRATIS KONTO */}
           <div className="mt-8 flex flex-col items-center justify-center gap-3">

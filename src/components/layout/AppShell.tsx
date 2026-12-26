@@ -266,6 +266,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   height={108}
                   className="h-[88px] w-[88px] shrink-0 rounded-[12px] border border-ax-border-strong/40 object-cover shadow-md transition group-hover:scale-[1.02] group-hover:opacity-95 sm:h-[108px] sm:w-[108px]"
                 />
+                <span className="text-lg leading-tight font-extrabold tracking-[-0.02em] text-ax-text sm:text-2xl lg:text-[26px]">
+                  Helhetlig risiko- og sårbarhetsanalyse
+                </span>
               </Link>
             </div>
 
