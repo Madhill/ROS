@@ -62,7 +62,7 @@ export function ConsequenceHelperPanel({
   };
 
   return (
-    <div className="mt-3 rounded-[4px] border border-ax-blue-border-strong border-l-4 border-l-ax-blue bg-ax-blue-soft p-4">
+    <div className="mt-3 rounded-[4px] border border-ax-blue-border-strong bg-ax-blue-soft p-4">
       <div className="mb-2.5 flex items-start justify-between gap-2">
         <div>
           <div className="text-[11px] font-bold tracking-wide text-ax-blue-deep uppercase">

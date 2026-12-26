@@ -478,7 +478,7 @@ export function ImportOrgModal({
           {fetchError && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-[6px] border border-ax-danger-border border-l-4 border-l-ax-danger-dot bg-ax-danger-bg p-3.5 text-xs font-semibold text-ax-danger-text"
+              className="flex items-start gap-2.5 rounded-[6px] border border-ax-danger-border bg-ax-danger-bg p-3.5 text-xs font-semibold text-ax-danger-text"
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{fetchError}</span>
@@ -506,7 +506,7 @@ export function ImportOrgModal({
               </div>
 
               {draft.warning && (
-                <div className="flex items-start gap-2 rounded-[6px] border border-ax-warn-border border-l-4 border-l-ax-warn-dot bg-ax-warn-bg p-3 text-xs text-ax-warn-text">
+                <div className="flex items-start gap-2 rounded-[6px] border border-ax-warn-border bg-ax-warn-bg p-3 text-xs text-ax-warn-text">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{draft.warning}</span>
                 </div>

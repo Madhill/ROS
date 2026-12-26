@@ -71,21 +71,16 @@ export function ActorsView() {
   return (
     <div className="space-y-6">
       <SectionHeader
-        phase="Del 1: Sette rammer · Steg 4 av 4"
-        title="Aktører, organisering og involvering"
-        subtitle={`Dokumenter hvem som involveres fra ${terms.councilLabel.toLowerCase()}, interne fagområder, eksterne aktører, nød- og redningsetater, frivillige og ${terms.externalNeighborsLabel.toLowerCase()} (DSB kap. 1.6, Figur 7).`}
+        phase="Del 1: Rammer"
+        title="Aktører og involvering"
+        subtitle={`Dokumenter involverte fra ${terms.councilLabel.toLowerCase()}, interne fagområder, nødetater, frivillige og ${terms.externalNeighborsLabel.toLowerCase()}.`}
       />
 
       {/* Add Actor Form */}
-      <Card
-        eyebrow="Ny registrering"
-        title="Registrer deltaker / aktør"
-        description="Legg til relevante interne og eksterne aktører som inviteres inn i ROS-prosessen."
-      >
+      <Card title="Registrer aktør">
         <div className="mb-4 rounded-[6px] border border-ax-blue-border bg-ax-blue-soft/60 px-3.5 py-2.5 text-xs leading-relaxed text-ax-text-subtle">
-          <strong className="text-ax-text">Personvern (GDPR – dataminimering):</strong> Registrer
-          helst roller, funksjoner eller enheter (f.eks. «Beredskapskoordinator» eller
-          «Brannvesenet») fremfor personnavn der det er mulig. Ikke registrer sensitive
+          <strong className="text-ax-text">Personvern:</strong> Bruk roller eller enheter (f.eks.
+          «Beredskapskoordinator») fremfor personnavn der det er mulig. Ikke registrer sensitive
           personopplysninger.
         </div>
         <form onSubmit={addActor} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">

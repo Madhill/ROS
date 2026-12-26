@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import { useRos } from "@/context/RosContext";
@@ -1031,7 +1031,7 @@ export function AnalysisFormView() {
           description="Vurder hvor trolig det er at hendelsen vil inntreffe i løpet av 100 år, eller ta hendelsen for gitt ved sikkerhetspolitisk krise."
         >
           {/* Taken for granted Aksel Warning Alert */}
-          <div className="mb-5 rounded-[4px] border border-ax-warn-border border-l-4 border-l-ax-warn-dot bg-ax-warn-bg p-4">
+          <div className="mb-5 rounded-[4px] border border-ax-warn-border bg-ax-warn-bg p-4">
             <label className="flex cursor-pointer items-start gap-2.5">
               <input
                 type="checkbox"
@@ -1513,7 +1513,7 @@ export function AnalysisFormView() {
             </div>
 
             {currentEvent.uncertainty.level === "Høy" && (
-              <div className="mt-3 rounded-[4px] border border-ax-warn-border border-l-4 border-l-ax-warn-dot bg-ax-warn-bg px-3 py-2 text-xs text-ax-warn-text">
+              <div className="mt-3 rounded-[4px] border border-ax-warn-border bg-ax-warn-bg px-3 py-2 text-xs text-ax-warn-text">
                 Hendelser med <strong>Høy usikkerhet</strong> blir automatisk markert med en tydelig
                 dobbel ring i risikomatrisen (Del 3, iht. DSB Figur 16).
               </div>

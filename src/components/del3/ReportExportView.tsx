@@ -113,7 +113,7 @@ export function ReportExportView() {
         </div>
 
         {reportVersion === "skjermet" && (
-          <div className="rounded-[6px] border border-ax-warn-border border-l-4 border-l-ax-warn-dot bg-ax-warn-bg px-4 py-2.5 text-xs font-medium text-ax-warn-text">
+          <div className="rounded-[6px] border border-ax-warn-border bg-ax-warn-bg px-4 py-2.5 text-xs font-medium text-ax-warn-text">
             <strong>Skjermet visning:</strong> Husk at lokale nettleserdata ikke er kryptert på server. Ikke lagre sikkerhetsgradert informasjon (BEGRENSET eller høyere) i nettleseren.
           </div>
         )}
@@ -197,7 +197,7 @@ export function ReportExportView() {
           </div>
 
           {reportVersion === "offentlig" && exemptEvents.length > 0 && (
-            <div className="mt-4 rounded-[4px] border border-ax-warn-border border-l-4 border-l-ax-warn-dot bg-ax-warn-bg p-3 text-xs text-ax-warn-text">
+            <div className="mt-4 rounded-[4px] border border-ax-warn-border bg-ax-warn-bg p-3 text-xs text-ax-warn-text">
               <strong>Merknad om offentlighet og skjerming (DSB veileder s. 28):</strong>{" "}
               {exemptEvents.length} hendelse(r) i den fullstendige analysen er merket{" "}
               <em>Unntatt offentlighet</em> og er derfor utelatt fra denne offentlige versjonen.

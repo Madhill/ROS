@@ -256,7 +256,7 @@ export function RiskControllabilityChart({
       </div>
 
       {hovered && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-ax-blue-border-strong border-l-4 border-l-ax-blue bg-ax-blue-soft px-3.5 py-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-ax-blue-border-strong bg-ax-blue-soft px-3.5 py-2 text-xs">
           <div>
             <strong className="text-ax-text">
               <span className="font-mono">{hovered.number}.</span> {hovered.name}

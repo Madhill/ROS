@@ -634,7 +634,7 @@ export function BowTieGraphic({
       {/* Selected element detail inspector */}
       {selectedDetail && !compact && (
         <div
-          className={`flex items-start justify-between gap-3 rounded-[6px] border border-l-4 px-4 py-3 text-xs ${
+          className={`flex items-start justify-between gap-3 rounded-[6px] border px-4 py-3 text-xs ${
             fullscreen
               ? "border-sky-300/40 border-l-sky-400 bg-slate-900/90 text-white backdrop-blur-md"
               : "border-ax-blue-border-strong border-l-ax-blue bg-ax-blue-soft"

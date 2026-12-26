@@ -68,55 +68,81 @@ export function DashboardView() {
         }
       />
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <div className="rounded-[8px] border border-ax-border bg-ax-surface p-4">
-          <div className="text-xs font-medium text-ax-text-subtle">Analyserte hendelser</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-ax-text tabular">
-            {stats.total}
-          </div>
-        </div>
-        <div className="rounded-[8px] border border-ax-danger-border bg-ax-danger-bg p-4">
-          <div className="text-xs font-semibold text-ax-danger-text">Høy risiko</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-ax-danger-text tabular">
-            {stats.highRisk}
-          </div>
-        </div>
-        <div className="rounded-[8px] border border-ax-warn-border bg-ax-warn-bg p-4">
-          <div className="text-xs font-semibold text-ax-warn-text">Høy usikkerhet</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-ax-warn-text tabular">
-            {stats.highUnc}
-          </div>
-        </div>
-        <div className="rounded-[8px] border border-ax-border bg-ax-surface p-4">
-          <div className="text-xs font-medium text-ax-text-subtle">Unntatt offentlighet</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-ax-text tabular">
-            {stats.exempt}
-          </div>
-        </div>
-        <div className="rounded-[8px] border border-ax-blue-border-strong bg-ax-blue-soft p-4">
-          <div className="text-xs font-semibold text-ax-blue-deep">Oppfølgingstiltak</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-ax-blue tabular">
-            {stats.actions}
-          </div>
-        </div>
-      </div>
-
       {project.events.length === 0 ? (
         <Card>
-          <p className="py-10 text-center text-sm text-ax-text-subtle">
-            Ingen hendelser er analysert ennå. Velg hendelser i Del 2 for å se det sammenstilte
-            dashbordet.
-          </p>
+          <div className="flex flex-col items-center justify-center py-10 text-center">
+            <p className="max-w-md text-sm text-ax-text-subtle">
+              Ingen hendelser er analysert ennå. Velg og vurder hendelser i Del 2 for å se det
+              samlede risikobildet her.
+            </p>
+            <button
+              type="button"
+              onClick={() => setActiveSection("del2-hendelser")}
+              className="mt-4 inline-flex items-center gap-2 rounded-[6px] bg-ax-blue-btn px-4 py-2 text-xs font-bold text-white transition hover:bg-ax-blue-btn-hover"
+            >
+              <span>Gå til 2.1 Utvalg av hendelser</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </Card>
       ) : (
         <>
-          {/* DSB Tabell 7: Samlet resultatoversikt */}
-          <Card
-            eyebrow="DSB Tabell 7"
-            title="Samlet oversiktstabell"
-            description="Klikk på en hendelse for å redigere analyseskjemaet eller åpne Sløyfemodellen."
-          >
+          {/* Compact Unified Summary Strip */}
+          <div className="grid grid-cols-2 divide-y divide-ax-border overflow-hidden rounded-[10px] border border-ax-border bg-ax-surface sm:grid-cols-5 sm:divide-x sm:divide-y-0">
+            <div className="p-4">
+              <div className="text-xs text-ax-text-subtle">Analyserte hendelser</div>
+              <div className="mt-1 font-mono text-2xl font-bold text-ax-text tabular">
+                {stats.total}
+              </div>
+            </div>
+            <div className={`p-4 ${stats.highRisk > 0 ? "bg-ax-danger-bg/60" : ""}`}>
+              <div
+                className={`text-xs ${
+                  stats.highRisk > 0 ? "font-semibold text-ax-danger-text" : "text-ax-text-subtle"
+                }`}
+              >
+                Høy risiko
+              </div>
+              <div
+                className={`mt-1 font-mono text-2xl font-bold tabular ${
+                  stats.highRisk > 0 ? "text-ax-danger-text" : "text-ax-text"
+                }`}
+              >
+                {stats.highRisk}
+              </div>
+            </div>
+            <div className={`p-4 ${stats.highUnc > 0 ? "bg-ax-warn-bg/60" : ""}`}>
+              <div
+                className={`text-xs ${
+                  stats.highUnc > 0 ? "font-semibold text-ax-warn-text" : "text-ax-text-subtle"
+                }`}
+              >
+                Høy usikkerhet
+              </div>
+              <div
+                className={`mt-1 font-mono text-2xl font-bold tabular ${
+                  stats.highUnc > 0 ? "text-ax-warn-text" : "text-ax-text"
+                }`}
+              >
+                {stats.highUnc}
+              </div>
+            </div>
+            <div className="p-4">
+              <div className="text-xs text-ax-text-subtle">Unntatt offentlighet</div>
+              <div className="mt-1 font-mono text-2xl font-bold text-ax-text tabular">
+                {stats.exempt}
+              </div>
+            </div>
+            <div className="p-4">
+              <div className="text-xs text-ax-text-subtle">Oppfølgingstiltak</div>
+              <div className="mt-1 font-mono text-2xl font-bold text-ax-blue tabular">
+                {stats.actions}
+              </div>
+            </div>
+          </div>
+
+          {/* Samlet resultatoversikt */}
+          <Card title="Samlet oversiktstabell">
             <div className="overflow-x-auto rounded-[4px] border border-ax-border">
               <table className="w-full min-w-[820px] border-collapse text-left text-xs">
                 <thead>

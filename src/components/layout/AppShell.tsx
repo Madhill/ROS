@@ -82,7 +82,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     {
       phase: "oversikt",
       title: "Oversikt",
-      subtitle: "Om tjenesten & gratis konto",
+      subtitle: "Startside",
       href: "/oversikt",
       percent: progress.totalPercent,
     },
@@ -90,7 +90,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       phase: "del1",
       stepNum: "1",
       title: "Del 1: Rammer",
-      subtitle: "4 undersider (1.1–1.4)",
+      subtitle: "4 steg",
       href: "/del-1",
       percent: progress.del1Percent,
     },
@@ -98,7 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       phase: "del2",
       stepNum: "2",
       title: "Del 2: Gjennomføring",
-      subtitle: `${progress.completedEvents}/${progress.totalEvents} skjema (2.1–2.2)`,
+      subtitle: `${progress.completedEvents}/${progress.totalEvents} ferdig`,
       href: "/del-2",
       percent: progress.del2Percent,
     },
@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       phase: "del3",
       stepNum: "3",
       title: "Del 3: Rapporter",
-      subtitle: "6 undersider (3.1–3.6)",
+      subtitle: "6 steg",
       href: "/del-3",
       percent: progress.del3Percent,
     },
@@ -246,8 +246,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col bg-ax-bg text-ax-text">
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 
-      {/* Top Sticky Horizontal Navigation Header */}
-      <header className="no-print sticky top-0 z-30 bg-ax-surface shadow-2xs">
+      {/* Top Brand Header (scrolls naturally so working area stays generous) */}
+      <header className="no-print bg-ax-surface">
         {/* Row 1: Brand + Active Entity + Global Utilities */}
         <div className="border-b border-ax-border">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
@@ -290,24 +290,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="hidden xl:inline">Nullstill</span>
               </button>
 
-              {/* Active Project Identity Pill */}
-              <div className="hidden items-center gap-2.5 rounded-[6px] border border-ax-border bg-ax-bg px-3 py-1.5 md:flex">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-ax-blue-btn" />
-                <span className="max-w-[210px] truncate text-xs font-bold text-ax-text">
-                  {project.profile.organizationName || `Uten navn (${terms.org})`}
-                </span>
-                <span className="rounded bg-ax-blue-soft px-1.5 py-0.5 font-mono text-[11px] font-bold text-ax-blue tabular">
-                  {progress.totalPercent}%
-                </span>
-                {user && (
-                  <span
-                    className="hidden max-w-[140px] truncate rounded border border-ax-success-border bg-ax-success-bg px-1.5 py-0.5 text-[10px] font-semibold text-ax-success-text xl:inline"
-                    title={user.email || ""}
-                  >
-                    {user.displayName || user.email}
+              {/* Active Project Identity Pill (only shown when relevant) */}
+              {(activePhase !== "oversikt" ||
+                project.profile.organizationName.trim().length > 0 ||
+                project.events.length > 0) && (
+                <div className="hidden items-center gap-2 rounded-[6px] border border-ax-border bg-ax-bg px-3 py-1.5 md:flex">
+                  <span className="max-w-[210px] truncate text-xs font-bold text-ax-text">
+                    {project.profile.organizationName || `Uten navn (${terms.org})`}
                   </span>
-                )}
-              </div>
+                  <span className="font-mono text-[11px] font-bold text-ax-blue tabular">
+                    {progress.totalPercent}%
+                  </span>
+                </div>
+              )}
 
               <AuthControl compact />
               <ThemeToggle compact />
@@ -316,6 +311,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Row 2: Horizontal Main Process Bar (Oversikt | Del 1 -> Del 2 -> Del 3) */}
+        {/* Row 2 + Row 3: Sticky Process & Sub-Page Navigation */}
+        <div className="sticky top-0 z-30 bg-ax-surface/95 backdrop-blur-xs">
         <nav
           aria-label="Hovedprosess (Del 1 til Del 3)"
           className="bg-ax-bg/85 backdrop-blur-xs"
@@ -423,12 +420,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </li>
 
                     {idx === 0 && (
-                      <li
-                        aria-hidden="true"
-                        className="flex shrink-0 items-center px-0.5 text-ax-border-strong select-none"
-                      >
-                        |
-                      </li>
+                      <li aria-hidden="true" className="w-2 shrink-0" />
                     )}
 
                     {/* Horizontal connector arrow between Del 1 -> Del 2 -> Del 3 */}
@@ -508,7 +500,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           className="hidden shrink-0 text-ax-text-subtle/70 xl:flex xl:items-center"
                         >
                           {sub.isHub ? (
-                            <span className="px-0.5 text-ax-border-strong">|</span>
+                            <span className="w-2" />
                           ) : (
                             <ChevronRight className="h-3.5 w-3.5" />
                           )}
@@ -521,6 +513,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </nav>
         )}
+        </div>
       </header>
 
       {/* Main Individual Page Content */}
@@ -531,7 +524,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {!isPrivacyPage && activeSection !== "del2-skjema" && (prevNode || nextNode) && (
           <nav
             aria-label="Forrige og neste side i prosessen"
-            className="no-print mt-10 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border-2 border-ax-border-strong bg-ax-surface px-5 py-4 shadow-2xs"
+            className="no-print mt-10 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-ax-border bg-ax-surface px-5 py-3.5 shadow-[0_1px_2px_rgba(35,38,42,0.04)]"
           >
             <div>
               {prevNode ? (
@@ -549,11 +542,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
             </div>
 
-            <div className="hidden text-center text-xs text-ax-text-subtle md:block">
+            <div className="hidden items-center gap-3 text-xs text-ax-text-subtle md:flex">
               <span className="font-mono font-bold text-ax-blue">
                 Side {flowIndex + 1} av {HORIZONTAL_PROCESS_FLOW.length}
               </span>
-              <span className="mx-2 text-ax-border-strong">·</span>
               <span className="font-semibold text-ax-text">
                 {HORIZONTAL_PROCESS_FLOW[flowIndex]?.phaseLabel}
               </span>
@@ -583,7 +575,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Compact Footer with Privacy / GDPR Link */}
       <footer className="no-print border-t border-ax-border bg-ax-surface/80">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs text-ax-text-subtle sm:px-6 lg:px-8">
-          <span>ROSapp · En tjeneste fra Risikofag.no</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-bold text-ax-text">ROSapp</span>
+            <span>En tjeneste fra Risikofag.no</span>
+          </div>
           <div className="flex items-center gap-4">
             <Link
               href="/personvern"
@@ -595,16 +590,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
 
-      {/* Aksel-styled Toast Notification */}
+      {/* Toast Notification */}
       {toast && (
         <div className="no-print fixed right-4 bottom-4 z-50 max-w-md">
           <div
-            className={`flex items-center gap-2.5 rounded-[4px] border border-l-4 px-4 py-3 text-xs font-semibold shadow-lg ${
+            className={`flex items-center gap-2.5 rounded-[6px] border px-4 py-3 text-xs font-semibold shadow-md ${
               toast.tone === "success"
-                ? "border-ax-success-border border-l-ax-success-dot bg-ax-success-bg text-ax-success-text"
+                ? "border-ax-success-border bg-ax-success-bg text-ax-success-text"
                 : toast.tone === "warning"
-                ? "border-ax-warn-border border-l-ax-warn-dot bg-ax-warn-bg text-ax-warn-text"
-                : "border-ax-blue-border-strong border-l-ax-blue bg-ax-blue-soft text-ax-blue-deep"
+                ? "border-ax-warn-border bg-ax-warn-bg text-ax-warn-text"
+                : "border-ax-blue-border-strong bg-ax-blue-soft text-ax-blue-deep"
             }`}
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" />

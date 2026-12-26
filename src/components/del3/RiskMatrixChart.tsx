@@ -238,7 +238,7 @@ export function RiskMatrixChart({
 
       {/* Hover detail banner */}
       {hoveredEvent && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-ax-blue-border-strong border-l-4 border-l-ax-blue bg-ax-blue-soft px-3.5 py-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-ax-blue-border-strong bg-ax-blue-soft px-3.5 py-2 text-xs">
           <div>
             <strong className="text-ax-text">
               <span className="font-mono">{hoveredEvent.number}.</span> {hoveredEvent.name}
@@ -256,7 +256,7 @@ export function RiskMatrixChart({
 
       {/* Taken-for-granted (Security crisis) events strip */}
       {takenForGrantedEvents.length > 0 && (
-        <div className="rounded-[4px] border border-ax-warn-border border-l-4 border-l-ax-warn-dot bg-ax-warn-bg p-3.5 text-xs">
+        <div className="rounded-[4px] border border-ax-warn-border bg-ax-warn-bg p-3.5 text-xs">
           <div className="font-bold text-ax-warn-text">
             Hendelser tatt for gitt (ikke sannsynlighetsvurdert – sikkerhetspolitisk krise):
           </div>

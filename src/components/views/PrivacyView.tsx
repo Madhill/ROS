@@ -140,7 +140,7 @@ export function PrivacyView() {
             bokstav b). Teknisk drift og sikkerhet skjer på grunnlag av berettiget interesse (art. 6
             nr. 1 bokstav f).
           </p>
-          <div className="mt-3 rounded-[6px] border border-ax-warn-border border-l-4 border-l-ax-warn-dot bg-ax-warn-bg p-3 text-xs leading-relaxed text-ax-warn-text">
+          <div className="mt-3 rounded-[6px] border border-ax-warn-border bg-ax-warn-bg p-3 text-xs leading-relaxed text-ax-warn-text">
             <strong>Viktig om sensitive og graderte opplysninger:</strong> Ikke registrer særlige
             kategorier personopplysninger (GDPR art. 9, f.eks. helseopplysninger om navngitte
             enkeltpersoner) eller sikkerhetsgradert informasjon etter sikkerhetsloven (BEGRENSET

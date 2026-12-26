@@ -10,10 +10,8 @@ import {
   AlertCircle,
   ArrowRight,
   Building2,
-  CheckCircle2,
   Landmark,
   Mail,
-  ShieldCheck,
   UserCheck,
   X,
 } from "lucide-react";
@@ -160,19 +158,14 @@ export function FreeAccountModal() {
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-ax-blue-border bg-ax-blue-soft px-6 py-5">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-ax-surface px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide text-ax-blue uppercase">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              100 % gratis konto · Ingen betalingskort
-            </span>
             <h2
               id="free-account-modal-title"
-              className="mt-2 text-xl font-extrabold tracking-tight text-ax-text"
+              className="text-xl font-bold tracking-tight text-ax-text"
             >
-              Opprett gratis konto på ROSapp
+              Opprett gratis konto
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-ax-text-subtle">
-              Få full tilgang til DSB-analyseskjema, SSB/Brreg/Kartverket-import, Sløyfemodell,
-              5×5 risikomatrise og PDF-eksport.
+            <p className="mt-1 text-xs text-ax-text-subtle">
+              Logg inn med Google eller registrer med e-post.
             </p>
           </div>
           <button
@@ -315,25 +308,15 @@ export function FreeAccountModal() {
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2.5 rounded-[8px] bg-[#06893A] px-6 py-4 text-base font-extrabold text-white shadow-md transition hover:bg-[#056e2e]"
+              className="flex w-full items-center justify-center gap-2.5 rounded-[8px] bg-[#06893A] px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#056e2e]"
             >
-              <span>Opprett gratis konto og start</span>
+              <span>Opprett gratis konto</span>
               <ArrowRight className="h-5 w-5" />
             </button>
           </form>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-ax-border pt-3 text-[11px] font-semibold text-ax-text-subtle">
-            <span className="inline-flex items-center gap-1">
-              <CheckCircle2 className="h-3.5 w-3.5 text-[#06893A]" />
-              Gratis tilgang til Del 1–3
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <CheckCircle2 className="h-3.5 w-3.5 text-[#06893A]" />
-              PDF- og JSON-eksport inkludert
-            </span>
-          </div>
-          <p className="text-center text-[11px] leading-snug text-ax-text-subtle">
-            Les hvordan vi behandler opplysninger i vår{" "}
+          <p className="border-t border-ax-border pt-3 text-center text-[11px] leading-snug text-ax-text-subtle">
+            Les vår{" "}
             <Link
               href="/personvern"
               onClick={closeAccountModal}
@@ -345,7 +328,8 @@ export function FreeAccountModal() {
           </p>
           {!configured && (
             <p className="rounded-[6px] border border-ax-border bg-ax-bg px-3 py-2 text-[11px] leading-snug text-ax-text-subtle">
-              Kontoprofil og ROS-analyser lagres lokalt i din nettleser (localStorage). Bruk JSON-eksport for sikkerhetskopiering og ikke registrer sikkerhetsgradert informasjon.
+              Kontoprofil og ROS-analyser lagres lokalt i nettleseren din. Bruk JSON-eksport for
+              sikkerhetskopi og ikke registrer sikkerhetsgradert informasjon.
             </p>
           )}
         </div>

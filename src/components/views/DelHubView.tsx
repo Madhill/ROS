@@ -5,29 +5,15 @@ import Link from "next/link";
 import { useRos } from "@/context/RosContext";
 import { FORM_STEPS, getFormStepPath, SECTION_PATHS } from "@/lib/navigation";
 import { Card, LevelBadge } from "@/components/ui/Badges";
-import {
-  AlertTriangle,
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  CheckCircle2,
-  ClipboardCheck,
-  FileSpreadsheet,
-  FileText,
-  GitFork,
-  Grid3X3,
-  Network,
-  Shield,
-  Sliders,
-  Users,
-} from "lucide-react";
+import { BoxIllustrationKind, BoxIllustrationSvg } from "@/components/ui/BoxIllustrationSvg";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 interface StepCardSpec {
   code: string;
   title: string;
   description: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
+  illustration: BoxIllustrationKind;
   statusText: string;
   done: boolean;
 }
@@ -48,7 +34,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       description:
         "Velg kommunal modus eller virksomhetsmodus, størrelsesprofil for konsekvensterskler, bakgrunn, mål og føringer.",
       href: SECTION_PATHS["del1-profil"],
-      icon: Sliders,
+      illustration: "step-1-1",
       statusText: project.profile.organizationName
         ? `${project.profile.organizationName} (${
             project.profile.mode === "kommune" ? "Kommune" : "Virksomhet"
@@ -64,7 +50,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       description:
         "Dokumenter geografi, demografi, kritiske forsyningslinjer, totalforsvar og gjennomgåtte kunnskapskilder.",
       href: SECTION_PATHS["del1-beskrivelse"],
-      icon: BookOpen,
+      illustration: "step-1-2",
       statusText: `${checkedSourcesCount}/${project.description.knowledgeSources.length} kunnskapskilder`,
       done:
         project.description.geographyAndNature.trim().length > 10 ||
@@ -76,7 +62,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       description:
         "Bekreft og tilpass DSBs 13 kritiske samfunnsfunksjoner og virksomhetstjenester som inngår i analysen.",
       href: SECTION_PATHS["del1-funksjoner"],
-      icon: Shield,
+      illustration: "step-1-3",
       statusText: `${activeFunctionsCount} aktive funksjoner`,
       done: activeFunctionsCount > 0,
     },
@@ -86,7 +72,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       description:
         "Registrer interne fagområder, beredskapsråd, nødetater, nabokommuner og eksterne aktører i arbeidsprosessen.",
       href: SECTION_PATHS["del1-aktorer"],
-      icon: Users,
+      illustration: "step-1-4",
       statusText: `${project.actors.length} registrerte aktører`,
       done: project.actors.length > 0,
     },
@@ -99,7 +85,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       description:
         "Velg relevante scenarioer fra DSBs 17 hendelseskategorier eller opprett egne hendelser med klimapåslag og sikkerhetspolitisk ramme.",
       href: SECTION_PATHS["del2-hendelser"],
-      icon: AlertTriangle,
+      illustration: "step-2-1",
       statusText: `${project.events.length} utvalgte hendelser`,
       done: project.events.length > 0,
     },
@@ -109,7 +95,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       description:
         "Gjennomfør strukturert vurdering per hendelse gjennom 7 horisontale undersider: scenario, sårbarhet, 100-årssannsynlighet, konsekvens (0–5), usikkerhet, risiko og tiltak.",
       href: SECTION_PATHS["del2-skjema"],
-      icon: FileSpreadsheet,
+      illustration: "step-2-2",
       statusText: `${progress.completedEvents}/${progress.totalEvents} skjema ferdigstilt`,
       done: progress.totalEvents > 0 && progress.completedEvents === progress.totalEvents,
     },
@@ -122,7 +108,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       description:
         "Nøkkeltall, risikofordeling, hendelsesrangering og siste nyheter knyttet til risikobildet.",
       href: SECTION_PATHS["del3-dashbord"],
-      icon: BarChart3,
+      illustration: "step-3-1",
       statusText: `${project.events.length} hendelser (${highRiskCount} høy risiko)`,
       done: project.events.length > 0,
     },
@@ -132,7 +118,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       description:
         "Interaktiv sløyfemodell med fullskjermmodus som kobler årsaker, forebyggende barrierer, hendelse og konsekvenser.",
       href: SECTION_PATHS["del3-sloyfe"],
-      icon: GitFork,
+      illustration: "step-3-2",
       statusText: project.events.length > 0 ? "Klar for visning" : "Krever hendelser",
       done: project.events.length > 0,
     },
@@ -142,7 +128,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       description:
         "5×5 risikomatrise med filter per samfunnsverdi og usikkerhetsmarkering, samt Risiko vs. Styrbarhet-plott.",
       href: SECTION_PATHS["del3-matriser"],
-      icon: Grid3X3,
+      illustration: "step-3-3",
       statusText: "5×5 matrise + 2D-plott",
       done: project.events.length > 0,
     },
@@ -152,7 +138,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       description:
         "Oversikt over rammede kritiske funksjoner per hendelse og klikkbar 13×13 kaskadesimulator.",
       href: SECTION_PATHS["del3-avhengigheter"],
-      icon: Network,
+      illustration: "step-3-4",
       statusText: `${activeFunctionsCount}×${activeFunctionsCount} avhengighetsmatrise`,
       done: project.events.length > 0 && activeFunctionsCount > 0,
     },
@@ -162,7 +148,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       description:
         "Redigerbar handlingsplan som samler foreslåtte tiltak med virkemiddel, styrbarhet, ansvarlig, frist og status.",
       href: SECTION_PATHS["del3-oppfolging"],
-      icon: ClipboardCheck,
+      illustration: "step-3-5",
       statusText: `${project.actionPlan.length} tiltak i handlingsplan`,
       done: project.actionPlan.length > 0,
     },
@@ -172,7 +158,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       description:
         "Generer komplett offentlig eller skjermet PDF-rapport med tabeller, matriser, sløyfemodeller og 4 årsak/konsekvens-illustrasjoner (SVG) per hendelse.",
       href: SECTION_PATHS["del3-rapport"],
-      icon: FileText,
+      illustration: "step-3-6",
       statusText: "Offentlig & skjermet utgave",
       done: project.events.length > 0 && project.actionPlan.length > 0,
     },
@@ -221,32 +207,28 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
   return (
     <div className="space-y-7">
       {/* Phase Hero Banner */}
-      <header className="rounded-[8px] border border-ax-blue-border bg-ax-blue-soft p-6 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-ax-blue-deep">
-          <span className="uppercase">{meta.eyebrow}</span>
-          <span className="inline-flex items-center gap-2 rounded-[4px] bg-ax-surface px-2.5 py-1 font-mono text-xs font-extrabold text-ax-blue tabular">
-            Fremdrift i Del {meta.num}: {meta.percent}%
-          </span>
-        </div>
-
-        <div className="mt-4 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+      <header className="rounded-[10px] border border-ax-blue-border bg-ax-blue-soft p-6">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="max-w-3xl">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ax-blue-btn font-mono text-lg font-extrabold text-white">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ax-blue-btn font-mono text-base font-bold text-white">
                 {meta.num}
               </span>
-              <h1 className="text-2xl leading-tight font-extrabold tracking-[-0.02em] text-ax-text sm:text-[32px]">
+              <h1 className="text-2xl leading-tight font-bold tracking-[-0.02em] text-ax-text sm:text-[28px]">
                 {meta.title}
               </h1>
+              <span className="rounded-[4px] bg-ax-surface px-2.5 py-1 font-mono text-xs font-bold text-ax-blue tabular">
+                {meta.percent}%
+              </span>
             </div>
-            <p className="mt-2.5 text-sm leading-relaxed text-ax-text/85 sm:text-base">
+            <p className="mt-2 text-sm leading-relaxed text-ax-text/85">
               {meta.subtitle}
             </p>
           </div>
 
           <Link
             href={meta.primaryHref}
-            className="inline-flex shrink-0 items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-ax-blue-btn-hover"
+            className="inline-flex shrink-0 items-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-ax-blue-btn-hover"
           >
             <span>{meta.primaryLabel}</span>
             <ArrowRight className="h-4 w-4" />
@@ -254,7 +236,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
         </div>
 
         {/* Horizontal Progress Bar */}
-        <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-ax-surface">
+        <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-ax-surface">
           <div
             className="h-full rounded-full bg-ax-blue-btn transition-all duration-300"
             style={{ width: `${meta.percent}%` }}
@@ -263,68 +245,59 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       </header>
 
       {/* Horizontal Sub-Page Pipeline Cards */}
-      <section aria-label={`Undersider i Del ${meta.num}`}>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-extrabold tracking-wide text-ax-text uppercase">
-            Horisontal stegrekkefølge i Del {meta.num} ({meta.steps.length} egne sider)
+      <section aria-label={`Steg i Del ${meta.num}`}>
+        <div className="mb-3">
+          <h2 className="text-base font-bold tracking-[-0.01em] text-ax-text">
+            Steg i Del {meta.num}
           </h2>
-          <span className="text-xs font-semibold text-ax-text-subtle">
-            Klikk på et steg for å åpne undersiden
-          </span>
         </div>
 
         <div className={`grid gap-4 ${meta.gridClass}`}>
-          {meta.steps.map((step, idx) => {
-            const Icon = step.icon;
-            return (
-              <Link
-                key={step.code}
-                href={step.href}
-                className="group relative flex flex-col justify-between rounded-[8px] border-2 border-ax-border-strong bg-ax-surface p-5 shadow-2xs transition hover:border-ax-blue hover:shadow-[0_3px_10px_rgba(0,103,197,0.14)]"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 rounded-[5px] bg-ax-blue-soft px-2.5 py-1 font-mono text-xs font-extrabold text-ax-blue-deep">
-                      <Icon className="h-3.5 w-3.5 text-ax-blue" />
-                      Steg {step.code}
+          {meta.steps.map((step) => (
+            <Link
+              key={step.code}
+              href={step.href}
+              className="group relative flex flex-col justify-between rounded-[10px] border border-ax-border bg-ax-surface p-5 transition hover:border-ax-blue hover:shadow-[0_3px_10px_rgba(0,103,197,0.12)]"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <BoxIllustrationSvg kind={step.illustration} className="h-14 w-14 shrink-0" />
+
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-ax-text-subtle">
+                      {step.code}
                     </span>
-
-                    <div className="flex items-center gap-1.5">
-                      {step.done && (
-                        <span
-                          className="inline-flex items-center gap-1 rounded-[4px] border border-ax-success-border bg-ax-success-bg px-2 py-0.5 text-[11px] font-bold text-ax-success-text"
-                          title="Har registrert innhold"
-                        >
-                          <CheckCircle2 className="h-3 w-3" />
-                          Utfylt
-                        </span>
-                      )}
-                      {idx < meta.steps.length - 1 && (
-                        <ArrowRight className="hidden h-4 w-4 text-ax-text-subtle/50 xl:inline" />
-                      )}
-                    </div>
+                    {step.done && (
+                      <span
+                        className="inline-flex items-center gap-1 rounded-[4px] border border-ax-success-border bg-ax-success-bg px-2 py-0.5 text-[11px] font-bold text-ax-success-text"
+                        title="Har registrert innhold"
+                      >
+                        <CheckCircle2 className="h-3 w-3" />
+                        Utfylt
+                      </span>
+                    )}
                   </div>
-
-                  <h3 className="mt-3 text-base font-extrabold text-ax-text group-hover:text-ax-blue group-hover:underline">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-ax-text-subtle">
-                    {step.description}
-                  </p>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-ax-subtle pt-3 text-xs">
-                  <span className="truncate font-semibold text-ax-text-subtle">
-                    {step.statusText}
-                  </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 font-bold text-ax-blue group-hover:translate-x-0.5">
-                    Åpne
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
+                <h3 className="mt-3.5 text-base font-bold text-ax-text group-hover:text-ax-blue group-hover:underline">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-ax-text-subtle">
+                  {step.description}
+                </p>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-ax-subtle pt-3 text-xs">
+                <span className="truncate font-medium text-ax-text-subtle">
+                  {step.statusText}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 font-bold text-ax-blue transition-transform group-hover:translate-x-0.5">
+                  Åpne
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -332,11 +305,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
       {phase === "del2" && (
         <div className="grid gap-5 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <Card
-              eyebrow="Steg 2.2 · Egne undersider i skjemaet"
-              title="7 horisontale undersider i Digitalt analyseskjema"
-              description="Hver del av DSB-skjemaet åpnes som en egen side slik at arbeidsmøtet kan fokusere på ett steg om gangen."
-            >
+            <Card title="Steg i Digitalt analyseskjema">
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {FORM_STEPS.map((fs) => (
                   <Link
@@ -361,11 +330,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
           </div>
 
           <div className="lg:col-span-5">
-            <Card
-              eyebrow="Registrerte scenarioer"
-              title={`Hendelser i analysen (${project.events.length})`}
-              description="Klikk på en hendelse for å åpne den direkte i 2.2 Digitalt analyseskjema."
-            >
+            <Card title={`Hendelser i analysen (${project.events.length})`}>
               {project.events.length === 0 ? (
                 <div className="rounded-[6px] border border-dashed border-ax-border-strong bg-ax-bg p-5 text-center text-xs text-ax-text-subtle">
                   Ingen hendelser valgt ennå. Gå til{" "}

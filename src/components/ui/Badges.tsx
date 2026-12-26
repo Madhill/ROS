@@ -71,18 +71,18 @@ export function SectionHeader({
   rightSlot?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 border-b border-ax-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 border-b border-ax-border pb-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {phase && (
-          <div className="mb-1 text-xs font-semibold tracking-wide text-ax-blue">
+          <div className="mb-1 text-xs font-bold tracking-wide text-ax-blue">
             {phase}
           </div>
         )}
-        <h1 className="text-2xl leading-tight font-bold tracking-[-0.015em] text-ax-text sm:text-[32px]">
+        <h1 className="text-2xl leading-tight font-bold tracking-[-0.02em] text-ax-text sm:text-[30px]">
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-ax-text-subtle">
+          <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-ax-text-subtle sm:text-[15px]">
             {subtitle}
           </p>
         )}
@@ -109,23 +109,25 @@ export function Card({
 }) {
   return (
     <section
-      className={`rounded-[8px] border border-ax-border bg-ax-surface shadow-[0_1px_3px_rgba(35,38,42,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35)] ${className}`}
+      className={`rounded-[10px] border border-ax-border bg-ax-surface shadow-[0_1px_2px_rgba(35,38,42,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.3)] ${className}`}
     >
       {(eyebrow || title || description || headerRight) && (
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ax-subtle px-5 py-4 sm:px-6">
           <div>
             {eyebrow && (
-              <div className="mb-0.5 text-[11px] font-semibold tracking-wide text-ax-blue uppercase">
+              <div className="mb-0.5 text-[11px] font-bold tracking-[0.05em] text-ax-blue uppercase">
                 {eyebrow}
               </div>
             )}
             {title && (
-              <h2 className="text-[16px] font-bold tracking-[-0.01em] text-ax-text">
+              <h2 className="text-base font-bold tracking-[-0.01em] text-ax-text">
                 {title}
               </h2>
             )}
             {description && (
-              <p className="mt-0.5 text-xs leading-relaxed text-ax-text-subtle">{description}</p>
+              <p className="mt-0.5 max-w-3xl text-xs leading-relaxed text-ax-text-subtle">
+                {description}
+              </p>
             )}
           </div>
           {headerRight && <div className="flex items-center gap-2">{headerRight}</div>}
