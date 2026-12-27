@@ -113,6 +113,7 @@ export function LatestNewsPanel({
     newsContext.entityQuery,
     newsContext.coreSearchTerm,
     newsContext.nrkSlug,
+    newsContext.policeDistrict.slug,
     filterMode,
     activeCustomQuery,
     refreshTick,

@@ -14,92 +14,511 @@ const POLICE_DISTRICTS: {
   slug: string;
   label: string;
   counties: string[];
+  countyCodes: string[];
   municipalities?: string[];
 }[] = [
   {
     slug: "oslo",
     label: "Oslo politidistrikt",
     counties: ["oslo"],
+    countyCodes: ["03"],
     municipalities: ["oslo", "asker", "bærum", "baerum"],
   },
   {
     slug: "ost",
     label: "Øst politidistrikt",
     counties: ["østfold", "ostfold", "akershus"],
+    countyCodes: ["31", "32", "30"],
+    municipalities: [
+      "fredrikstad",
+      "sarpsborg",
+      "moss",
+      "halden",
+      "indre østfold",
+      "rakkestad",
+      "råde",
+      "våler",
+      "hvaler",
+      "marker",
+      "aremark",
+      "skiptvet",
+      "lillestrøm",
+      "nordre follo",
+      "ullensaker",
+      "lørenskog",
+      "nesodden",
+      "ås",
+      "frogn",
+      "vestby",
+      "nittedal",
+      "ralingen",
+      "rælingen",
+      "enebakk",
+      "aurskog-høland",
+      "nes",
+      "eidsvoll",
+      "nannestad",
+      "gjerdrum",
+      "hurdal",
+      "jevnaker",
+      "lunner",
+    ],
   },
   {
     slug: "innlandet",
     label: "Innlandet politidistrikt",
-    counties: ["innlandet"],
+    counties: ["innlandet", "hedmark", "oppland"],
+    countyCodes: ["34"],
+    municipalities: [
+      "hamar",
+      "lillehammer",
+      "gjøvik",
+      "ringsaker",
+      "elverum",
+      "kongsvinger",
+      "stange",
+      "løten",
+      "gran",
+      "østre toten",
+      "vestre toten",
+      "nord-aurdal",
+      "sel",
+      "tynset",
+      "trysil",
+      "åsnes",
+      "grue",
+      "eidskog",
+      "nord-odal",
+      "sør-odal",
+      "åmot",
+      "stor-elvdal",
+      "rendalen",
+      "engerdal",
+      "tolga",
+      "alvdal",
+      "folldal",
+      "os",
+      "dovre",
+      "lesja",
+      "skjåk",
+      "lom",
+      "vågå",
+      "nord-fron",
+      "sør-fron",
+      "ringebu",
+      "øyer",
+      "gausdal",
+      "nordre land",
+      "søndre land",
+      "sør-aurdal",
+      "etnedal",
+      "vestre slidre",
+      "øystre slidre",
+      "vang",
+    ],
   },
   {
     slug: "sor-ost",
     label: "Sør-Øst politidistrikt",
     counties: ["buskerud", "vestfold", "telemark"],
+    countyCodes: ["33", "39", "40", "38"],
+    municipalities: [
+      "drammen",
+      "kongsberg",
+      "ringerike",
+      "lier",
+      "øvre eiker",
+      "modum",
+      "gol",
+      "hemsedal",
+      "ål",
+      "hol",
+      "sandefjord",
+      "tønsberg",
+      "larvik",
+      "horten",
+      "holmestrand",
+      "færder",
+      "skien",
+      "porsgrunn",
+      "bamble",
+      "notodden",
+      "kragerø",
+      "midtt-telemark",
+      "midt-telemark",
+      "nome",
+      "tinn",
+      "vinje",
+      "seljord",
+      "kviteseid",
+      "nissedal",
+      "fyresdal",
+      "tokke",
+      "drangedal",
+      "siljan",
+      "hjartdal",
+    ],
   },
   {
     slug: "agder",
     label: "Agder politidistrikt",
-    counties: ["agder"],
+    counties: ["agder", "aust-agder", "vest-agder"],
+    countyCodes: ["42"],
+    municipalities: [
+      "kristiansand",
+      "arendal",
+      "grimstad",
+      "lindesnes",
+      "vennesla",
+      "lillesand",
+      "farsund",
+      "flekkefjord",
+      "lyngdal",
+      "risør",
+      "tvedestrand",
+      "froland",
+      "birkenes",
+      "evje og hornnes",
+      "kvinesdal",
+      "sirdal",
+      "valle",
+      "bykle",
+      "gjerstad",
+      "vegårshei",
+      "åmli",
+      "iveland",
+      "bygland",
+      "åseral",
+      "hægebostad",
+    ],
   },
   {
     slug: "sor-vest",
     label: "Sør-Vest politidistrikt",
     counties: ["rogaland"],
-    municipalities: ["sveio", "etne", "bømlo", "stord", "fitjar", "tysnes"],
+    countyCodes: ["11"],
+    municipalities: [
+      "stavanger",
+      "sandnes",
+      "haugesund",
+      "karmøy",
+      "sola",
+      "klepp",
+      "time",
+      "hå",
+      "eigersund",
+      "strand",
+      "randaberg",
+      "gjesdal",
+      "tysvær",
+      "vindafjord",
+      "suldal",
+      "sauda",
+      "lund",
+      "sokndal",
+      "bjerkreim",
+      "hjelmeland",
+      "bokn",
+      "kvitsøy",
+      "utsira",
+      "sveio",
+      "etne",
+      "bømlo",
+      "stord",
+      "fitjar",
+      "tysnes",
+    ],
   },
   {
     slug: "vest",
     label: "Vest politidistrikt",
-    counties: ["vestland"],
+    counties: ["vestland", "hordaland", "sogn og fjordane"],
+    countyCodes: ["46"],
+    municipalities: [
+      "bergen",
+      "øygarden",
+      "askøy",
+      "bjørnafjorden",
+      "alver",
+      "sunnfjord",
+      "kinn",
+      "voss",
+      "kvinnherad",
+      "sogndal",
+      "stryn",
+      "ullensvang",
+      "kvam",
+      "osterøy",
+      "austevoll",
+      "stad",
+      "gloppen",
+      "bremanger",
+      "luster",
+      "årdal",
+      "lærdal",
+      "aurland",
+      "vik",
+      "høyanger",
+      "fjaler",
+      "hyllestad",
+      "gulen",
+      "solund",
+      "askvoll",
+      "vaksdal",
+      "samnanger",
+      "modalen",
+      "masfjorden",
+      "fedje",
+      "austrheim",
+      "ulvik",
+      "eidfjord",
+    ],
   },
   {
     slug: "more-og-romsdal",
     label: "Møre og Romsdal politidistrikt",
     counties: ["møre", "more", "romsdal"],
+    countyCodes: ["15"],
+    municipalities: [
+      "ålesund",
+      "molde",
+      "kristiansund",
+      "ulstein",
+      "herøy",
+      "ørsta",
+      "volda",
+      "sykkylven",
+      "sula",
+      "giske",
+      "haram",
+      "vestnes",
+      "rauma",
+      "hustadvika",
+      "averøy",
+      "sunndal",
+      "surnadal",
+      "tingvoll",
+      "gjemnes",
+      "aure",
+      "smøla",
+      "stranda",
+      "fjord",
+      "vanylven",
+      "sande",
+      "aukra",
+    ],
   },
   {
     slug: "trondelag",
     label: "Trøndelag politidistrikt",
     counties: ["trøndelag", "trondelag"],
+    countyCodes: ["50"],
+    municipalities: [
+      "trondheim",
+      "stjørdal",
+      "steinkjer",
+      "levanger",
+      "verdal",
+      "melhus",
+      "orkland",
+      "namsos",
+      "malvik",
+      "skaun",
+      "røros",
+      "oppdal",
+      "inderøy",
+      "nærøysund",
+      "ørland",
+      "hitra",
+      "frøya",
+      "indrefosen",
+      "indre fosen",
+      "midtre gauldal",
+      "selbu",
+      "meråker",
+      "frosta",
+      "snåsa",
+      "grong",
+      "overhalla",
+      "flatanger",
+      "heim",
+      "rennebu",
+      "holtålen",
+      "tydal",
+      "åfjord",
+      "osen",
+      "lierne",
+      "røyrvik",
+      "namsskogan",
+      "høylandet",
+      "leka",
+      "bindal",
+    ],
   },
   {
     slug: "nordland",
     label: "Nordland politidistrikt",
     counties: ["nordland"],
+    countyCodes: ["18"],
+    municipalities: [
+      "bodø",
+      "rana",
+      "mo i rana",
+      "narvik",
+      "vefsn",
+      "mosjøen",
+      "sortland",
+      "vestvågøy",
+      "vågan",
+      "svolvær",
+      "fauske",
+      "brønnøy",
+      "brønnøysund",
+      "alstahaug",
+      "sandnessjøen",
+      "hadsel",
+      "andøy",
+      "øksnes",
+      "bø",
+      "lødingen",
+      "saltdal",
+      "meløy",
+      "gildeskål",
+      "steigen",
+      "hamarøy",
+      "sørfold",
+      "beiarn",
+      "hemnes",
+      "hattfjelldal",
+      "grane",
+      "leirfjord",
+      "dønna",
+      "nesna",
+      "lurøy",
+      "træna",
+      "rødøy",
+      "vega",
+      "vevelstad",
+      "sømna",
+      "flakstad",
+      "moskenes",
+      "værøy",
+      "røst",
+      "evenes",
+    ],
   },
   {
     slug: "troms",
     label: "Troms politidistrikt",
     counties: ["troms"],
+    countyCodes: ["55", "54"],
+    municipalities: [
+      "tromsø",
+      "harstad",
+      "senja",
+      "målselv",
+      "balsfjord",
+      "bardu",
+      "nordreisa",
+      "lyngen",
+      "storfjord",
+      "kåfjord",
+      "skjervøy",
+      "kvænangen",
+      "karlsøy",
+      "sørreisa",
+      "dyrøy",
+      "salangen",
+      "lavangen",
+      "gratangen",
+      "ibestad",
+      "tjeldsund",
+      "kvæfjord",
+    ],
   },
   {
     slug: "finnmark",
     label: "Finnmark politidistrikt",
     counties: ["finnmark"],
+    countyCodes: ["56"],
+    municipalities: [
+      "alta",
+      "hammerfest",
+      "sør-varanger",
+      "kirkenes",
+      "vadsø",
+      "porsanger",
+      "nordkapp",
+      "honningsvåg",
+      "vardø",
+      "båtsfjord",
+      "berlevåg",
+      "tana",
+      "nesseby",
+      "karasjok",
+      "kautokeino",
+      "loppa",
+      "hasvik",
+      "måsøy",
+      "lebesby",
+      "gamvik",
+    ],
   },
 ];
 
+export const POLICE_DISTRICT_OPTIONS: { slug: string; label: string }[] =
+  POLICE_DISTRICTS.map((d) => ({ slug: d.slug, label: d.label }));
+
+function toPoliceDistrictInfo(d: { slug: string; label: string }): PoliceDistrictInfo {
+  return {
+    slug: d.slug,
+    label: d.label,
+    webUrl: `https://www.politiet.no/siste-nytt?distrikt=${d.slug}`,
+    rssUrl: `https://api.siste-nytt.politiet.no/rss/nyheter?distrikt=${d.slug}`,
+  };
+}
+
+export function getPoliceDistrictBySlug(slug?: string): PoliceDistrictInfo | null {
+  if (!slug) return null;
+  const hit = POLICE_DISTRICTS.find((d) => d.slug === slug);
+  return hit ? toPoliceDistrictInfo(hit) : null;
+}
+
 export function resolvePoliceDistrict(
   countyName?: string,
-  municipalityName?: string
+  municipalityName?: string,
+  municipalityCode?: string,
+  explicitSlug?: string
 ): PoliceDistrictInfo {
+  const explicit = getPoliceDistrictBySlug(explicitSlug);
+  if (explicit) return explicit;
+
   const muniLower = (municipalityName ?? "")
     .replace(/\s+kommune$/i, "")
     .trim()
     .toLocaleLowerCase("nb-NO");
   if (muniLower) {
-    const muniHit = POLICE_DISTRICTS.find((d) =>
-      d.municipalities?.some((m) => muniLower === m || muniLower.includes(m))
+    // Exact match first, then whole-word inclusion so e.g. "Bø" does not match "Bodø"
+    const exactHit = POLICE_DISTRICTS.find((d) =>
+      d.municipalities?.some((m) => muniLower === m)
     );
-    if (muniHit) {
-      return {
-        slug: muniHit.slug,
-        label: muniHit.label,
-        webUrl: `https://www.politiet.no/siste-nytt?distrikt=${muniHit.slug}`,
-        rssUrl: `https://api.siste-nytt.politiet.no/rss/nyheter?distrikt=${muniHit.slug}`,
-      };
-    }
+    if (exactHit) return toPoliceDistrictInfo(exactHit);
+
+    const paddedMuni = ` ${muniLower.replace(/[^a-zæøå0-9-]+/g, " ")} `;
+    const wordHit = POLICE_DISTRICTS.find((d) =>
+      d.municipalities?.some(
+        (m) => m.length >= 4 && paddedMuni.includes(` ${m} `)
+      )
+    );
+    if (wordHit) return toPoliceDistrictInfo(wordHit);
+  }
+
+  const codePrefix = (municipalityCode ?? "").trim().slice(0, 2);
+  if (codePrefix.length === 2) {
+    const codeHit = POLICE_DISTRICTS.find((d) =>
+      d.countyCodes.includes(codePrefix)
+    );
+    if (codeHit) return toPoliceDistrictInfo(codeHit);
   }
 
   const countyLower = (countyName ?? "").toLocaleLowerCase("nb-NO");
@@ -107,14 +526,7 @@ export function resolvePoliceDistrict(
     const countyHit = POLICE_DISTRICTS.find((d) =>
       d.counties.some((c) => countyLower.includes(c))
     );
-    if (countyHit) {
-      return {
-        slug: countyHit.slug,
-        label: countyHit.label,
-        webUrl: `https://www.politiet.no/siste-nytt?distrikt=${countyHit.slug}`,
-        rssUrl: `https://api.siste-nytt.politiet.no/rss/nyheter?distrikt=${countyHit.slug}`,
-      };
-    }
+    if (countyHit) return toPoliceDistrictInfo(countyHit);
   }
 
   return {
@@ -123,6 +535,24 @@ export function resolvePoliceDistrict(
     webUrl: "https://www.politiet.no/siste-nytt",
     rssUrl: "https://api.siste-nytt.politiet.no/rss/nyheter",
   };
+}
+
+export function resolvePoliceDistrictForProject(
+  project: RosProject,
+  ignoreExplicitOverride = false
+): PoliceDistrictInfo {
+  const isObject = project.researchMetadata?.importKind === "object";
+  const primaryLocation =
+    project.profile.mode === "kommune" && !isObject
+      ? project.profile.organizationName || project.researchMetadata?.postalCity
+      : project.researchMetadata?.postalCity || project.profile.organizationName;
+
+  return resolvePoliceDistrict(
+    project.researchMetadata?.countyName || project.description.geographyAndNature,
+    primaryLocation,
+    project.researchMetadata?.municipalityCode,
+    ignoreExplicitOverride ? undefined : project.profile.policeDistrictSlug
+  );
 }
 
 export interface NewsFetchResult {
@@ -344,10 +774,7 @@ export function getDefaultNewsContext(project: RosProject): {
 } {
   const nrk = resolveNrkFeedForCounty(project.researchMetadata?.countyName);
   const rawName = project.profile.organizationName.trim();
-  const policeDistrict = resolvePoliceDistrict(
-    project.researchMetadata?.countyName,
-    project.researchMetadata?.postalCity || rawName
-  );
+  const policeDistrict = resolvePoliceDistrictForProject(project);
   const isObject = project.researchMetadata?.importKind === "object";
   const relevanceTerms = buildProjectRelevanceTerms(project);
 
@@ -536,9 +963,16 @@ function deduplicateAndSort(items: RosNewsItem[]): RosNewsItem[] {
 export async function fetchPolitietDistrictNews(
   countyName?: string,
   municipalityName?: string,
-  limit = 6
+  limit = 6,
+  municipalityCode?: string,
+  explicitSlug?: string
 ): Promise<{ district: PoliceDistrictInfo; items: RosNewsItem[] }> {
-  const district = resolvePoliceDistrict(countyName, municipalityName);
+  const district = resolvePoliceDistrict(
+    countyName,
+    municipalityName,
+    municipalityCode,
+    explicitSlug
+  );
   try {
     const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(
       district.rssUrl
@@ -647,9 +1081,11 @@ export async function fetchLatestNewsForProject(
   // Direct Politiet district feed filtered strictly to the user's kommune/virksomhet/objekt
   if (mode === "politiet") {
     const policeRes = await fetchPolitietDistrictNews(
-      project.researchMetadata?.countyName,
+      project.researchMetadata?.countyName || project.description.geographyAndNature,
       project.researchMetadata?.postalCity || project.profile.organizationName,
-      25
+      25,
+      project.researchMetadata?.municipalityCode,
+      project.profile.policeDistrictSlug
     );
     const filtered = deduplicateAndSort(filterRelevant(policeRes.items)).slice(
       0,
@@ -683,9 +1119,11 @@ export async function fetchLatestNewsForProject(
     const [gnItems, policeRes] = await Promise.all([
       fetchGoogleNewsNo(rosQuery, Math.max(limit * 2, 16)),
       fetchPolitietDistrictNews(
-        project.researchMetadata?.countyName,
+        project.researchMetadata?.countyName || project.description.geographyAndNature,
         project.researchMetadata?.postalCity || project.profile.organizationName,
-        20
+        20,
+        project.researchMetadata?.municipalityCode,
+        project.profile.policeDistrictSlug
       ),
     ]);
     let items = filterRelevant([...gnItems, ...policeRes.items]);

@@ -18,6 +18,10 @@ import {
 } from "@/lib/ssbMunicipalities";
 import { fetchOrganizationFromOrgNumber } from "@/lib/websiteImporter";
 import { fetchLogoFromWeb } from "@/lib/logoFetcher";
+import {
+  POLICE_DISTRICT_OPTIONS,
+  resolvePoliceDistrictForProject,
+} from "@/lib/newsFetcher";
 import { MAX_LOGO_DATA_URL_CHARS, sanitizeImageDataUrl } from "@/lib/security";
 import { AnalysisMode, CustomThresholdMap, SizeProfile } from "@/types/ros";
 import {
@@ -254,6 +258,7 @@ export function ProfileScopeView() {
         ...prev.profile,
         organizationName: chosen.name,
         organizationNumber: chosen.orgNumber,
+        policeDistrictSlug: undefined,
       },
     }));
   };
@@ -562,6 +567,31 @@ export function ProfileScopeView() {
               onChange={(e) => setProfileField("versionDate", e.target.value)}
               className={`${inputClass} font-mono tabular`}
             />
+          </div>
+          <div>
+            <label
+              htmlFor="profile-police-district"
+              className="mb-1 block text-xs font-bold text-ax-text"
+            >
+              Politidistrikt
+            </label>
+            <select
+              id="profile-police-district"
+              value={profile.policeDistrictSlug ?? ""}
+              onChange={(e) =>
+                setProfileField("policeDistrictSlug", e.target.value || undefined)
+              }
+              className={inputClass}
+            >
+              <option value="">
+                Automatisk ({resolvePoliceDistrictForProject(project, true).label})
+              </option>
+              {POLICE_DISTRICT_OPTIONS.map((d) => (
+                <option key={d.slug} value={d.slug}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Municipality coat of arms / Organization logo upload (300x300 px) */}
