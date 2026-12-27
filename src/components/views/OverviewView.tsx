@@ -304,7 +304,7 @@ export function OverviewView() {
               className="group flex items-center justify-between gap-2.5 rounded-[10px] border-2 border-ax-blue bg-ax-surface px-3.5 py-3 text-left transition hover:bg-ax-surface-hover"
             >
               <span className="flex min-w-0 items-center gap-3">
-                <BoxIllustrationSvg kind="import-org" className="h-12 w-12 shrink-0" />
+                <BoxIllustrationSvg kind="import-org" className="h-20 w-20 shrink-0" />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold text-ax-blue group-hover:underline">
                     Importer virksomhet
@@ -323,7 +323,7 @@ export function OverviewView() {
               className="group flex items-center justify-between gap-2.5 rounded-[10px] border-2 border-ax-blue bg-ax-surface px-3.5 py-3 text-left transition hover:bg-ax-surface-hover"
             >
               <span className="flex min-w-0 items-center gap-3">
-                <BoxIllustrationSvg kind="import-object" className="h-12 w-12 shrink-0" />
+                <BoxIllustrationSvg kind="import-object" className="h-20 w-20 shrink-0" />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold text-ax-blue group-hover:underline">
                     Importer objekt
@@ -342,7 +342,7 @@ export function OverviewView() {
               className="group flex items-center justify-between gap-2.5 rounded-[10px] border border-ax-border-strong bg-ax-surface px-3.5 py-3 text-left transition hover:border-ax-blue hover:bg-ax-surface-hover"
             >
               <span className="flex min-w-0 items-center gap-3">
-                <BoxIllustrationSvg kind="start-analysis" className="h-12 w-12 shrink-0" />
+                <BoxIllustrationSvg kind="start-analysis" className="h-20 w-20 shrink-0" />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold text-ax-text group-hover:text-ax-blue group-hover:underline">
                     Start ny ROS-analyse
@@ -374,7 +374,7 @@ export function OverviewView() {
               className="flex flex-col justify-between rounded-[10px] border border-ax-border bg-ax-surface p-5"
             >
               <div>
-                <BoxIllustrationSvg kind={pillar.illustration} className="h-14 w-14" />
+                <BoxIllustrationSvg kind={pillar.illustration} className="h-24 w-24" />
                 <h3 className="mt-3.5 text-sm leading-snug font-bold text-ax-text">
                   {pillar.title}
                 </h3>
@@ -405,7 +405,7 @@ export function OverviewView() {
             >
               <div>
                 <div className="flex items-start gap-3.5">
-                  <BoxIllustrationSvg kind={step.illustration} className="h-14 w-14 shrink-0" />
+                  <BoxIllustrationSvg kind={step.illustration} className="h-24 w-24 shrink-0" />
                   <div className="min-w-0 flex-1 pt-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="text-base font-bold text-ax-text">{step.title}</h3>
@@ -463,7 +463,7 @@ export function OverviewView() {
             >
               <div>
                 <div className="flex items-center gap-3.5">
-                  <BoxIllustrationSvg kind={aud.illustration} className="h-14 w-14 shrink-0" />
+                  <BoxIllustrationSvg kind={aud.illustration} className="h-24 w-24 shrink-0" />
                   <h3 className="text-base font-bold text-ax-text">{aud.title}</h3>
                 </div>
                 <ul className="mt-4 space-y-2">

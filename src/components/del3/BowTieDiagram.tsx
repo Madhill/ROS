@@ -9,6 +9,10 @@ import {
 } from "@/data/dsbReference";
 import { getProbabilityMeta } from "@/lib/calculations";
 import { Card, ExemptBadge, LevelBadge, SectionHeader } from "@/components/ui/Badges";
+import {
+  BowTieEventIllustrationSvg,
+  BowTieWingIconSvg,
+} from "@/components/del3/BowTieIllustrationSvg";
 import { useRos } from "@/context/RosContext";
 import {
   ChevronLeft,
@@ -225,22 +229,27 @@ export function BowTieGraphic({
             }`}
           >
             <div
-              className={`col-span-5 ${
+              className={`col-span-5 flex items-center justify-center gap-2 ${
                 fullscreen ? "text-slate-200" : "text-ax-text-subtle"
               }`}
             >
-              Sannsynlighetsvurdering & forebyggende barrierer
+              <BowTieWingIconSvg wing="causes" className="h-9 w-9 shrink-0" />
+              <span>Sannsynlighetsvurdering & forebyggende barrierer</span>
             </div>
             <div
-              className={`col-span-2 ${fullscreen ? "text-sky-300" : "text-ax-blue"}`}
+              className={`col-span-2 flex items-center justify-center gap-1.5 ${
+                fullscreen ? "text-sky-300" : "text-ax-blue"
+              }`}
             >
-              Uønsket hendelse
+              <BowTieWingIconSvg wing="event" className="h-9 w-9 shrink-0" />
+              <span>Uønsket hendelse</span>
             </div>
             <div
               className={`col-span-5 flex items-center justify-center gap-2 ${
                 fullscreen ? "text-slate-200" : "text-ax-text-subtle"
               }`}
             >
+              <BowTieWingIconSvg wing="consequences" className="h-9 w-9 shrink-0" />
               <span>Konsekvensreduserende barrierer & samfunnsverdier</span>
               {!fullscreen && onEnterFullscreen && (
                 <button
@@ -420,23 +429,27 @@ export function BowTieGraphic({
                         "Ingen detaljert hendelsesbeskrivelse registrert ennå.",
                     })
                   }
-                  className={`flex flex-col items-center justify-center rounded-full border p-3 text-center text-white shadow-md transition hover:scale-[1.03] ${
+                  className={`flex flex-col items-center justify-center rounded-full border p-3.5 text-center text-white shadow-md transition hover:scale-[1.03] ${
                     fullscreen
-                      ? "h-44 w-44 border-sky-200/40 bg-slate-950/85 backdrop-blur-md"
-                      : "h-36 w-36 border-white/15 bg-ax-ink-surface"
+                      ? "h-60 w-60 border-sky-200/40 bg-slate-950/85 backdrop-blur-md"
+                      : "h-52 w-52 border-white/15 bg-ax-ink-surface"
                   }`}
                 >
-                  <span className="font-mono text-[10px] font-bold tracking-wider text-[#99C3FF] uppercase">
+                  <BowTieEventIllustrationSvg
+                    event={event}
+                    className={fullscreen ? "h-24 w-24 shrink-0" : "h-20 w-20 shrink-0"}
+                  />
+                  <span className="mt-1 font-mono text-[10px] font-bold tracking-wider text-[#99C3FF] uppercase">
                     Hendelse #{event.number}
                   </span>
                   <span
-                    className={`mt-1 line-clamp-3 leading-tight font-bold ${
+                    className={`mt-0.5 line-clamp-2 leading-tight font-bold ${
                       fullscreen ? "text-sm" : "text-xs"
                     }`}
                   >
                     {event.name}
                   </span>
-                  <span className="mt-2 rounded-[4px] border border-white/25 bg-white/10 px-2 py-0.5 font-mono text-[10px] font-semibold">
+                  <span className="mt-1.5 rounded-[4px] border border-white/25 bg-white/10 px-2 py-0.5 font-mono text-[10px] font-semibold">
                     Risiko: {event.risk.level}
                   </span>
                 </button>

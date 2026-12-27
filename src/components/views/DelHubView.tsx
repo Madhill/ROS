@@ -264,7 +264,7 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <BoxIllustrationSvg kind={step.illustration} className="h-14 w-14 shrink-0" />
+                  <BoxIllustrationSvg kind={step.illustration} className="h-24 w-24 shrink-0" />
 
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-bold text-ax-text-subtle">

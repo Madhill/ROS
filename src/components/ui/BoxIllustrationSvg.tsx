@@ -31,7 +31,7 @@ export type BoxIllustrationKind =
 
 export function BoxIllustrationSvg({
   kind,
-  className = "h-12 w-12 shrink-0 sm:h-14 sm:w-14",
+  className = "h-20 w-20 shrink-0 sm:h-24 sm:w-24",
 }: {
   kind: BoxIllustrationKind;
   className?: string;
@@ -84,6 +84,20 @@ export function BoxIllustrationSvg({
         stroke="var(--ax-blue-border-strong)"
         strokeOpacity="0.35"
         strokeWidth="0.9"
+      />
+      {/* Subtle architectural blueprint micro-grid */}
+      <path
+        d="M20 7 V57 M32 7 V57 M44 7 V57 M7 20 H57 M7 32 H57 M7 44 H57"
+        stroke="var(--ax-blue-border-strong)"
+        strokeOpacity="0.16"
+        strokeWidth="0.7"
+      />
+      <path
+        d="M11 8 H22"
+        stroke="#FFFFFF"
+        strokeOpacity="0.75"
+        strokeWidth="1.2"
+        strokeLinecap="round"
       />
       <circle cx="52" cy="12" r="1.5" fill="#99C3FF" fillOpacity="0.7" />
       <circle cx="12" cy="52" r="1.5" fill="#99C3FF" fillOpacity="0.7" />
