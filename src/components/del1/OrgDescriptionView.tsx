@@ -4,16 +4,242 @@ import React, { useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { LatestNewsPanel } from "@/components/news/LatestNewsPanel";
 import { Card, SectionHeader } from "@/components/ui/Badges";
-import { CheckSquare, Plus, Square } from "lucide-react";
+import { fetchSsbMunicipalities } from "@/lib/ssbMunicipalities";
+import {
+  fetchOrganizationFromOrgNumber,
+  fetchOrganizationFromUrl,
+  ImportedOrgDraft,
+} from "@/lib/websiteImporter";
+import { CheckSquare, Database, Loader2, Plus, Square } from "lucide-react";
 
 const textareaClass =
   "w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-2 text-sm text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:ring-2 focus:ring-ax-blue/25 focus:outline-none";
 
 export function OrgDescriptionView() {
-  const { project, updateProject, terms } = useRos();
+  const { project, updateProject, terms, showToast } = useRos();
   const { description } = project;
   const [newSourceName, setNewSourceName] = useState("");
   const [newSourceProvider, setNewSourceProvider] = useState("");
+  const [enriching, setEnriching] = useState(false);
+
+  const handleEnrichFromAllSources = async () => {
+    if (enriching) return;
+    const orgName = project.profile.organizationName.trim();
+    const existingOrgNo = project.profile.organizationNumber?.replace(/\s+/g, "").trim() || "";
+
+    if (!orgName && !existingOrgNo) {
+      showToast(
+        "Fyll inn kommune- eller virksomhetsnavn i 1.1 Profil først for å hente data fra offentlige kilder.",
+        "warning"
+      );
+      return;
+    }
+
+    setEnriching(true);
+    try {
+      let draft: ImportedOrgDraft | null = null;
+
+      // 1. Direct lookup if 9-digit org number is already known
+      if (/^\d{9}$/.test(existingOrgNo)) {
+        draft = await fetchOrganizationFromOrgNumber(existingOrgNo);
+      }
+
+      // 2. Match against SSB Klass 582 municipality registry when in kommune mode
+      if (!draft && orgName) {
+        try {
+          const munis = await fetchSsbMunicipalities();
+          const normTarget = orgName.replace(/\s+kommune$/i, "").trim().toLocaleLowerCase("nb-NO");
+          const hit = munis.find(
+            (m) =>
+              m.name.toLocaleLowerCase("nb-NO") === orgName.toLocaleLowerCase("nb-NO") ||
+              m.name.replace(/\s+kommune$/i, "").trim().toLocaleLowerCase("nb-NO") === normTarget
+          );
+          if (hit) {
+            draft = await fetchOrganizationFromOrgNumber(hit.orgNumber);
+          }
+        } catch {
+          // Continue to URL/domain fallback
+        }
+      }
+
+      // 3. Fallback via domain / Brreg search
+      if (!draft && orgName) {
+        const domainCandidate = project.researchMetadata?.sourceUrl?.startsWith("http")
+          ? project.researchMetadata.sourceUrl
+          : `${orgName
+              .replace(/\s+kommune$/i, "")
+              .toLocaleLowerCase("nb-NO")
+              .replace(/æ/g, "ae")
+              .replace(/ø/g, "o")
+              .replace(/å/g, "a")
+              .replace(/[^a-z0-9]+/g, "")}.kommune.no`;
+        draft = await fetchOrganizationFromUrl(domainCandidate);
+      }
+
+      if (!draft) {
+        showToast("Fant ikke tilstrekkelig registerdata for å oppdatere beskrivelsen.", "warning");
+        return;
+      }
+
+      const fetchedDraft = draft;
+      const demographicsCombined = [
+        fetchedDraft.demographics,
+        fetchedDraft.businessAndActivities,
+      ]
+        .filter((s) => Boolean(s && s.trim()))
+        .join("\n\n");
+      const externalCombined = [
+        fetchedDraft.externalFactors,
+        fetchedDraft.totalDefense,
+      ]
+        .filter((s) => Boolean(s && s.trim()))
+        .join("\n\n");
+
+      updateProject((prev) => {
+        const baseSources = prev.description.knowledgeSources
+          .filter(
+            (ks) =>
+              ks.id !== "ks-imported-brreg" &&
+              ks.id !== "ks-imported-politiet"
+          )
+          .map((ks) => {
+            if (ks.id === "ks-5" && fetchedDraft.population) {
+              return {
+                ...ks,
+                checked: true,
+                notes: `SSB (${fetchedDraft.populationYear ?? "siste"}): ${fetchedDraft.population.toLocaleString("nb-NO")} innb.${
+                  fetchedDraft.areaKm2 ? ` · ${fetchedDraft.areaKm2.toLocaleString("nb-NO")} km²` : ""
+                }`,
+              };
+            }
+            if (ks.id === "ks-7" && fetchedDraft.countyName) {
+              return {
+                ...ks,
+                checked: true,
+                notes: `Kartverket: ${fetchedDraft.municipalityLocation ?? prev.profile.organizationName} (${fetchedDraft.countyName})${
+                  fetchedDraft.neighborMunicipalities.length > 0
+                    ? ` · Naboer: ${fetchedDraft.neighborMunicipalities.slice(0, 4).join(", ")}`
+                    : ""
+                }`,
+              };
+            }
+            if (
+              ks.id === "ks-2" &&
+              (fetchedDraft.nveFloodLevel !== undefined ||
+                fetchedDraft.nveLandslideLevel !== undefined)
+            ) {
+              return {
+                ...ks,
+                checked: true,
+                notes: `NVE Varsom: Flom nivå ${fetchedDraft.nveFloodLevel ?? 1} · Jordskred nivå ${
+                  fetchedDraft.nveLandslideLevel ?? 1
+                }`,
+              };
+            }
+            return ks;
+          });
+
+        const extraSources = [
+          ...(fetchedDraft.orgNumber
+            ? [
+                {
+                  id: "ks-imported-brreg",
+                  name: "Enhetsregisteret (Brønnøysundregistrene)",
+                  provider: "Brønnøysundregistrene",
+                  description: fetchedDraft.industry
+                    ? `Næringskode: ${fetchedDraft.industry}`
+                    : "Offisielle enhetsdata, ansatte og underenheter",
+                  inKunnskapsbanken: false,
+                  checked: true,
+                  notes: `Org.nr. ${fetchedDraft.orgNumber}${
+                    fetchedDraft.employees
+                      ? ` · ${fetchedDraft.employees.toLocaleString("nb-NO")} ansatte`
+                      : ""
+                  }`,
+                },
+              ]
+            : []),
+          ...(fetchedDraft.policeNews && fetchedDraft.policeNews.length > 0
+            ? [
+                {
+                  id: "ks-imported-politiet",
+                  name: `${fetchedDraft.policeDistrictName || "Politiet"} – Siste nytt`,
+                  provider: "Politiet (politiet.no/siste-nytt)",
+                  description: `${fetchedDraft.policeNews.length} aktuelle meldinger hentet fra politidistriktet`,
+                  inKunnskapsbanken: false,
+                  checked: true,
+                  notes: fetchedDraft.policeDistrictUrl || "https://www.politiet.no/siste-nytt",
+                },
+              ]
+            : []),
+        ];
+
+        const existingNews = prev.savedNews ?? [];
+        const seenUrls = new Set(existingNews.map((n) => n.url));
+        const mergedNews = [...existingNews];
+        for (const item of fetchedDraft.policeNews ?? []) {
+          if (!seenUrls.has(item.url)) {
+            seenUrls.add(item.url);
+            mergedNews.push(item);
+          }
+        }
+
+        return {
+          ...prev,
+          profile: {
+            ...prev.profile,
+            organizationNumber: prev.profile.organizationNumber || fetchedDraft.orgNumber,
+            populationOrSizeNote:
+              fetchedDraft.populationOrSizeNote || prev.profile.populationOrSizeNote,
+          },
+          description: {
+            ...prev.description,
+            geographyAndNature:
+              fetchedDraft.geographyAndNature || prev.description.geographyAndNature,
+            demographics: demographicsCombined || prev.description.demographics,
+            criticalSupplyLines:
+              fetchedDraft.criticalSupplyLines || prev.description.criticalSupplyLines,
+            externalFactors: externalCombined || prev.description.externalFactors,
+            knowledgeSources: [...extraSources, ...baseSources],
+          },
+          savedNews: mergedNews.slice(0, 100),
+          researchMetadata: {
+            ...prev.researchMetadata,
+            importKind: prev.researchMetadata?.importKind ?? "organization",
+            sourceUrl: fetchedDraft.sourceUrl,
+            domain: fetchedDraft.domain,
+            fetchedAt: new Date().toISOString(),
+            sourcesUsed: fetchedDraft.sourcesUsed,
+            orgNumber: fetchedDraft.orgNumber,
+            municipalityCode: fetchedDraft.municipalityCode,
+            countyName: fetchedDraft.countyName,
+            population: fetchedDraft.population,
+            populationYear: fetchedDraft.populationYear,
+            areaKm2: fetchedDraft.areaKm2,
+            employees: fetchedDraft.employees,
+            industry: fetchedDraft.industry,
+            neighborMunicipalities: fetchedDraft.neighborMunicipalities,
+            subUnitCount: fetchedDraft.subUnitCount,
+            leaderName: fetchedDraft.leaderName,
+            nveFloodLevel: fetchedDraft.nveFloodLevel,
+            nveLandslideLevel: fetchedDraft.nveLandslideLevel,
+          },
+        };
+      });
+
+      showToast(
+        `Oppdaterte beskrivelsen med data fra ${fetchedDraft.sourcesUsed.join(", ")}.`,
+        "success"
+      );
+    } catch {
+      showToast(
+        "Kunne ikke hente data fra alle eksterne kilder akkurat nå. Prøv igjen om et øyeblikk.",
+        "warning"
+      );
+    } finally {
+      setEnriching(false);
+    }
+  };
 
   const setDescField = (
     key:
@@ -140,6 +366,25 @@ export function OrgDescriptionView() {
         eyebrow="DSB kap. 1.7"
         title={`Strukturert ${terms.descriptionTitle.toLowerCase()}`}
         description="Beskrivelsen danner grunnlaget for å velge ut relevante farer, trusler og uønskede hendelser i Del 2."
+        headerRight={
+          <button
+            type="button"
+            disabled={enriching}
+            onClick={() => void handleEnrichFromAllSources()}
+            className="inline-flex h-9 items-center gap-2 rounded-[6px] bg-ax-blue-btn px-3.5 text-xs font-bold text-white shadow-xs transition hover:bg-ax-blue-btn-hover disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {enriching ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Database className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {enriching
+                ? "Henter fra alle kilder…"
+                : "Hent data fra alle kilder"}
+            </span>
+          </button>
+        }
       >
         <div className="grid gap-5 md:grid-cols-2">
           {fields.map((f) => (

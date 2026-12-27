@@ -1287,14 +1287,25 @@ async function completeResearchDraft(params: {
           industry ? ` innen ${industry.toLowerCase()}` : ""
         }, herunder grensesnitt mot sektortilsyn, nødetater og avhengige samfunnsfunksjoner.`;
 
+  const policeHighlight =
+    policeRes && policeRes.items.length > 0
+      ? ` Aktuelt kriminalitets- og hendelsesbilde fra ${policeRes.district.label} (politiet.no/siste-nytt): ${policeRes.items
+          .slice(0, 2)
+          .map((item) => `«${item.title}»`)
+          .join("; ")}.`
+      : policeRes?.district.label
+      ? ` Lokalt politidistrikt: ${policeRes.district.label} (samvirkeaktør i totalforsvar og krisehåndtering).`
+      : "";
+
   const externalFactors =
-    mode === "kommune" && neighborMunicipalities.length > 0
+    (mode === "kommune" && neighborMunicipalities.length > 0
       ? `Eksterne risikodrivere og regional avhengighet: ${organizationName} deler geografi og infrastrukturkorridorer med ${neighborMunicipalities.join(
           ", "
         )}. Hendelser som oppstår utenfor kommunegrensen (vassdragsflom, regionalt strøm-/ekomutfall eller stengte stamveier) vil få direkte følgevirkninger lokalt og forutsetter interkommunal beredskapskoordinering.`
       : `Eksterne risikodrivere og tredjepartsrisiko: Brudd hos kritiske underleverandører, utfall i nasjonal sky- eller teleinfrastruktur, samt fysiske hendelser i ${
           municipalityLocation ?? "vertskommunen"
-        } utgjør vesentlige eksterne sårbarheter som må håndteres gjennom kontraktsfestede SLA-krav og kontinuitetsplaner.`;
+        } utgjør vesentlige eksterne sårbarheter som må håndteres gjennom kontraktsfestede SLA-krav og kontinuitetsplaner.`) +
+    policeHighlight;
 
   const responsibleLead = brregDetails.leaderName
     ? `${brregDetails.leaderName} (${brregDetails.leaderRole || "Daglig leder"})`
