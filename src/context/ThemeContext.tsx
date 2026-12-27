@@ -24,27 +24,18 @@ function applyThemeToDocument(mode: ThemeMode) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>("light");
+  const [theme, setThemeState] = useState<ThemeMode>("dark");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    let initial: ThemeMode = "light";
+    let initial: ThemeMode = "dark";
     try {
       const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (stored === "dark" || stored === "light") {
+      if (stored === "light" || stored === "dark") {
         initial = stored;
-      } else if (
-        document.documentElement.classList.contains("dark") ||
-        document.documentElement.dataset.theme === "dark"
-      ) {
-        initial = "dark";
-      } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        initial = "dark";
       }
     } catch {
-      if (document.documentElement.classList.contains("dark")) {
-        initial = "dark";
-      }
+      initial = "dark";
     }
     applyThemeToDocument(initial);
     setThemeState(initial);

@@ -3,8 +3,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { AuthIntent, useAuth } from "@/context/AuthContext";
 import { useRos } from "@/context/RosContext";
+import { BoxIllustrationKind, BoxIllustrationSvg } from "@/components/ui/BoxIllustrationSvg";
 import {
   fetchSsbMunicipalities,
   formatOrgNumberDisplay,
@@ -46,12 +47,80 @@ function GoogleMark() {
   );
 }
 
+interface IntentCopy {
+  illustration: BoxIllustrationKind;
+  badge: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  googleLabel: string;
+  defaultMode?: AnalysisMode;
+  lockMode?: boolean;
+  orgLabel?: string;
+  orgPlaceholder?: string;
+}
+
+const INTENT_CONFIG: Record<AuthIntent, IntentCopy> = {
+  "import-kommune": {
+    illustration: "audience-municipality",
+    badge: "Importer kommune",
+    title: "Logg inn for å importere kommune",
+    subtitle: "Velg kommune fra SSB nå eller etter innlogging — grunnlagsdata hentes automatisk.",
+    ctaLabel: "Fortsett til kommuneimport",
+    googleLabel: "Logg inn med Google og importer kommune",
+    defaultMode: "kommune",
+    lockMode: true,
+  },
+  "import-virksomhet": {
+    illustration: "audience-enterprise",
+    badge: "Importer virksomhet",
+    title: "Logg inn for å importere virksomhet",
+    subtitle: "Hent virksomhetsdata automatisk fra Brønnøysundregistrene eller nettstedet deres.",
+    ctaLabel: "Fortsett til virksomhetsimport",
+    googleLabel: "Logg inn med Google og importer virksomhet",
+    defaultMode: "virksomhet",
+    lockMode: true,
+    orgLabel: "Virksomhetsnavn (valgfritt)",
+    orgPlaceholder: "F.eks. Nordlys Energi AS",
+  },
+  "import-objekt": {
+    illustration: "import-object",
+    badge: "Importer objekt",
+    title: "Logg inn for å importere bygg eller objekt",
+    subtitle: "Slå opp gateadresse eller koordinater for matrikkel, terrenghøyde og NVE-varsler.",
+    ctaLabel: "Fortsett til objektimport",
+    googleLabel: "Logg inn med Google og importer objekt",
+    defaultMode: "virksomhet",
+    lockMode: true,
+    orgLabel: "Bygg eller objektnavn (valgfritt)",
+    orgPlaceholder: "F.eks. Rådhuskvartalet / Storgata 12",
+  },
+  "start-blank": {
+    illustration: "start-analysis",
+    badge: "Start ny ROS-analyse",
+    title: "Logg inn for å starte ny ROS-analyse",
+    subtitle: "Opprett gratis konto og gå rett til Del 1: Rammer for manuell utfylling.",
+    ctaLabel: "Start ny ROS-analyse",
+    googleLabel: "Logg inn med Google og start ny analyse",
+  },
+  default: {
+    illustration: "dsb-method",
+    badge: "Gratis konto",
+    title: "Opprett gratis konto",
+    subtitle: "Logg inn med Google eller registrer med e-post for full tilgang til Del 1–3.",
+    ctaLabel: "Opprett gratis konto",
+    googleLabel: "Logg inn med Google",
+  },
+};
+
 export function FreeAccountModal() {
   const router = useRouter();
   const {
     accountModalOpen,
+    accountModalIntent,
     closeAccountModal,
     consumePendingRedirectPath,
+    setPendingPostAuthAction,
     configured,
     loading,
     error,
@@ -60,9 +129,12 @@ export function FreeAccountModal() {
   } = useAuth();
   const { project, updateProject, showToast } = useRos();
 
+  const intentCfg = INTENT_CONFIG[accountModalIntent] ?? INTENT_CONFIG.default;
+
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [organization, setOrganization] = useState("");
+  const [orgNumberInput, setOrgNumberInput] = useState("");
   const [mode, setMode] = useState<AnalysisMode>("kommune");
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -77,7 +149,8 @@ export function FreeAccountModal() {
     if (accountModalOpen) {
       setFormError(null);
       setSubmitting(false);
-      setMode(project.profile.mode);
+      setOrgNumberInput(project.profile.organizationNumber || "");
+      setMode(intentCfg.defaultMode ?? project.profile.mode);
       if (!organization && project.profile.organizationName) {
         setOrganization(project.profile.organizationName);
       }
@@ -86,7 +159,7 @@ export function FreeAccountModal() {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accountModalOpen]);
+  }, [accountModalOpen, accountModalIntent]);
 
   useEffect(() => {
     if (!accountModalOpen || mode !== "kommune") return;
@@ -102,7 +175,9 @@ export function FreeAccountModal() {
         setMunicipalities(list);
         if (organization.trim()) {
           const match = list.find(
-            (m) => m.name.toLocaleLowerCase("nb-NO") === organization.trim().toLocaleLowerCase("nb-NO")
+            (m) =>
+              m.name.toLocaleLowerCase("nb-NO") ===
+              organization.trim().toLocaleLowerCase("nb-NO")
           );
           if (match) setSelectedMunicipalityOrg(match.orgNumber);
         }
@@ -142,6 +217,31 @@ export function FreeAccountModal() {
   }, [accountModalOpen, closeAccountModal]);
 
   if (!accountModalOpen) return null;
+
+  const isImportIntent =
+    accountModalIntent === "import-kommune" ||
+    accountModalIntent === "import-virksomhet" ||
+    accountModalIntent === "import-objekt";
+
+  const finalizePostAuthNavigation = (toastMessage: string) => {
+    const targetPath = consumePendingRedirectPath();
+    if (isImportIntent) {
+      const cleanOrgNo = orgNumberInput.replace(/\s+/g, "").trim();
+      setPendingPostAuthAction({
+        intent: accountModalIntent,
+        municipalityOrg: selectedMunicipalityOrg || undefined,
+        enterpriseOrgNumber: cleanOrgNo || undefined,
+      });
+      closeAccountModal();
+      showToast(toastMessage, "success");
+      router.push("/oversikt");
+      return;
+    }
+
+    closeAccountModal();
+    showToast(toastMessage, "success");
+    router.push(targetPath || "/del-1/profil");
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -184,13 +284,11 @@ export function FreeAccountModal() {
       },
     }));
 
-    const targetPath = consumePendingRedirectPath() || "/del-1/profil";
-    closeAccountModal();
-    showToast(
-      `Gratis konto opprettet for ${cleanName}! Du er nå klar til å sette rammer i Del 1.`,
-      "success"
+    finalizePostAuthNavigation(
+      isImportIntent
+        ? `Innlogget som ${cleanName} — åpner ${intentCfg.badge.toLowerCase()}…`
+        : `Gratis konto opprettet for ${cleanName}! Du er nå klar for Del 1.`
     );
-    router.push(targetPath);
   };
 
   const handleGoogleSignup = async () => {
@@ -209,9 +307,11 @@ export function FreeAccountModal() {
           },
         }));
       }
-      const targetPath = consumePendingRedirectPath() || "/del-1/profil";
-      showToast("Innlogget med Google-konto!", "success");
-      router.push(targetPath);
+      finalizePostAuthNavigation(
+        isImportIntent
+          ? `Innlogget med Google — åpner ${intentCfg.badge.toLowerCase()}…`
+          : "Innlogget med Google-konto!"
+      );
     }
   };
 
@@ -230,40 +330,46 @@ export function FreeAccountModal() {
         className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[10px] border-2 border-ax-border-strong bg-ax-surface shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-ax-blue-border bg-ax-blue-soft px-6 py-5">
-          <div>
-            <h2
-              id="free-account-modal-title"
-              className="text-xl font-bold tracking-tight text-ax-text"
-            >
-              Opprett gratis konto
-            </h2>
-            <p className="mt-1 text-xs text-ax-text-subtle">
-              Logg inn med Google eller registrer med e-post.
-            </p>
+        {/* Tailored Intent Header */}
+        <div className="flex items-start justify-between gap-3 border-b border-ax-blue-border bg-ax-blue-soft px-5 py-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <BoxIllustrationSvg kind={intentCfg.illustration} className="h-14 w-14 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold tracking-wide text-ax-blue uppercase">
+                {intentCfg.badge}
+              </div>
+              <h2
+                id="free-account-modal-title"
+                className="mt-0.5 text-lg leading-tight font-bold tracking-tight text-ax-text sm:text-xl"
+              >
+                {intentCfg.title}
+              </h2>
+              <p className="mt-1 text-xs leading-snug text-ax-text-subtle">
+                {intentCfg.subtitle}
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={closeAccountModal}
             aria-label="Lukk vindu"
-            className="rounded-[6px] border border-ax-border bg-ax-surface p-1.5 text-ax-text-subtle transition hover:border-ax-blue hover:text-ax-text"
+            className="shrink-0 rounded-[6px] border border-ax-border bg-ax-surface p-1.5 text-ax-text-subtle transition hover:border-ax-blue hover:text-ax-text"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="space-y-5 p-6">
+        <div className="space-y-4 p-5 sm:p-6">
           {/* Google Sign-in option */}
           <div className="space-y-2">
             <button
               type="button"
-              disabled={loading}
+              disabled={loading || submitting}
               onClick={() => void handleGoogleSignup()}
               className="flex w-full items-center justify-center gap-2.5 rounded-[8px] border-2 border-ax-border-strong bg-ax-bg px-4 py-3 text-sm font-semibold text-ax-text shadow-2xs transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue disabled:opacity-60"
             >
               <GoogleMark />
-              <span>{loading ? "Kobler til Google…" : "Logg inn med Google"}</span>
+              <span>{loading ? "Kobler til Google…" : intentCfg.googleLabel}</span>
             </button>
 
             <div className="relative flex items-center py-0.5">
@@ -282,39 +388,41 @@ export function FreeAccountModal() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Mode Selector */}
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-ax-text">
-                Hva skal du analysere?
-              </label>
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setMode("kommune")}
-                  className={`flex items-center gap-2 rounded-[6px] border-2 px-3.5 py-2.5 text-left text-xs font-bold transition ${
-                    mode === "kommune"
-                      ? "border-ax-blue bg-ax-blue-soft text-ax-blue-deep"
-                      : "border-ax-border-input bg-ax-bg text-ax-text hover:border-ax-blue"
-                  }`}
-                >
-                  <Landmark className="h-4 w-4 shrink-0 text-ax-blue" />
-                  <span>Kommune</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode("virksomhet")}
-                  className={`flex items-center gap-2 rounded-[6px] border-2 px-3.5 py-2.5 text-left text-xs font-bold transition ${
-                    mode === "virksomhet"
-                      ? "border-ax-blue bg-ax-blue-soft text-ax-blue-deep"
-                      : "border-ax-border-input bg-ax-bg text-ax-text hover:border-ax-blue"
-                  }`}
-                >
-                  <Building2 className="h-4 w-4 shrink-0 text-ax-blue" />
-                  <span>Virksomhet / objekt</span>
-                </button>
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            {/* Mode Selector (shown when intent doesn't already lock the mode) */}
+            {!intentCfg.lockMode && (
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-ax-text">
+                  Hva skal du analysere?
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setMode("kommune")}
+                    className={`flex items-center gap-2 rounded-[6px] border-2 px-3.5 py-2.5 text-left text-xs font-bold transition ${
+                      mode === "kommune"
+                        ? "border-ax-blue bg-ax-blue-soft text-ax-blue-deep"
+                        : "border-ax-border-input bg-ax-bg text-ax-text hover:border-ax-blue"
+                    }`}
+                  >
+                    <Landmark className="h-4 w-4 shrink-0 text-ax-blue" />
+                    <span>Kommune</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode("virksomhet")}
+                    className={`flex items-center gap-2 rounded-[6px] border-2 px-3.5 py-2.5 text-left text-xs font-bold transition ${
+                      mode === "virksomhet"
+                        ? "border-ax-blue bg-ax-blue-soft text-ax-blue-deep"
+                        : "border-ax-border-input bg-ax-bg text-ax-text hover:border-ax-blue"
+                    }`}
+                  >
+                    <Building2 className="h-4 w-4 shrink-0 text-ax-blue" />
+                    <span>Virksomhet / objekt</span>
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
 
             <div>
               <label
@@ -358,14 +466,36 @@ export function FreeAccountModal() {
               </div>
             </div>
 
+            {accountModalIntent === "import-virksomhet" && (
+              <div>
+                <label
+                  htmlFor="free-acc-orgnr"
+                  className="mb-1 block text-xs font-semibold text-ax-text"
+                >
+                  Organisasjonsnummer (9 sifre)
+                </label>
+                <input
+                  id="free-acc-orgnr"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={11}
+                  value={orgNumberInput}
+                  onChange={(e) => setOrgNumberInput(e.target.value.replace(/[^\d\s]/g, ""))}
+                  placeholder="F.eks. 923 609 016"
+                  className={`${inputClass} font-mono tabular`}
+                />
+              </div>
+            )}
+
             <div>
               <label
                 htmlFor="free-acc-org"
                 className="mb-1 block text-xs font-semibold text-ax-text"
               >
-                {mode === "kommune"
-                  ? "Velg kommune (fra SSB)"
-                  : "Virksomhet eller objekt (valgfritt)"}
+                {intentCfg.orgLabel ??
+                  (mode === "kommune"
+                    ? "Velg kommune (fra SSB)"
+                    : "Virksomhet eller objekt (valgfritt)")}
               </label>
 
               {mode === "kommune" && !municipalitiesError ? (
@@ -417,9 +547,10 @@ export function FreeAccountModal() {
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
                   placeholder={
-                    mode === "kommune"
+                    intentCfg.orgPlaceholder ??
+                    (mode === "kommune"
                       ? "F.eks. Trondheim kommune"
-                      : "F.eks. Nordlys Energi AS"
+                      : "F.eks. Nordlys Energi AS")
                   }
                   className={inputClass}
                 />
@@ -431,7 +562,7 @@ export function FreeAccountModal() {
               disabled={submitting || loading}
               className="flex w-full items-center justify-center gap-2.5 rounded-[8px] bg-[#06893A] px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#056e2e] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span>{submitting ? "Oppretter konto…" : "Opprett gratis konto"}</span>
+              <span>{submitting ? "Logger inn…" : intentCfg.ctaLabel}</span>
               <ArrowRight className="h-5 w-5" />
             </button>
           </form>

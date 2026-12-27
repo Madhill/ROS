@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { useAuth } from "@/context/AuthContext";
 import { SECTION_PATHS } from "@/lib/navigation";
@@ -25,10 +25,39 @@ export function OverviewView() {
     progress,
     terms,
   } = useRos();
-  const { user, openAccountModal } = useAuth();
+  const {
+    user,
+    openAccountModal,
+    pendingPostAuthAction,
+    consumePendingPostAuthAction,
+  } = useAuth();
 
   const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importOrgMode, setImportOrgMode] = useState<"kommune" | "url" | "orgnr">("kommune");
+  const [importMunicipalityOrg, setImportMunicipalityOrg] = useState("");
+  const [importEnterpriseOrgNumber, setImportEnterpriseOrgNumber] = useState("");
   const [importObjectOpen, setImportObjectOpen] = useState(false);
+
+  // Immediately launch the requested import modal right after login completes
+  useEffect(() => {
+    if (!user || !pendingPostAuthAction) return;
+    const action = consumePendingPostAuthAction();
+    if (!action) return;
+
+    if (action.intent === "import-kommune") {
+      setImportOrgMode("kommune");
+      setImportMunicipalityOrg(action.municipalityOrg || "");
+      setImportEnterpriseOrgNumber("");
+      setImportModalOpen(true);
+    } else if (action.intent === "import-virksomhet") {
+      setImportOrgMode("orgnr");
+      setImportMunicipalityOrg("");
+      setImportEnterpriseOrgNumber(action.enterpriseOrgNumber || "");
+      setImportModalOpen(true);
+    } else if (action.intent === "import-objekt") {
+      setImportObjectOpen(true);
+    }
+  }, [user, pendingPostAuthAction, consumePendingPostAuthAction]);
 
   const hasSavedWork =
     hydrated &&
@@ -36,23 +65,35 @@ export function OverviewView() {
 
   const goToSection = (section: NavSectionId) => {
     if (!user && section !== "oversikt") {
-      openAccountModal(SECTION_PATHS[section]);
+      openAccountModal(SECTION_PATHS[section], "default");
       return;
     }
     setActiveSection(section);
   };
 
-  const openImportOrg = () => {
+  const openImportMunicipality = () => {
     if (!user) {
-      openAccountModal("/del-1/profil");
+      openAccountModal("/oversikt", "import-kommune");
       return;
     }
+    setImportOrgMode("kommune");
+    setImportMunicipalityOrg("");
+    setImportModalOpen(true);
+  };
+
+  const openImportOrg = () => {
+    if (!user) {
+      openAccountModal("/oversikt", "import-virksomhet");
+      return;
+    }
+    setImportOrgMode("orgnr");
+    setImportMunicipalityOrg("");
     setImportModalOpen(true);
   };
 
   const openImportObject = () => {
     if (!user) {
-      openAccountModal("/del-1/profil");
+      openAccountModal("/oversikt", "import-objekt");
       return;
     }
     setImportObjectOpen(true);
@@ -60,7 +101,7 @@ export function OverviewView() {
 
   const handleStartBlank = () => {
     if (!user) {
-      openAccountModal("/del-1/profil");
+      openAccountModal("/del-1/profil", "start-blank");
       return;
     }
     if (hasSavedWork) {
@@ -70,7 +111,7 @@ export function OverviewView() {
         }) blir nullstilt.`
       );
       if (!ok) return;
-      resetProject();
+      resetProject("del1-profil");
       return;
     }
     setActiveSection("del1-profil");
@@ -174,8 +215,8 @@ export function OverviewView() {
         "Oppslag mot alle 357 norske kommuner",
         "13 kritiske samfunnsfunksjoner ferdig oppsatt",
       ],
-      ctaLabel: "Åpne kommunal modus",
-      onClick: () => goToSection("del1-profil"),
+      ctaLabel: "Importer kommune",
+      onClick: openImportMunicipality,
     },
     {
       illustration: "audience-enterprise",
@@ -203,8 +244,19 @@ export function OverviewView() {
 
   return (
     <div className="space-y-8 pb-4">
-      <ImportOrgModal open={importModalOpen} onClose={() => setImportModalOpen(false)} />
-      <ImportObjectModal open={importObjectOpen} onClose={() => setImportObjectOpen(false)} />
+      <ImportOrgModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        initialMode={importOrgMode}
+        initialMunicipalityOrg={importMunicipalityOrg}
+        initialOrgNumber={importEnterpriseOrgNumber}
+        targetSection="del1-profil"
+      />
+      <ImportObjectModal
+        open={importObjectOpen}
+        onClose={() => setImportObjectOpen(false)}
+        targetSection="del1-profil"
+      />
 
       {/* 1. HERO: Dominant visual element visible above the fold on 14" laptops */}
       <section className="relative overflow-visible rounded-[10px] border-2 border-ax-blue-border bg-ax-blue-soft px-5 py-7 shadow-xs sm:px-8 sm:py-9">
@@ -295,21 +347,44 @@ export function OverviewView() {
             </button>
           )}
 
-          {/* Direct Action Trio: Importer virksomhet | Importer objekt | Start ny ROS-analyse */}
-          <div className="mx-auto mt-5 grid max-w-4xl gap-3 md:grid-cols-3">
+          {/* Direct 4-Entry Funnel: Importer kommune | Importer virksomhet | Importer objekt | Start ny ROS-analyse */}
+          <div className="mx-auto mt-5 grid max-w-5xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <button
+              type="button"
+              onClick={openImportMunicipality}
+              className="group flex items-center justify-between gap-2 rounded-[10px] border-2 border-ax-blue bg-ax-surface px-3 py-3 text-left transition hover:bg-ax-surface-hover"
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                <BoxIllustrationSvg kind="audience-municipality" className="h-14 w-14 shrink-0" />
+                <span className="min-w-0">
+                  <span className="block text-sm leading-tight font-bold text-ax-blue group-hover:underline">
+                    Importer
+                    <br />
+                    kommune
+                  </span>
+                  <span className="mt-0.5 block text-[11px] leading-snug text-ax-text-subtle">
+                    SSB, Kartverket, NVE
+                  </span>
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-ax-blue" />
+            </button>
+
             <button
               type="button"
               onClick={openImportOrg}
-              className="group flex items-center justify-between gap-2.5 rounded-[10px] border-2 border-ax-blue bg-ax-surface px-3.5 py-3 text-left transition hover:bg-ax-surface-hover"
+              className="group flex items-center justify-between gap-2 rounded-[10px] border-2 border-ax-blue bg-ax-surface px-3 py-3 text-left transition hover:bg-ax-surface-hover"
             >
-              <span className="flex min-w-0 items-center gap-3">
-                <BoxIllustrationSvg kind="import-org" className="h-20 w-20 shrink-0" />
+              <span className="flex min-w-0 items-center gap-2.5">
+                <BoxIllustrationSvg kind="audience-enterprise" className="h-14 w-14 shrink-0" />
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-bold text-ax-blue group-hover:underline">
-                    Importer virksomhet
+                  <span className="block text-sm leading-tight font-bold text-ax-blue group-hover:underline">
+                    Importer
+                    <br />
+                    virksomhet
                   </span>
-                  <span className="block truncate text-[11px] text-ax-text-subtle">
-                    Kommune, URL, org.nr.
+                  <span className="mt-0.5 block text-[11px] leading-snug text-ax-text-subtle">
+                    Org.nr., Brreg, URL
                   </span>
                 </span>
               </span>
@@ -319,16 +394,18 @@ export function OverviewView() {
             <button
               type="button"
               onClick={openImportObject}
-              className="group flex items-center justify-between gap-2.5 rounded-[10px] border-2 border-ax-blue bg-ax-surface px-3.5 py-3 text-left transition hover:bg-ax-surface-hover"
+              className="group flex items-center justify-between gap-2 rounded-[10px] border-2 border-ax-blue bg-ax-surface px-3 py-3 text-left transition hover:bg-ax-surface-hover"
             >
-              <span className="flex min-w-0 items-center gap-3">
-                <BoxIllustrationSvg kind="import-object" className="h-20 w-20 shrink-0" />
+              <span className="flex min-w-0 items-center gap-2.5">
+                <BoxIllustrationSvg kind="import-object" className="h-14 w-14 shrink-0" />
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-bold text-ax-blue group-hover:underline">
-                    Importer objekt
+                  <span className="block text-sm leading-tight font-bold text-ax-blue group-hover:underline">
+                    Importer
+                    <br />
+                    objekt
                   </span>
-                  <span className="block truncate text-[11px] text-ax-text-subtle">
-                    Gateadresse / koordinater
+                  <span className="mt-0.5 block text-[11px] leading-snug text-ax-text-subtle">
+                    Adresse / koordinater
                   </span>
                 </span>
               </span>
@@ -338,16 +415,18 @@ export function OverviewView() {
             <button
               type="button"
               onClick={handleStartBlank}
-              className="group flex items-center justify-between gap-2.5 rounded-[10px] border border-ax-border-strong bg-ax-surface px-3.5 py-3 text-left transition hover:border-ax-blue hover:bg-ax-surface-hover"
+              className="group flex items-center justify-between gap-2 rounded-[10px] border border-ax-border-strong bg-ax-surface px-3 py-3 text-left transition hover:border-ax-blue hover:bg-ax-surface-hover"
             >
-              <span className="flex min-w-0 items-center gap-3">
-                <BoxIllustrationSvg kind="start-analysis" className="h-20 w-20 shrink-0" />
+              <span className="flex min-w-0 items-center gap-2.5">
+                <BoxIllustrationSvg kind="start-analysis" className="h-14 w-14 shrink-0" />
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-bold text-ax-text group-hover:text-ax-blue group-hover:underline">
-                    Start ny ROS-analyse
+                  <span className="block text-sm leading-tight font-bold text-ax-text group-hover:text-ax-blue group-hover:underline">
+                    Start ny
+                    <br />
+                    ROS-analyse
                   </span>
-                  <span className="block truncate text-[11px] text-ax-text-subtle">
-                    {user ? "Gå direkte til Del 1" : "Krever gratis konto"}
+                  <span className="mt-0.5 block text-[11px] leading-snug text-ax-text-subtle">
+                    {user ? "Gå direkte til Del 1" : "Manuell start i Del 1"}
                   </span>
                 </span>
               </span>

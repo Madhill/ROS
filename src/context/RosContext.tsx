@@ -84,7 +84,7 @@ interface RosContextValue {
       populateStarterEvents?: boolean;
     }
   ) => void;
-  resetProject: () => void;
+  resetProject: (targetSection?: NavSectionId) => void;
   exportJson: () => void;
   importJson: (jsonText: string) => { ok: boolean; error?: string };
   syncMeasuresToActionPlan: () => number;
@@ -388,13 +388,16 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
     [router]
   );
 
-  const resetProject = useCallback(() => {
-    const blank = createBlankProject();
-    setProject(blank);
-    setSelectedEventId(null);
-    router.push(SECTION_PATHS["del1-profil"]);
-    showToast("Ny, blank ROS-analyse er opprettet.", "info");
-  }, [router, showToast]);
+  const resetProject = useCallback(
+    (targetSection: NavSectionId = "oversikt") => {
+      const blank = createBlankProject();
+      setProject(blank);
+      setSelectedEventId(null);
+      router.push(SECTION_PATHS[targetSection]);
+      showToast("Analysen er nullstilt.", "info");
+    },
+    [router, showToast]
+  );
 
   const applyImportedOrganization = useCallback(
     (

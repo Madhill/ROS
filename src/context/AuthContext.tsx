@@ -15,6 +15,19 @@ import { AnalysisMode } from "@/types/ros";
 
 const LOCAL_ACCOUNT_KEY = "helhetlig-ros-free-account-v1";
 
+export type AuthIntent =
+  | "default"
+  | "import-kommune"
+  | "import-virksomhet"
+  | "import-objekt"
+  | "start-blank";
+
+export interface PostAuthAction {
+  intent: AuthIntent;
+  municipalityOrg?: string;
+  enterpriseOrgNumber?: string;
+}
+
 export interface AccountUser {
   displayName: string | null;
   email: string | null;
@@ -40,9 +53,13 @@ interface AuthContextValue {
   error: string | null;
   clearError: () => void;
   accountModalOpen: boolean;
-  openAccountModal: (nextPath?: string) => void;
+  accountModalIntent: AuthIntent;
+  openAccountModal: (nextPath?: string, intent?: AuthIntent) => void;
   closeAccountModal: () => void;
   consumePendingRedirectPath: () => string | null;
+  pendingPostAuthAction: PostAuthAction | null;
+  setPendingPostAuthAction: (action: PostAuthAction | null) => void;
+  consumePendingPostAuthAction: () => PostAuthAction | null;
   registerFreeAccount: (input: FreeAccountInput) => AccountUser;
   signInWithGoogle: () => Promise<boolean>;
   signOutUser: () => Promise<void>;
@@ -125,7 +142,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState<boolean>(isFirebaseConfigured);
   const [error, setError] = useState<string | null>(null);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [accountModalIntent, setAccountModalIntent] = useState<AuthIntent>("default");
   const [pendingRedirectPath, setPendingRedirectPath] = useState<string | null>(null);
+  const [pendingPostAuthAction, setPendingPostAuthAction] = useState<PostAuthAction | null>(null);
 
   // Hydrate saved free account from localStorage
   useEffect(() => {
@@ -174,10 +193,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const clearError = useCallback(() => setError(null), []);
-  const openAccountModal = useCallback((nextPath?: string) => {
+  const openAccountModal = useCallback((nextPath?: string, intent: AuthIntent = "default") => {
     setError(null);
+    setAccountModalIntent(intent);
     if (typeof nextPath === "string" && nextPath.startsWith("/")) {
       setPendingRedirectPath(nextPath);
+    } else {
+      setPendingRedirectPath(null);
     }
     setAccountModalOpen(true);
   }, []);
@@ -190,6 +212,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setPendingRedirectPath(null);
     return target;
   }, [pendingRedirectPath]);
+  const consumePendingPostAuthAction = useCallback((): PostAuthAction | null => {
+    const action = pendingPostAuthAction;
+    setPendingPostAuthAction(null);
+    return action;
+  }, [pendingPostAuthAction]);
 
   const registerFreeAccount = useCallback((input: FreeAccountInput): AccountUser => {
     const created: AccountUser = {
@@ -315,9 +342,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         error,
         clearError,
         accountModalOpen,
+        accountModalIntent,
         openAccountModal,
         closeAccountModal,
         consumePendingRedirectPath,
+        pendingPostAuthAction,
+        setPendingPostAuthAction,
+        consumePendingPostAuthAction,
         registerFreeAccount,
         signInWithGoogle,
         signOutUser,

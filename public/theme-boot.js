@@ -2,9 +2,7 @@
   try {
     var k = "helhetlig-ros-theme-v1";
     var s = localStorage.getItem(k);
-    var d =
-      s === "dark" ||
-      (s !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var d = s !== "light";
     var r = document.documentElement;
     if (d) {
       r.classList.add("dark");

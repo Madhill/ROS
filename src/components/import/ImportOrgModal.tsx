@@ -48,11 +48,17 @@ const SIZE_CHOICES: { id: SizeProfile; label: string; desc: string }[] = [
 export function ImportOrgModal({
   open,
   onClose,
-  targetSection = "oversikt",
+  targetSection = "del1-profil",
+  initialMode = "kommune",
+  initialMunicipalityOrg = "",
+  initialOrgNumber = "",
 }: {
   open: boolean;
   onClose: () => void;
   targetSection?: NavSectionId;
+  initialMode?: "kommune" | "url" | "orgnr";
+  initialMunicipalityOrg?: string;
+  initialOrgNumber?: string;
 }) {
   const { applyImportedOrganization } = useRos();
 
@@ -84,14 +90,14 @@ export function ImportOrgModal({
       setFetchError(null);
       setDraft(null);
       setResearchSteps([]);
-      setInputMode("kommune");
+      setInputMode(initialMode);
       setUrlInput("");
-      setOrgInput("");
-      setSelectedMunicipalityOrg("");
+      setOrgInput(initialMode === "orgnr" ? initialOrgNumber : "");
+      setSelectedMunicipalityOrg(initialMode === "kommune" ? initialMunicipalityOrg : "");
       setPopulateActors(true);
       setPopulateStarterEvents(true);
     }
-  }, [open]);
+  }, [open, initialMode, initialMunicipalityOrg, initialOrgNumber]);
 
   useEffect(() => {
     if (!open) return;
