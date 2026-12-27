@@ -9,10 +9,11 @@ import { RiskMatrixChart } from "@/components/del3/RiskMatrixChart";
 import { RiskControllabilityChart } from "@/components/del3/RiskControllabilityChart";
 import { LatestNewsPanel } from "@/components/news/LatestNewsPanel";
 import { sanitizeImageDataUrl } from "@/lib/security";
-import { ArrowRight, FileText, GitFork } from "lucide-react";
+import { ArrowRight, ChevronRight, FileText, GitFork } from "lucide-react";
 
 export function DashboardView() {
-  const { project, openEventForm, setActiveSection, setSelectedEventId, terms } = useRos();
+  const { project, hydrated, openEventForm, setActiveSection, setSelectedEventId, terms } =
+    useRos();
 
   const stats = useMemo(() => {
     const events = project.events;
@@ -68,7 +69,19 @@ export function DashboardView() {
         }
       />
 
-      {project.events.length === 0 ? (
+      {!hydrated ? (
+        <div className="space-y-4" aria-busy="true" aria-label="Laster risikobilde">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-20 animate-pulse rounded-[10px] border border-ax-border bg-ax-surface"
+              />
+            ))}
+          </div>
+          <div className="h-64 animate-pulse rounded-[10px] border border-ax-border bg-ax-surface" />
+        </div>
+      ) : project.events.length === 0 ? (
         <Card>
           <div className="flex flex-col items-center justify-center py-10 text-center">
             <p className="max-w-md text-sm text-ax-text-subtle">
@@ -160,20 +173,49 @@ export function DashboardView() {
                 <tbody className="divide-y divide-ax-subtle bg-ax-surface">
                   {project.events.map((evt) => {
                     const prob = getProbabilityMeta(evt.probability.level);
+                    const handleRowActivate = () => {
+                      if (
+                        typeof window !== "undefined" &&
+                        window.getSelection()?.toString().trim()
+                      ) {
+                        return;
+                      }
+                      openEventForm(evt.id);
+                    };
                     return (
-                      <tr key={evt.id} className="hover:bg-ax-bg">
+                      <tr
+                        key={evt.id}
+                        tabIndex={0}
+                        onClick={handleRowActivate}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            openEventForm(evt.id);
+                          }
+                        }}
+                        className="group cursor-pointer transition-colors hover:bg-ax-surface-hover focus-visible:bg-ax-surface-hover"
+                      >
                         <td className="px-3 py-2.5">
-                          <button
-                            type="button"
-                            onClick={() => openEventForm(evt.id)}
-                            className="text-left font-bold text-ax-text hover:text-ax-blue hover:underline"
-                          >
-                            <span className="mr-1 font-mono text-ax-text-subtle">
-                              {evt.number}.
-                            </span>
-                            {evt.name}
-                          </button>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <ChevronRight
+                              className="h-3.5 w-3.5 shrink-0 text-ax-blue/70 transition-transform group-hover:translate-x-0.5 group-hover:text-ax-blue"
+                              aria-hidden="true"
+                            />
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openEventForm(evt.id);
+                              }}
+                              className="text-left font-bold text-ax-text group-hover:text-ax-blue group-hover:underline"
+                            >
+                              <span className="mr-1 font-mono text-ax-text-subtle">
+                                {evt.number}.
+                              </span>
+                              {evt.name}
+                            </button>
+                          </div>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 pl-5">
                             <span className="text-[11px] text-ax-text-subtle">
                               {evt.category}
                             </span>
@@ -204,7 +246,8 @@ export function DashboardView() {
                         <td className="px-3 py-2.5 text-right">
                           <button
                             type="button"
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               setSelectedEventId(evt.id);
                               setActiveSection("del3-sloyfe");
                             }}

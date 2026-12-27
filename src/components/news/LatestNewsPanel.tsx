@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useRos } from "@/context/RosContext";
-import { createEmptyEvent } from "@/lib/calculations";
+import { buildAutofilledEvent } from "@/lib/eventAutofill";
 import {
   fetchLatestNewsForProject,
   getDefaultNewsContext,
@@ -16,7 +16,6 @@ import {
   Bookmark,
   BookmarkCheck,
   ExternalLink,
-  Loader2,
   Newspaper,
   PlusCircle,
   RefreshCw,
@@ -47,9 +46,23 @@ export function LatestNewsPanel({
   const { project, updateProject, openEventForm, showToast } = useRos();
 
   const newsContext = useMemo(() => getDefaultNewsContext(project), [project]);
-  const [filterMode, setFilterMode] = useState<NewsFilterMode>(
-    newsContext.entityQuery ? "ros" : "nrk"
-  );
+  const [filterMode, setFilterMode] = useState<NewsFilterMode>(() => {
+    if (typeof window !== "undefined") {
+      const param = new URLSearchParams(window.location.search).get("nyheter");
+      if (param === "ros" || param === "politiet" || param === "alle" || param === "nrk") {
+        return param;
+      }
+    }
+    return newsContext.entityQuery ? "ros" : "nrk";
+  });
+
+  const handleFilterModeChange = (next: NewsFilterMode) => {
+    setFilterMode(next);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("nyheter", next);
+    window.history.replaceState(null, "", url.toString());
+  };
   const [customInput, setCustomInput] = useState("");
   const [activeCustomQuery, setActiveCustomQuery] = useState("");
   const [refreshTick, setRefreshTick] = useState(0);
@@ -134,17 +147,22 @@ export function LatestNewsPanel({
         ? Math.max(...project.events.map((e) => e.number)) + 1
         : 1;
     const category = item.categoryHint || "Annet";
-    const newEvt = createEmptyEvent(nextNumber, item.title, category);
     const dateLabel = formatNorwegianDate(item.publishedAt);
-
-    newEvt.selectionRationale = `Vesentlighetsvurdering: Hendelsen er identifisert fra oppdatert nyhets- og hendelsesgrunnlag (${item.source}, ${dateLabel}) grunnet potensiell overføringsverdi og lokal risikoeksponering. Kilde: ${item.url}`;
-    newEvt.description = [
-      `Scenarioanalyse basert på observert hendelsesgrunnlag: «${item.title}» (publisert av ${item.source}, ${dateLabel}).`,
+    const newsContextNote = [
+      `Observert nyhets-/hendelsesgrunnlag (${item.source}, ${dateLabel}): «${item.title}».`,
       item.summary ? `Sammendrag fra kilde: ${item.summary}` : "",
-      `Implikasjon: Scenariet vurderes for lokal sannsynlighet, sårbarhetsdrivere, eksisterende barrierer og behov for risikoreduserende tiltak. Kildereferanse: ${item.url}`,
+      `Kildereferanse: ${item.url}`,
     ]
       .filter(Boolean)
-      .join("\n\n");
+      .join(" ");
+
+    const newEvt = buildAutofilledEvent(project, {
+      number: nextNumber,
+      name: item.title,
+      category,
+      selectionRationale: `Hendelsen er identifisert fra oppdatert nyhets- og hendelsesgrunnlag (${item.source}, ${dateLabel}) grunnet overføringsverdi og lokal risikoeksponering. Kilde: ${item.url}`,
+      extraContextNote: newsContextNote,
+    });
 
     updateProject((prev) => {
       const currentSaved = prev.savedNews ?? [];
@@ -157,7 +175,7 @@ export function LatestNewsPanel({
     });
 
     showToast(
-      `Opprettet hendelse #${nextNumber} («${item.title}») og åpnet analyseskjemaet.`,
+      `Opprettet og forhåndsutfylte hendelse #${nextNumber} («${item.title}»).`,
       "success"
     );
     openEventForm(newEvt.id);
@@ -246,7 +264,7 @@ export function LatestNewsPanel({
                 key={tab.id}
                 type="button"
                 disabled={tab.disabled || loading}
-                onClick={() => setFilterMode(tab.id)}
+                onClick={() => handleFilterModeChange(tab.id)}
                 className={`rounded-[6px] border-2 px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-45 ${
                   active
                     ? "border-ax-blue bg-ax-blue-btn text-white"
@@ -301,12 +319,35 @@ export function LatestNewsPanel({
         </div>
       )}
 
-      {/* Loading / Error / Results */}
+      {/* Loading / Error / Results — single layout-matched skeleton, never empty while loading */}
       <div className="mt-4">
-        {loading && allItems.length === 0 ? (
-          <div className="flex items-center justify-center gap-2 rounded-[6px] border border-ax-border bg-ax-bg py-8 text-xs font-semibold text-ax-text-subtle">
-            <Loader2 className="h-4 w-4 animate-spin text-ax-blue" />
-            Henter siste nyheter…
+        {loading ? (
+          <div
+            className="divide-y divide-ax-border rounded-[6px] border border-ax-border bg-ax-bg"
+            aria-busy="true"
+            aria-label="Henter siste nyheter"
+          >
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="flex flex-col justify-between gap-3 p-3.5 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <div className="h-4 w-28 animate-pulse rounded-[4px] bg-ax-subtle" />
+                    <div className="h-4 w-20 animate-pulse rounded-[4px] bg-ax-subtle" />
+                  </div>
+                  <div className="h-4 w-3/4 animate-pulse rounded-[4px] bg-ax-subtle" />
+                  {!compact && (
+                    <div className="h-3 w-5/6 animate-pulse rounded-[4px] bg-ax-subtle" />
+                  )}
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <div className="h-8 w-20 animate-pulse rounded-[6px] bg-ax-subtle" />
+                  <div className="h-8 w-24 animate-pulse rounded-[6px] bg-ax-subtle" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : error ? (
           <div className="flex items-center gap-2 rounded-[6px] border border-ax-danger-border bg-ax-danger-bg p-3 text-xs font-semibold text-ax-danger-text">

@@ -65,6 +65,7 @@ export function FreeAccountModal() {
   const [organization, setOrganization] = useState("");
   const [mode, setMode] = useState<AnalysisMode>("kommune");
   const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const [municipalities, setMunicipalities] = useState<SsbMunicipalityCode[]>([]);
   const [municipalitiesLoading, setMunicipalitiesLoading] = useState(false);
@@ -75,6 +76,7 @@ export function FreeAccountModal() {
   useEffect(() => {
     if (accountModalOpen) {
       setFormError(null);
+      setSubmitting(false);
       setMode(project.profile.mode);
       if (!organization && project.profile.organizationName) {
         setOrganization(project.profile.organizationName);
@@ -143,6 +145,7 @@ export function FreeAccountModal() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setFormError(null);
 
     const cleanName = displayName.trim();
@@ -157,6 +160,8 @@ export function FreeAccountModal() {
       setFormError("Skriv inn en gyldig e-postadresse.");
       return;
     }
+
+    setSubmitting(true);
 
     registerFreeAccount({
       displayName: cleanName,
@@ -423,9 +428,10 @@ export function FreeAccountModal() {
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2.5 rounded-[8px] bg-[#06893A] px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#056e2e]"
+              disabled={submitting || loading}
+              className="flex w-full items-center justify-center gap-2.5 rounded-[8px] bg-[#06893A] px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#056e2e] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span>Opprett gratis konto</span>
+              <span>{submitting ? "Oppretter konto…" : "Opprett gratis konto"}</span>
               <ArrowRight className="h-5 w-5" />
             </button>
           </form>

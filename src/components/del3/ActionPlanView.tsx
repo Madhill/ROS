@@ -1,18 +1,49 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { Card, SectionHeader } from "@/components/ui/Badges";
 import { ActionPlanItem, ActionStatus, ThreeLevel } from "@/types/ros";
 import { Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 
 export function ActionPlanView() {
-  const { project, updateProject, syncMeasuresToActionPlan, terms, showToast } = useRos();
+  const { project, hydrated, updateProject, syncMeasuresToActionPlan, terms, showToast } =
+    useRos();
 
   const [filterVirkemiddel, setFilterVirkemiddel] = useState<string>("alle");
   const [filterStatus, setFilterStatus] = useState<string>("alle");
   const [filterStyrbarhet, setFilterStyrbarhet] = useState<string>("alle");
   const [search, setSearch] = useState("");
+  const [showAllRows, setShowAllRows] = useState(false);
+
+  // Restore filters from URL query parameters on mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const v = params.get("virkemiddel");
+    const st = params.get("status");
+    const sb = params.get("styrbarhet");
+    const q = params.get("q");
+    if (v) setFilterVirkemiddel(v);
+    if (st) setFilterStatus(st);
+    if (sb) setFilterStyrbarhet(sb);
+    if (q) setSearch(q);
+  }, []);
+
+  // Sync filters to URL query parameters without navigation flash
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    const setOrDel = (key: string, val: string, emptyVal: string) => {
+      if (!val || val === emptyVal) url.searchParams.delete(key);
+      else url.searchParams.set(key, val);
+    };
+    setOrDel("virkemiddel", filterVirkemiddel, "alle");
+    setOrDel("status", filterStatus, "alle");
+    setOrDel("styrbarhet", filterStyrbarhet, "alle");
+    setOrDel("q", search.trim(), "");
+    window.history.replaceState(null, "", url.toString());
+  }, [filterVirkemiddel, filterStatus, filterStyrbarhet, search]);
 
   const addActionRow = () => {
     const defaultHovedmal =
@@ -51,6 +82,7 @@ export function ActionPlanView() {
       ...prev,
       actionPlan: prev.actionPlan.filter((item) => item.id !== id),
     }));
+    showToast("Tiltak fjernet fra handlingsplanen.", "info");
   };
 
   const filtered = useMemo(() => {
@@ -191,7 +223,16 @@ export function ActionPlanView() {
           </select>
         </div>
 
-        {filtered.length === 0 ? (
+        {!hydrated ? (
+          <div className="space-y-2" aria-busy="true" aria-label="Laster handlingsplan">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-14 animate-pulse rounded-[4px] border border-ax-border bg-ax-bg"
+              />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="rounded-[4px] border border-dashed border-ax-border-strong bg-ax-bg py-10 text-center text-xs text-ax-text-subtle">
             Ingen tiltak funnet. Klikk «Hent tiltak fra analyseskjemaer» eller «Nytt tiltak» over.
           </div>
@@ -211,7 +252,7 @@ export function ActionPlanView() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-ax-subtle bg-ax-surface align-top">
-                {filtered.map((item) => (
+                {(showAllRows ? filtered : filtered.slice(0, 10)).map((item) => (
                   <tr key={item.id} className="hover:bg-ax-bg">
                     <td className="space-y-1 p-2">
                       <input
@@ -327,6 +368,19 @@ export function ActionPlanView() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+        {hydrated && filtered.length > 10 && (
+          <div className="mt-3 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAllRows((prev) => !prev)}
+              className="rounded-[6px] border border-ax-border-input bg-ax-surface px-4 py-1.5 text-xs font-semibold text-ax-blue transition-colors hover:border-ax-blue hover:bg-ax-blue-soft"
+            >
+              {showAllRows
+                ? "Vis færre tiltak"
+                : `Vis alle ${filtered.length} tiltak (+${filtered.length - 10} flere)`}
+            </button>
           </div>
         )}
       </Card>

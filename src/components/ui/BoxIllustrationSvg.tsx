@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId } from "react";
+import React from "react";
 
 export type BoxIllustrationKind =
   | "import-org"
@@ -27,7 +27,9 @@ export type BoxIllustrationKind =
   | "step-3-3"
   | "step-3-4"
   | "step-3-5"
-  | "step-3-6";
+  | "step-3-6"
+  | "event-selection"
+  | "custom-event";
 
 export function BoxIllustrationSvg({
   kind,
@@ -36,11 +38,6 @@ export function BoxIllustrationSvg({
   kind: BoxIllustrationKind;
   className?: string;
 }) {
-  const uid = useId().replace(/:/g, "");
-  const plateGradId = `plate-${uid}`;
-  const blueGradId = `blue-${uid}`;
-  const navyGradId = `navy-${uid}`;
-
   return (
     <svg
       viewBox="0 0 64 64"
@@ -49,30 +46,15 @@ export function BoxIllustrationSvg({
       className={className}
       xmlns="http://www.w3.org/2000/svg"
     >
-      <defs>
-        <linearGradient id={plateGradId} x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="var(--ax-blue-soft)" />
-          <stop offset="100%" stopColor="var(--ax-surface)" />
-        </linearGradient>
-        <linearGradient id={blueGradId} x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1B82E6" />
-          <stop offset="100%" stopColor="#0052A3" />
-        </linearGradient>
-        <linearGradient id={navyGradId} x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#0A4C9A" />
-          <stop offset="100%" stopColor="#002966" />
-        </linearGradient>
-      </defs>
-
-      {/* Architectural container plate with subtle inner highlight and blueprint corner ticks */}
+      {/* Clean flat neutral container plate — flat solid colors only */}
       <rect
         x="2"
         y="2"
         width="60"
         height="60"
         rx="12"
-        fill={`url(#${plateGradId})`}
-        stroke="var(--ax-blue-border)"
+        fill="var(--ax-surface)"
+        stroke="var(--ax-border)"
         strokeWidth="1.5"
       />
       <rect
@@ -81,26 +63,17 @@ export function BoxIllustrationSvg({
         width="54"
         height="54"
         rx="9.5"
-        stroke="var(--ax-blue-border-strong)"
-        strokeOpacity="0.35"
+        stroke="var(--ax-border)"
+        strokeOpacity="0.45"
         strokeWidth="0.9"
       />
-      {/* Subtle architectural blueprint micro-grid */}
+      {/* Subtle neutral blueprint micro-grid */}
       <path
-        d="M20 7 V57 M32 7 V57 M44 7 V57 M7 20 H57 M7 32 H57 M7 44 H57"
-        stroke="var(--ax-blue-border-strong)"
-        strokeOpacity="0.16"
+        d="M20 8 V56 M32 8 V56 M44 8 V56 M8 20 H56 M8 32 H56 M8 44 H56"
+        stroke="var(--ax-border)"
+        strokeOpacity="0.32"
         strokeWidth="0.7"
       />
-      <path
-        d="M11 8 H22"
-        stroke="#FFFFFF"
-        strokeOpacity="0.75"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-      <circle cx="52" cy="12" r="1.5" fill="#99C3FF" fillOpacity="0.7" />
-      <circle cx="12" cy="52" r="1.5" fill="#99C3FF" fillOpacity="0.7" />
 
       {kind === "import-org" && (
         <g>
@@ -108,7 +81,7 @@ export function BoxIllustrationSvg({
           <ellipse cx="26" cy="52" rx="16" ry="2.2" fill="#00347D" fillOpacity="0.14" />
           {/* Main building facade */}
           <rect x="12" y="20" width="26" height="31" rx="3" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
-          <rect x="16" y="15" width="18" height="5" rx="1.5" fill={`url(#${navyGradId})`} />
+          <rect x="16" y="15" width="18" height="5" rx="1.5" fill="#D97706" />
           <line x1="25" y1="10" x2="25" y2="15" stroke="#00347D" strokeWidth="1.6" strokeLinecap="round" />
           <polygon points="25,10 31,12 25,14" fill="#14B8A6" />
           {/* Architectural windows */}
@@ -121,11 +94,11 @@ export function BoxIllustrationSvg({
           <rect x="16" y="38" width="4.5" height="4.5" rx="1" fill="#0067C5" />
           <rect x="29.5" y="38" width="4.5" height="4.5" rx="1" fill="#99C3FF" />
           {/* Entrance canopy & door */}
-          <rect x="22" y="40" width="6" height="11" rx="1" fill={`url(#${navyGradId})`} />
+          <rect x="22" y="40" width="6" height="11" rx="1" fill="#D97706" />
           <line x1="20.5" y1="39.5" x2="29.5" y2="39.5" stroke="#0067C5" strokeWidth="1.5" strokeLinecap="round" />
           {/* Import download badge */}
           <circle cx="44" cy="23" r="10.5" fill="#FFFFFF" />
-          <circle cx="44" cy="23" r="9" fill={`url(#${blueGradId})`} />
+          <circle cx="44" cy="23" r="9" fill="#06893A" />
           <path d="M44 17.5 V26.5 M40.2 23.2 L44 27 L47.8 23.2" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           <line x1="40" y1="28.8" x2="48" y2="28.8" stroke="#99C3FF" strokeWidth="1.5" strokeLinecap="round" />
         </g>
@@ -141,7 +114,7 @@ export function BoxIllustrationSvg({
           <ellipse cx="32" cy="43" rx="10" ry="3.2" fill="#0067C5" fillOpacity="0.16" />
           <ellipse cx="32" cy="43" rx="5" ry="1.6" fill="#0067C5" fillOpacity="0.3" />
           {/* Detailed location pin */}
-          <path d="M32 10 C24.2 10 18.8 15.8 18.8 22.8 C18.8 31.8 32 43 32 43 C32 43 45.2 31.8 45.2 22.8 C45.2 15.8 39.8 10 32 10 Z" fill={`url(#${blueGradId})`} stroke="#FFFFFF" strokeWidth="1.5" />
+          <path d="M32 10 C24.2 10 18.8 15.8 18.8 22.8 C18.8 31.8 32 43 32 43 C32 43 45.2 31.8 45.2 22.8 C45.2 15.8 39.8 10 32 10 Z" fill="#06893A" stroke="#FFFFFF" strokeWidth="1.5" />
           <circle cx="32" cy="22.5" r="6.2" fill="#FFFFFF" />
           <circle cx="32" cy="22.5" r="3" fill="#14B8A6" />
           <line x1="32" y1="14.5" x2="32" y2="16.2" stroke="#99C3FF" strokeWidth="1.2" strokeLinecap="round" />
@@ -157,7 +130,7 @@ export function BoxIllustrationSvg({
           <rect x="17" y="13" width="26" height="36" rx="4" fill="#E6F0FF" stroke="#99C3FF" strokeWidth="1.4" />
           {/* Front ROS document */}
           <rect x="12" y="10" width="27" height="37" rx="4" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
-          <rect x="12" y="10" width="27" height="8" rx="3.5" fill={`url(#${navyGradId})`} />
+          <rect x="12" y="10" width="27" height="8" rx="3.5" fill="#D97706" />
           <circle cx="16.5" cy="14" r="1.2" fill="#14B8A6" />
           <circle cx="20.5" cy="14" r="1.2" fill="#F59E0B" />
           <rect x="16" y="22" width="14" height="2.6" rx="1.3" fill="#0067C5" />
@@ -177,7 +150,7 @@ export function BoxIllustrationSvg({
           <path d="M12 36 V44 C12 47.2 19.2 49.5 28 49.5 C36.8 49.5 44 47.2 44 44 V36" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
           <path d="M12 27 V36 C12 39.2 19.2 41.5 28 41.5 C36.8 41.5 44 39.2 44 36 V27" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
           <path d="M12 18 V27 C12 30.2 19.2 32.5 28 32.5 C36.8 32.5 44 30.2 44 27 V18" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
-          <ellipse cx="28" cy="18" rx="16" ry="5.5" fill={`url(#${blueGradId})`} stroke="#00347D" strokeWidth="1.4" />
+          <ellipse cx="28" cy="18" rx="16" ry="5.5" fill="#06893A" stroke="#00347D" strokeWidth="1.4" />
           <ellipse cx="28" cy="18" rx="9" ry="2.4" fill="#99C3FF" fillOpacity="0.45" />
           {/* Status indicator LEDs */}
           <circle cx="17" cy="25.5" r="1.5" fill="#14B8A6" />
@@ -195,7 +168,7 @@ export function BoxIllustrationSvg({
       {kind === "dsb-method" && (
         <g>
           {/* Outer shield with bevel split */}
-          <path d="M32 9 L50 15.5 V31.5 C50 42.5 42.2 50 32 54 C21.8 50 14 42.5 14 31.5 V15.5 Z" fill={`url(#${navyGradId})`} />
+          <path d="M32 9 L50 15.5 V31.5 C50 42.5 42.2 50 32 54 C21.8 50 14 42.5 14 31.5 V15.5 Z" fill="#D97706" />
           <path d="M32 9 L50 15.5 V31.5 C50 42.5 42.2 50 32 54 Z" fill="#FFFFFF" fillOpacity="0.08" />
           {/* Inner crisp plate */}
           <path d="M32 13.5 L45.5 18.4 V31 C45.5 39.4 39.6 45.4 32 48.8 C24.4 45.4 18.5 39.4 18.5 31 V18.4 Z" fill="#FFFFFF" />
@@ -214,8 +187,8 @@ export function BoxIllustrationSvg({
           <path d="M13 18 L32 32 L13 46 M13 32 H32" stroke="#00347D" strokeWidth="1.6" strokeOpacity="0.4" />
           <path d="M51 18 L32 32 L51 46 M32 32 H51" stroke="#0067C5" strokeWidth="1.6" strokeOpacity="0.4" />
           {/* Bow-tie wings */}
-          <polygon points="10,16 31,32 10,48" fill={`url(#${navyGradId})`} fillOpacity="0.82" />
-          <polygon points="54,16 33,32 54,48" fill={`url(#${blueGradId})`} fillOpacity="0.82" />
+          <polygon points="10,16 31,32 10,48" fill="#D97706" fillOpacity="0.82" />
+          <polygon points="54,16 33,32 54,48" fill="#06893A" fillOpacity="0.82" />
           {/* Threat & consequence nodes */}
           <circle cx="11" cy="18" r="2.6" fill="#FFFFFF" stroke="#00347D" strokeWidth="1.5" />
           <circle cx="11" cy="32" r="2.6" fill="#FFFFFF" stroke="#00347D" strokeWidth="1.5" />
@@ -268,7 +241,7 @@ export function BoxIllustrationSvg({
           <path d="M15 19 V15 H19 M45 15 H49 V19 M49 45 V49 H45 M19 49 H15 V45" stroke="#0067C5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           {/* Precision compass rose */}
           <circle cx="32" cy="32" r="13.5" fill="#E6F0FF" stroke="#0067C5" strokeWidth="1.8" />
-          <circle cx="32" cy="32" r="9.5" fill={`url(#${blueGradId})`} />
+          <circle cx="32" cy="32" r="9.5" fill="#06893A" />
           <line x1="32" y1="18.5" x2="32" y2="21.2" stroke="#00347D" strokeWidth="1.5" strokeLinecap="round" />
           <line x1="32" y1="42.8" x2="32" y2="45.5" stroke="#00347D" strokeWidth="1.5" strokeLinecap="round" />
           <line x1="18.5" y1="32" x2="21.2" y2="32" stroke="#00347D" strokeWidth="1.5" strokeLinecap="round" />
@@ -283,7 +256,7 @@ export function BoxIllustrationSvg({
         <g>
           {/* Clipboard form */}
           <rect x="11" y="13" width="32" height="39" rx="4" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
-          <rect x="20" y="9" width="14" height="6.5" rx="2" fill={`url(#${navyGradId})`} />
+          <rect x="20" y="9" width="14" height="6.5" rx="2" fill="#D97706" />
           <circle cx="27" cy="12.2" r="1.2" fill="#99C3FF" />
           {/* Evaluated criteria rows */}
           <circle cx="17" cy="23" r="2.2" fill="#06893A" />
@@ -316,7 +289,7 @@ export function BoxIllustrationSvg({
           <rect x="16" y="36" width="6" height="11" rx="1.5" fill="#14B8A6" />
           <rect x="25" y="30" width="6" height="17" rx="1.5" fill="#0067C5" />
           <rect x="34" y="33" width="6" height="14" rx="1.5" fill="#F59E0B" />
-          <rect x="43" y="24" width="6" height="23" rx="1.5" fill={`url(#${navyGradId})`} />
+          <rect x="43" y="24" width="6" height="23" rx="1.5" fill="#D97706" />
           {/* Ascending trend line with nodes */}
           <path d="M19 31 L28 25 L37 27 L46 19.5" stroke="#06893A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx="19" cy="31" r="2" fill="#FFFFFF" stroke="#06893A" strokeWidth="1.5" />
@@ -328,7 +301,7 @@ export function BoxIllustrationSvg({
       {kind === "audience-municipality" && (
         <g>
           {/* Town hall pediment with crest medallion */}
-          <polygon points="32,10 53,22 11,22" fill={`url(#${navyGradId})`} />
+          <polygon points="32,10 53,22 11,22" fill="#D97706" />
           <circle cx="32" cy="17.5" r="2.6" fill="#14B8A6" stroke="#FFFFFF" strokeWidth="1" />
           {/* Facade & 4 fluted columns */}
           <rect x="14" y="22" width="36" height="25" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
@@ -343,7 +316,7 @@ export function BoxIllustrationSvg({
           <line x1="40.5" y1="25.5" x2="47" y2="25.5" stroke="#00347D" strokeWidth="1.6" strokeLinecap="round" />
           {/* Stepped base */}
           <rect x="11" y="47" width="42" height="3.5" rx="1.2" fill="#0067C5" />
-          <rect x="9" y="50.5" width="46" height="3.5" rx="1.2" fill={`url(#${navyGradId})`} />
+          <rect x="9" y="50.5" width="46" height="3.5" rx="1.2" fill="#D97706" />
         </g>
       )}
 
@@ -353,7 +326,7 @@ export function BoxIllustrationSvg({
           <line x1="21" y1="10" x2="21" y2="15" stroke="#00347D" strokeWidth="1.8" strokeLinecap="round" />
           <circle cx="21" cy="10" r="1.5" fill="#14B8A6" />
           {/* Primary tower */}
-          <rect x="12" y="15" width="22" height="36" rx="2.5" fill={`url(#${navyGradId})`} />
+          <rect x="12" y="15" width="22" height="36" rx="2.5" fill="#D97706" />
           <rect x="16" y="20" width="4.5" height="4.5" rx="1" fill="#FFFFFF" />
           <rect x="23.5" y="20" width="4.5" height="4.5" rx="1" fill="#14B8A6" />
           <rect x="16" y="27.5" width="4.5" height="4.5" rx="1" fill="#99C3FF" />
@@ -376,12 +349,12 @@ export function BoxIllustrationSvg({
           {/* Parcel perimeter */}
           <path d="M10 49 L19 44 H45 L54 49" stroke="#99C3FF" strokeWidth="1.5" strokeDasharray="3 2" />
           {/* Building with pitched roof & solar panel */}
-          <polygon points="13,33 30,19 47,33" fill={`url(#${blueGradId})`} stroke="#00347D" strokeWidth="1.5" strokeLinejoin="round" />
+          <polygon points="13,33 30,19 47,33" fill="#06893A" stroke="#00347D" strokeWidth="1.5" strokeLinejoin="round" />
           <rect x="26" y="25" width="8" height="4" rx="0.8" fill="#99C3FF" fillOpacity="0.6" />
           <rect x="17" y="33" width="26" height="17" rx="1.5" fill="#FFFFFF" stroke="#00347D" strokeWidth="1.8" />
           <rect x="20.5" y="37" width="5" height="5" rx="1" fill="#99C3FF" stroke="#0067C5" strokeWidth="1" />
           <rect x="34.5" y="37" width="5" height="5" rx="1" fill="#99C3FF" stroke="#0067C5" strokeWidth="1" />
-          <rect x="27" y="39" width="6" height="11" rx="1" fill={`url(#${navyGradId})`} />
+          <rect x="27" y="39" width="6" height="11" rx="1" fill="#D97706" />
           {/* Floating geo-pin badge */}
           <circle cx="46" cy="20" r="9.5" fill="#FFFFFF" />
           <circle cx="46" cy="20" r="8" fill="#14B8A6" />
@@ -435,7 +408,7 @@ export function BoxIllustrationSvg({
           <path d="M32 10 L49 16 V31.5 C49 41.8 41.8 49.2 32 53 C22.2 49.2 15 41.8 15 31.5 V16 Z" fill="#FFFFFF" stroke="#00347D" strokeWidth="2" />
           <path d="M32 14 L45 18.6 V31 C45 38.8 39.5 44.8 32 48 C24.5 44.8 19 38.8 19 31 V18.6 Z" fill="#E6F0FF" />
           {/* Power lightning bolt */}
-          <polygon points="34,18 24.5,32.5 31.5,32.5 29,44.5 39.5,29 32.5,29" fill={`url(#${blueGradId})`} />
+          <polygon points="34,18 24.5,32.5 31.5,32.5 29,44.5 39.5,29 32.5,29" fill="#06893A" />
           {/* Signal arc accents */}
           <path d="M41.5 22.5 C43.2 24.2 43.2 27 41.5 28.7" stroke="#14B8A6" strokeWidth="1.6" strokeLinecap="round" />
           <path d="M22.5 35 C20.8 36.7 20.8 39.5 22.5 41.2" stroke="#F59E0B" strokeWidth="1.6" strokeLinecap="round" />
@@ -452,8 +425,8 @@ export function BoxIllustrationSvg({
           <circle cx="47.5" cy="28" r="5" fill="#14B8A6" />
           <path d="M40.5 46 C40.5 40.5 43.5 37 47.5 37 C51.5 37 54.5 40.5 54.5 46" fill="#14B8A6" fillOpacity="0.85" />
           {/* Central lead coordinator */}
-          <circle cx="32" cy="23.5" r="7" fill={`url(#${navyGradId})`} stroke="#FFFFFF" strokeWidth="1.8" />
-          <path d="M20 48 C20 39.8 25.2 35 32 35 C38.8 35 44 39.8 44 48 Z" fill={`url(#${blueGradId})`} stroke="#FFFFFF" strokeWidth="1.8" strokeLinejoin="round" />
+          <circle cx="32" cy="23.5" r="7" fill="#D97706" stroke="#FFFFFF" strokeWidth="1.8" />
+          <path d="M20 48 C20 39.8 25.2 35 32 35 C38.8 35 44 39.8 44 48 Z" fill="#06893A" stroke="#FFFFFF" strokeWidth="1.8" strokeLinejoin="round" />
           {/* Base divider */}
           <line x1="12" y1="50" x2="52" y2="50" stroke="#00347D" strokeWidth="1.8" strokeLinecap="round" />
         </g>
@@ -480,7 +453,7 @@ export function BoxIllustrationSvg({
         <g>
           {/* Digital form clipboard */}
           <rect x="14" y="13" width="34" height="40" rx="4.5" fill="#FFFFFF" stroke="#00347D" strokeWidth="1.8" />
-          <rect x="23" y="9" width="16" height="7" rx="2.2" fill={`url(#${blueGradId})`} />
+          <rect x="23" y="9" width="16" height="7" rx="2.2" fill="#06893A" />
           <circle cx="31" cy="12.5" r="1.3" fill="#FFFFFF" />
           {/* 7-step mini progress dots */}
           <circle cx="20" cy="21" r="1.5" fill="#06893A" />
@@ -504,7 +477,7 @@ export function BoxIllustrationSvg({
         <g>
           {/* Dashboard viewport */}
           <rect x="10" y="12" width="44" height="40" rx="5" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
-          <rect x="10" y="12" width="44" height="6.5" rx="4.5" fill={`url(#${navyGradId})`} />
+          <rect x="10" y="12" width="44" height="6.5" rx="4.5" fill="#D97706" />
           <circle cx="15" cy="15.2" r="1.2" fill="#14B8A6" />
           <circle cx="19" cy="15.2" r="1.2" fill="#F59E0B" />
           <circle cx="23" cy="15.2" r="1.2" fill="#99C3FF" />
@@ -518,7 +491,7 @@ export function BoxIllustrationSvg({
           <rect x="16" y="39" width="5.5" height="8.5" rx="1.2" fill="#14B8A6" />
           <rect x="24.5" y="35" width="5.5" height="12.5" rx="1.2" fill="#0067C5" />
           <rect x="33" y="37" width="5.5" height="10.5" rx="1.2" fill="#F59E0B" />
-          <rect x="41.5" y="33.5" width="5.5" height="14" rx="1.2" fill={`url(#${navyGradId})`} />
+          <rect x="41.5" y="33.5" width="5.5" height="14" rx="1.2" fill="#D97706" />
         </g>
       )}
 
@@ -568,7 +541,7 @@ export function BoxIllustrationSvg({
           <circle cx="15" cy="40" r="3.8" fill="#FFFFFF" stroke="#0067C5" strokeWidth="1.6" />
           <circle cx="49" cy="40" r="3.8" fill="#FFFFFF" stroke="#0067C5" strokeWidth="1.6" />
           {/* Primary infrastructure nodes */}
-          <circle cx="18" cy="20" r="6.5" fill={`url(#${navyGradId})`} stroke="#FFFFFF" strokeWidth="1.6" />
+          <circle cx="18" cy="20" r="6.5" fill="#D97706" stroke="#FFFFFF" strokeWidth="1.6" />
           <circle cx="18" cy="20" r="2.2" fill="#99C3FF" />
           <circle cx="46" cy="20" r="6.5" fill="#14B8A6" stroke="#FFFFFF" strokeWidth="1.6" />
           <circle cx="46" cy="20" r="2.2" fill="#FFFFFF" />
@@ -601,6 +574,57 @@ export function BoxIllustrationSvg({
           <rect x="16" y="43.5" width="7.5" height="5.5" rx="1.8" fill="#E6F0FF" stroke="#0067C5" strokeWidth="1.2" />
           <line x1="27" y1="46.2" x2="40" y2="46.2" stroke="#99C3FF" strokeWidth="2.2" strokeLinecap="round" />
           <circle cx="46.5" cy="46.2" r="2.2" fill="#99C3FF" />
+        </g>
+      )}
+
+      {kind === "event-selection" && (
+        <g>
+          {/* Curated list of selected unwanted events */}
+          <rect x="10" y="11" width="38" height="42" rx="5" fill="#FFFFFF" stroke="#00347D" strokeWidth="1.8" />
+          <rect x="10" y="11" width="38" height="7" rx="4.5" fill="#D97706" />
+          <circle cx="15" cy="14.5" r="1.2" fill="#14B8A6" />
+          <circle cx="19" cy="14.5" r="1.2" fill="#F59E0B" />
+          <circle cx="23" cy="14.5" r="1.2" fill="#EF4444" />
+          {/* Event row 1 */}
+          <rect x="14" y="21.5" width="30" height="8" rx="2" fill="#E6F0FF" stroke="#99C3FF" strokeWidth="1" />
+          <polygon points="18.5,23.2 21.5,27.8 15.5,27.8" fill="#EF4444" />
+          <line x1="24" y1="25.5" x2="36" y2="25.5" stroke="#00347D" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="40.5" cy="25.5" r="1.8" fill="#06893A" />
+          {/* Event row 2 */}
+          <rect x="14" y="32" width="30" height="8" rx="2" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="1" />
+          <polygon points="18.5,33.7 21.5,38.3 15.5,38.3" fill="#F59E0B" />
+          <line x1="24" y1="36" x2="34" y2="36" stroke="#0067C5" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="40.5" cy="36" r="1.8" fill="#06893A" />
+          {/* Event row 3 */}
+          <rect x="14" y="42.5" width="22" height="7" rx="2" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="1" />
+          <line x1="17" y1="46" x2="31" y2="46" stroke="#99C3FF" strokeWidth="2" strokeLinecap="round" />
+          {/* Selection verified badge */}
+          <circle cx="46" cy="44" r="10.5" fill="#FFFFFF" />
+          <circle cx="46" cy="44" r="8.8" fill="#06893A" />
+          <path d="M42 44 L44.7 46.8 L50.2 41.2" stroke="#FFFFFF" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+
+      {kind === "custom-event" && (
+        <g>
+          {/* Custom scenario blueprint card */}
+          <rect x="10" y="11" width="37" height="42" rx="5" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
+          <rect x="10" y="11" width="37" height="7" rx="4.5" fill="#E6F0FF" />
+          <line x1="15" y1="14.5" x2="29" y2="14.5" stroke="#0067C5" strokeWidth="2" strokeLinecap="round" />
+          {/* Hazard emblem inside custom card */}
+          <polygon points="24,22 33,37 15,37" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.8" strokeLinejoin="round" />
+          <line x1="24" y1="27" x2="24" y2="31.8" stroke="#92400E" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="24" cy="34.5" r="1.1" fill="#92400E" />
+          {/* Editable text lines */}
+          <line x1="36" y1="25" x2="43" y2="25" stroke="#0067C5" strokeWidth="2" strokeLinecap="round" />
+          <line x1="36" y1="30" x2="42" y2="30" stroke="#99C3FF" strokeWidth="2" strokeLinecap="round" />
+          <line x1="36" y1="35" x2="41" y2="35" stroke="#99C3FF" strokeWidth="2" strokeLinecap="round" />
+          <rect x="15" y="42" width="22" height="5.5" rx="1.5" fill="#E6F0FF" stroke="#99C3FF" strokeWidth="1" />
+          {/* Plus & drafting badge */}
+          <circle cx="46" cy="44" r="10.5" fill="#FFFFFF" />
+          <circle cx="46" cy="44" r="8.8" fill="#06893A" />
+          <line x1="46" y1="39.5" x2="46" y2="48.5" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="41.5" y1="44" x2="50.5" y2="44" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
         </g>
       )}
     </svg>

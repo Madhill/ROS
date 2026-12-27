@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { Card, SectionHeader } from "@/components/ui/Badges";
 import { ACTOR_CATEGORY_LABELS } from "@/data/dsbReference";
@@ -21,20 +21,54 @@ const inputClass =
   "w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-2 text-xs text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:outline-none";
 
 export function ActorsView() {
-  const { project, updateProject, terms, showToast } = useRos();
+  const { project, hydrated, updateProject, terms, showToast } = useRos();
   const [name, setName] = useState("");
   const [organization, setOrganization] = useState("");
   const [category, setCategory] = useState<ActorCategory>("intern");
   const [role, setRole] = useState("");
   const [filterCat, setFilterCat] = useState<string>("alle");
+  const [showAllActors, setShowAllActors] = useState(false);
+
+  // Restore category filter from URL query parameter on mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const kat = new URLSearchParams(window.location.search).get("kat");
+    if (kat && (kat === "alle" || CATEGORIES.includes(kat as ActorCategory))) {
+      setFilterCat(kat);
+    }
+  }, []);
+
+  const handleFilterChange = (next: string) => {
+    setFilterCat(next);
+    setShowAllActors(false);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (next === "alle") {
+      url.searchParams.delete("kat");
+    } else {
+      url.searchParams.set("kat", next);
+    }
+    window.history.replaceState(null, "", url.toString());
+  };
 
   const addActor = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    const cleanName = name.trim();
+    if (!cleanName) return;
+    const cleanOrg = organization.trim() || project.profile.organizationName || terms.Org;
+    const duplicate = project.actors.some(
+      (a) =>
+        a.name.toLocaleLowerCase("nb-NO") === cleanName.toLocaleLowerCase("nb-NO") &&
+        a.organization.toLocaleLowerCase("nb-NO") === cleanOrg.toLocaleLowerCase("nb-NO")
+    );
+    if (duplicate) {
+      showToast(`«${cleanName}» er allerede registrert.`, "warning");
+      return;
+    }
     const newActor: RosActor = {
       id: `act-${Date.now()}`,
-      name: name.trim(),
-      organization: organization.trim() || project.profile.organizationName || terms.Org,
+      name: cleanName,
+      organization: cleanOrg,
       category,
       role: role.trim() || "Fagbidrag og deltakelse i analysearbeidet",
       status: "Invitert",
@@ -61,12 +95,14 @@ export function ActorsView() {
       ...prev,
       actors: prev.actors.filter((a) => a.id !== id),
     }));
+    showToast("Aktør fjernet fra oversikten.", "info");
   };
 
   const filteredActors =
     filterCat === "alle"
       ? project.actors
       : project.actors.filter((a) => a.category === filterCat);
+  const visibleActors = showAllActors ? filteredActors : filteredActors.slice(0, 10);
 
   return (
     <div className="space-y-6">
@@ -155,7 +191,7 @@ export function ActorsView() {
         headerRight={
           <select
             value={filterCat}
-            onChange={(e) => setFilterCat(e.target.value)}
+            onChange={(e) => handleFilterChange(e.target.value)}
             className="rounded-[4px] border border-ax-border-input bg-ax-surface px-2.5 py-1.5 text-xs text-ax-text"
           >
             <option value="alle">Alle kategorier ({project.actors.length})</option>
@@ -167,7 +203,16 @@ export function ActorsView() {
           </select>
         }
       >
-        {filteredActors.length === 0 ? (
+        {!hydrated ? (
+          <div className="space-y-2" aria-busy="true" aria-label="Laster aktører">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-11 animate-pulse rounded-[4px] border border-ax-border bg-ax-bg"
+              />
+            ))}
+          </div>
+        ) : filteredActors.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-[4px] border border-dashed border-ax-border-strong bg-ax-bg py-10 text-center">
             <Users className="h-8 w-8 text-ax-border-input" />
             <p className="mt-2 text-sm font-bold text-ax-text">
@@ -190,7 +235,7 @@ export function ActorsView() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-ax-subtle bg-ax-surface">
-                {filteredActors.map((actor) => (
+                {visibleActors.map((actor) => (
                   <tr key={actor.id} className="hover:bg-ax-bg">
                     <td className="px-3 py-2.5">
                       <div className="font-bold text-ax-text">{actor.name}</div>
@@ -231,6 +276,19 @@ export function ActorsView() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+        {hydrated && filteredActors.length > 10 && (
+          <div className="mt-3 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAllActors((prev) => !prev)}
+              className="rounded-[6px] border border-ax-border-input bg-ax-surface px-4 py-1.5 text-xs font-semibold text-ax-blue transition-colors hover:border-ax-blue hover:bg-ax-blue-soft"
+            >
+              {showAllActors
+                ? "Vis færre aktører"
+                : `Vis alle ${filteredActors.length} aktører (+${filteredActors.length - 10} flere)`}
+            </button>
           </div>
         )}
       </Card>

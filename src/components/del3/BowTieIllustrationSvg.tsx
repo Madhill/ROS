@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId } from "react";
+import React from "react";
 import { RosEvent } from "@/types/ros";
 
 export type BowTieHazardTheme =
@@ -34,9 +34,7 @@ export function BowTieEventIllustrationSvg({
   event: Pick<RosEvent, "name" | "category">;
   className?: string;
 }) {
-  const uid = useId().replace(/:/g, "");
   const theme = detectBowTieHazardTheme(event);
-  const bgId = `bt-bg-${uid}`;
 
   return (
     <svg
@@ -46,15 +44,8 @@ export function BowTieEventIllustrationSvg({
       className={className}
       xmlns="http://www.w3.org/2000/svg"
     >
-      <defs>
-        <radialGradient id={bgId} cx="50%" cy="40%" r="60%">
-          <stop offset="0%" stopColor="#1E3A5F" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#0F172A" stopOpacity="0.95" />
-        </radialGradient>
-      </defs>
-
-      <circle cx="32" cy="32" r="30" fill={`url(#${bgId})`} stroke="#99C3FF" strokeOpacity="0.45" strokeWidth="1.5" />
-      <circle cx="32" cy="32" r="26.5" stroke="#FFFFFF" strokeOpacity="0.14" strokeWidth="0.9" strokeDasharray="3 3" />
+      <circle cx="32" cy="32" r="30" fill="#1E293B" stroke="#475569" strokeWidth="1.8" />
+      <circle cx="32" cy="32" r="26.2" stroke="#94A3B8" strokeOpacity="0.25" strokeWidth="0.9" strokeDasharray="3 3" />
 
       {theme === "flood" && (
         <g>
@@ -194,35 +185,35 @@ export function BowTieWingIconSvg({
     >
       {wing === "causes" && (
         <g>
-          <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="#E6F0FF" stroke="#0067C5" strokeWidth="1.5" />
-          <circle cx="8" cy="10" r="2.2" fill="#00347D" />
-          <circle cx="8" cy="16" r="2.2" fill="#0067C5" />
-          <circle cx="8" cy="22" r="2.2" fill="#00347D" />
-          <path d="M10.5 10 L18 16 L10.5 22 M10.5 16 H18" stroke="#0067C5" strokeWidth="1.6" strokeLinecap="round" />
-          <rect x="19" y="8" width="3.5" height="16" rx="1.4" fill="#14B8A6" />
-          <path d="M24 16 H27 M25.2 13.8 L27.5 16 L25.2 18.2" stroke="#00347D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="var(--ax-surface)" stroke="var(--ax-border)" strokeWidth="1.5" />
+          <circle cx="8" cy="10" r="2.3" fill="#10B981" />
+          <circle cx="8" cy="16" r="2.3" fill="#F59E0B" />
+          <circle cx="8" cy="22" r="2.3" fill="#10B981" />
+          <path d="M10.5 10 L18 16 L10.5 22 M10.5 16 H18" stroke="#059669" strokeWidth="1.6" strokeLinecap="round" />
+          <rect x="19" y="8" width="3.5" height="16" rx="1.4" fill="#10B981" />
+          <path d="M24 16 H27 M25.2 13.8 L27.5 16 L25.2 18.2" stroke="#D97706" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       )}
 
       {wing === "event" && (
         <g>
-          <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="#FFE6E6" stroke="#C30000" strokeWidth="1.5" />
-          <circle cx="16" cy="16" r="9" fill="#C30000" fillOpacity="0.18" />
-          <circle cx="16" cy="16" r="6.5" fill="#C30000" />
+          <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="var(--ax-surface)" stroke="var(--ax-border)" strokeWidth="1.5" />
+          <circle cx="16" cy="16" r="9.5" fill="#F59E0B" fillOpacity="0.22" />
+          <circle cx="16" cy="16" r="6.8" fill="#DC2626" />
           <line x1="16" y1="12.5" x2="16" y2="16.8" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="16" cy="19.5" r="1.1" fill="#FFFFFF" />
+          <circle cx="16" cy="19.5" r="1.2" fill="#FEF08A" />
         </g>
       )}
 
       {wing === "consequences" && (
         <g>
-          <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="#FFF4D6" stroke="#D97706" strokeWidth="1.5" />
-          <path d="M5 16 H8" stroke="#D97706" strokeWidth="1.6" strokeLinecap="round" />
+          <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="var(--ax-surface)" stroke="var(--ax-border)" strokeWidth="1.5" />
+          <path d="M5 16 H8" stroke="#DC2626" strokeWidth="1.8" strokeLinecap="round" />
           <rect x="9.5" y="8" width="3.5" height="16" rx="1.4" fill="#F59E0B" />
-          <path d="M14 16 L21.5 10 M14 16 H21.5 M14 16 L21.5 22" stroke="#D97706" strokeWidth="1.6" strokeLinecap="round" />
-          <circle cx="24" cy="10" r="2.2" fill="#C30000" />
-          <circle cx="24" cy="16" r="2.2" fill="#F59E0B" />
-          <circle cx="24" cy="22" r="2.2" fill="#06893A" />
+          <path d="M14 16 L21.5 10 M14 16 H21.5 M14 16 L21.5 22" stroke="#EF4444" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="24" cy="10" r="2.3" fill="#DC2626" />
+          <circle cx="24" cy="16" r="2.3" fill="#F59E0B" />
+          <circle cx="24" cy="22" r="2.3" fill="#10B981" />
         </g>
       )}
     </svg>

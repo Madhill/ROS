@@ -4,8 +4,10 @@ import React, { useMemo, useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { LatestNewsPanel } from "@/components/news/LatestNewsPanel";
 import { Card, ExemptBadge, LevelBadge, SectionHeader } from "@/components/ui/Badges";
+import { BoxIllustrationSvg } from "@/components/ui/BoxIllustrationSvg";
 import { DSB_EVENT_LIBRARY } from "@/data/dsbReference";
-import { createEmptyEvent, isEventCompleted, suggestRiskLevel } from "@/lib/calculations";
+import { isEventCompleted, suggestRiskLevel } from "@/lib/calculations";
+import { buildAutofilledEvent } from "@/lib/eventAutofill";
 import {
   AlertTriangle,
   ArrowRight,
@@ -138,39 +140,48 @@ export function EventSelectionView() {
   ) => {
     updateProject((prev) => {
       const nextNum = prev.events.length > 0 ? Math.max(...prev.events.map((e) => e.number)) + 1 : 1;
-      const evt = createEmptyEvent(nextNum, name, category);
-      evt.climateFactor = Boolean(suggestsClimate);
-      evt.securityCrisis = Boolean(suggestsSecurity);
-      if (suggestsSecurity) {
-        evt.probability.takenForGranted = true;
-      }
+      const evt = buildAutofilledEvent(prev, {
+        number: nextNum,
+        name,
+        category,
+        climateFactor: suggestsClimate,
+        securityCrisis: suggestsSecurity,
+      });
       return {
         ...prev,
         events: [...prev.events, evt],
       };
     });
-    showToast(`Hendelsen «${name}» er lagt til i utvalget.`, "success");
+    showToast(
+      `Hendelsen «${name}» er lagt til og automatisk forhåndsutfylt fra offentlig kunnskapsgrunnlag.`,
+      "success"
+    );
   };
 
   const handleAddCustom = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customName.trim()) return;
+    const cleanName = customName.trim();
     updateProject((prev) => {
       const nextNum = prev.events.length > 0 ? Math.max(...prev.events.map((ev) => ev.number)) + 1 : 1;
-      const evt = createEmptyEvent(nextNum, customName.trim(), customCategory);
-      evt.selectionRationale = customRationale.trim();
-      evt.climateFactor = customClimate;
-      evt.securityCrisis = customSecurity;
-      evt.exemptFromPublic = customExempt;
-      if (customSecurity) {
-        evt.probability.takenForGranted = true;
-      }
+      const evt = buildAutofilledEvent(prev, {
+        number: nextNum,
+        name: cleanName,
+        category: customCategory,
+        selectionRationale: customRationale.trim(),
+        climateFactor: customClimate,
+        securityCrisis: customSecurity,
+        exemptFromPublic: customExempt,
+      });
       return {
         ...prev,
         events: [...prev.events, evt],
       };
     });
-    showToast(`Egen hendelse «${customName.trim()}» opprettet.`, "success");
+    showToast(
+      `Egen hendelse «${cleanName}» opprettet og automatisk fylt ut med relevant offentlig informasjon.`,
+      "success"
+    );
     setCustomName("");
     setCustomRationale("");
     setCustomClimate(false);
@@ -271,6 +282,7 @@ export function EventSelectionView() {
         eyebrow="Utvalg"
         title={`Valgte uønskede hendelser (${project.events.length})`}
         description="Klikk «Analyser i skjema» for å fylle ut det komplette digitale DSB-analyseskjemaet for hver hendelse."
+        headerLeft={<BoxIllustrationSvg kind="event-selection" className="h-24 w-24 shrink-0" />}
       >
         {project.events.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-[4px] border border-dashed border-ax-border-strong bg-ax-bg py-10 text-center">
@@ -539,6 +551,7 @@ export function EventSelectionView() {
           eyebrow="Egendefinert"
           title="Opprett egen uønsket hendelse"
           description="Definer et lokalt tilpasset scenario med begrunnelse og forutsetninger."
+          headerLeft={<BoxIllustrationSvg kind="custom-event" className="h-24 w-24 shrink-0" />}
           className="lg:col-span-5"
         >
           <form onSubmit={handleAddCustom} className="space-y-3.5">

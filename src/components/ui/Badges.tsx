@@ -98,6 +98,7 @@ export function Card({
   description,
   children,
   className = "",
+  headerLeft,
   headerRight,
 }: {
   eyebrow?: string;
@@ -105,30 +106,34 @@ export function Card({
   description?: string;
   children: React.ReactNode;
   className?: string;
+  headerLeft?: React.ReactNode;
   headerRight?: React.ReactNode;
 }) {
   return (
     <section
       className={`rounded-[10px] border border-ax-border bg-ax-surface shadow-[0_1px_2px_rgba(35,38,42,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.3)] ${className}`}
     >
-      {(eyebrow || title || description || headerRight) && (
+      {(eyebrow || title || description || headerLeft || headerRight) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ax-subtle px-5 py-3.5">
-          <div className="min-w-0 flex-1">
-            {eyebrow && (
-              <div className="mb-0.5 text-[11px] font-bold tracking-[0.05em] text-ax-blue uppercase">
-                {eyebrow}
-              </div>
-            )}
-            {title && (
-              <h2 className="text-base font-bold tracking-[-0.01em] text-ax-text">
-                {title}
-              </h2>
-            )}
-            {description && (
-              <p className="mt-0.5 text-xs leading-relaxed text-ax-text-subtle">
-                {description}
-              </p>
-            )}
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            {headerLeft && <div className="shrink-0">{headerLeft}</div>}
+            <div className="min-w-0 flex-1">
+              {eyebrow && (
+                <div className="mb-0.5 text-[11px] font-bold tracking-[0.05em] text-ax-blue uppercase">
+                  {eyebrow}
+                </div>
+              )}
+              {title && (
+                <h2 className="text-base font-bold tracking-[-0.01em] text-ax-text">
+                  {title}
+                </h2>
+              )}
+              {description && (
+                <p className="mt-0.5 text-xs leading-relaxed text-ax-text-subtle">
+                  {description}
+                </p>
+              )}
+            </div>
           </div>
           {headerRight && <div className="flex shrink-0 items-center gap-2">{headerRight}</div>}
         </div>
