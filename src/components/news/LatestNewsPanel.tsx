@@ -53,7 +53,7 @@ export function LatestNewsPanel({
         return param;
       }
     }
-    return newsContext.entityQuery ? "ros" : "nrk";
+    return "ros";
   });
 
   const handleFilterModeChange = (next: NewsFilterMode) => {
@@ -71,14 +71,16 @@ export function LatestNewsPanel({
   const [result, setResult] = useState<NewsFetchResult | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  // Switch default filter to ROS when an organization/object becomes configured
-  useEffect(() => {
-    if (newsContext.entityQuery && filterMode === "nrk" && !activeCustomQuery) {
-      setFilterMode("ros");
-    }
-  }, [newsContext.entityQuery]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hasTarget = Boolean(newsContext.entityQuery || activeCustomQuery);
 
   useEffect(() => {
+    if (!hasTarget) {
+      setResult(null);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -107,7 +109,9 @@ export function LatestNewsPanel({
       cancelled = true;
     };
   }, [
+    hasTarget,
     newsContext.entityQuery,
+    newsContext.coreSearchTerm,
     newsContext.nrkSlug,
     filterMode,
     activeCustomQuery,
@@ -211,18 +215,26 @@ export function LatestNewsPanel({
               )}
             </div>
             <p className="mt-0.5 text-xs text-ax-text-subtle">
-              Reelle nyhetsoppslag knyttet til{" "}
-              <span className="font-semibold text-ax-text">
-                {activeCustomQuery || newsContext.entityQuery || newsContext.nrkLabel}
-              </span>
-              . Lagre relevante saker som kunnskapsgrunnlag eller opprett hendelse i Del 2.
+              {hasTarget ? (
+                <>
+                  Viser kun relevante nyheter knyttet til{" "}
+                  <span className="font-semibold text-ax-text">
+                    {activeCustomQuery && newsContext.entityQuery
+                      ? `${newsContext.entityQuery} (${activeCustomQuery})`
+                      : activeCustomQuery || newsContext.entityQuery}
+                  </span>
+                  . Lagre saker som kunnskapsgrunnlag eller opprett hendelse i Del 2.
+                </>
+              ) : (
+                "Fyll inn navn på kommune, virksomhet eller objekt i Del 1.1 Profil for å se relevante nyheter."
+              )}
             </p>
           </div>
         </div>
 
         <button
           type="button"
-          disabled={loading}
+          disabled={loading || !hasTarget}
           onClick={() => setRefreshTick((t) => t + 1)}
           className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-3.5 py-2 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue disabled:opacity-60"
         >
@@ -239,22 +251,22 @@ export function LatestNewsPanel({
               {
                 id: "ros" as NewsFilterMode,
                 label: "ROS & beredskap",
-                disabled: !newsContext.entityQuery && !activeCustomQuery,
+                disabled: !hasTarget,
               },
               {
                 id: "politiet" as NewsFilterMode,
                 label: newsContext.policeDistrict.label,
-                disabled: false,
+                disabled: !hasTarget,
               },
               {
                 id: "alle" as NewsFilterMode,
                 label: "Alle nyheter",
-                disabled: !newsContext.entityQuery && !activeCustomQuery,
+                disabled: !hasTarget,
               },
               {
                 id: "nrk" as NewsFilterMode,
                 label: newsContext.nrkLabel,
-                disabled: false,
+                disabled: !hasTarget,
               },
             ] as const
           ).map((tab) => {
@@ -354,10 +366,20 @@ export function LatestNewsPanel({
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
+        ) : !hasTarget ? (
+          <div className="rounded-[6px] border border-dashed border-ax-border-strong bg-ax-bg py-7 text-center text-xs text-ax-text-subtle">
+            Registrer navn på kommune, virksomhet eller objekt i <strong>Del 1.1 Profil</strong>{" "}
+            (eller søk over) for å hente relevante nyheter.
+          </div>
         ) : visibleItems.length === 0 ? (
           <div className="rounded-[6px] border border-dashed border-ax-border-strong bg-ax-bg py-7 text-center text-xs text-ax-text-subtle">
-            Ingen nyhetsartikler funnet for gjeldende søk. Prøv et annet søkeord eller velg{" "}
-            <strong>{newsContext.nrkLabel}</strong>.
+            Ingen relevante nyheter funnet for{" "}
+            <strong>
+              {activeCustomQuery && newsContext.entityQuery
+                ? `${newsContext.entityQuery} (${activeCustomQuery})`
+                : activeCustomQuery || newsContext.entityQuery}
+            </strong>{" "}
+            i denne kilden. Prøv <strong>Alle nyheter</strong> eller et annet søkeord.
           </div>
         ) : (
           <div className="divide-y divide-ax-border rounded-[6px] border border-ax-border bg-ax-bg">

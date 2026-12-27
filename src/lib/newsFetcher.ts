@@ -259,8 +259,85 @@ export function inferDsbCategoryFromText(text: string): string | undefined {
   return undefined;
 }
 
+const ORG_SUFFIX_RE =
+  /\b(kommune|fylkeskommune|as|asa|ba|sa|da|ans|enk|kf|fkf|iks|sf|hf|nuf|sti|stiftelse|foretak)\b/gi;
+
+function normalizeForMatch(text: string): string {
+  return text
+    .toLocaleLowerCase("nb-NO")
+    .replace(/[«»"'’`(),.:;!?/\\–—-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function addNormalizedTerm(set: Set<string>, raw?: string) {
+  if (!raw) return;
+  const cleaned = normalizeForMatch(raw);
+  if (cleaned.length >= 2) set.add(cleaned);
+}
+
+export function buildProjectRelevanceTerms(project: RosProject): string[] {
+  const terms = new Set<string>();
+  const rawName = project.profile.organizationName.trim();
+  const isObject = project.researchMetadata?.importKind === "object";
+  const isKommune = project.profile.mode === "kommune" && !isObject;
+
+  if (rawName) {
+    addNormalizedTerm(terms, rawName);
+    const stripped = rawName
+      .replace(ORG_SUFFIX_RE, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (stripped.length >= 2) {
+      addNormalizedTerm(terms, stripped);
+    }
+  }
+
+  if (isKommune) {
+    const postalCity = project.researchMetadata?.postalCity?.trim();
+    if (postalCity) addNormalizedTerm(terms, postalCity);
+  } else if (isObject) {
+    const addr = project.researchMetadata?.streetAddress?.trim();
+    if (addr) {
+      addNormalizedTerm(terms, addr);
+      const streetOnly = addr.replace(/\s+\d+[a-zæøå]?$/i, "").trim();
+      if (streetOnly.length >= 4) addNormalizedTerm(terms, streetOnly);
+    }
+    const city = project.researchMetadata?.postalCity?.trim();
+    if (city && (!rawName || rawName.toLowerCase() === addr?.toLowerCase())) {
+      addNormalizedTerm(terms, city);
+    }
+  }
+
+  return Array.from(terms).filter((t) => t.length >= 2);
+}
+
+function matchesRelevanceTerm(paddedHaystack: string, term: string): boolean {
+  const escaped = escapeRegExp(term);
+  const boundaryEnd = term.length <= 3 ? "(?:$|[^a-zæøå0-9])" : "";
+  const regex = new RegExp(`(?:^|[^a-zæøå0-9])${escaped}${boundaryEnd}`, "i");
+  return regex.test(paddedHaystack);
+}
+
+export function isNewsItemRelevant(
+  item: Pick<RosNewsItem, "title" | "summary">,
+  terms: string[]
+): boolean {
+  if (terms.length === 0) return false;
+  const haystack = normalizeForMatch(`${item.title} ${item.summary ?? ""}`);
+  if (!haystack) return false;
+  const padded = ` ${haystack} `;
+  return terms.some((term) => matchesRelevanceTerm(padded, term));
+}
+
 export function getDefaultNewsContext(project: RosProject): {
   entityQuery: string;
+  coreSearchTerm: string;
+  relevanceTerms: string[];
   nrkSlug: string;
   nrkLabel: string;
   policeDistrict: PoliceDistrictInfo;
@@ -272,24 +349,36 @@ export function getDefaultNewsContext(project: RosProject): {
     project.researchMetadata?.postalCity || rawName
   );
   const isObject = project.researchMetadata?.importKind === "object";
+  const relevanceTerms = buildProjectRelevanceTerms(project);
 
   let entityQuery = rawName;
+  let coreSearchTerm = rawName
+    .replace(ORG_SUFFIX_RE, " ")
+    .replace(/\s+/g, " ")
+    .trim() || rawName;
+
   if (isObject) {
     const addr = project.researchMetadata?.streetAddress?.trim();
     const city = project.researchMetadata?.postalCity?.trim();
     if (rawName && addr && rawName.toLowerCase() !== addr.toLowerCase()) {
       entityQuery = city ? `${rawName} ${city}` : rawName;
+      coreSearchTerm = rawName;
     } else if (addr && city) {
       entityQuery = `${addr} ${city}`;
+      coreSearchTerm = addr;
     } else if (city) {
       entityQuery = city;
+      coreSearchTerm = city;
     } else if (project.researchMetadata?.countyName) {
       entityQuery = project.researchMetadata.countyName;
+      coreSearchTerm = project.researchMetadata.countyName;
     }
   }
 
   return {
     entityQuery,
+    coreSearchTerm,
+    relevanceTerms,
     nrkSlug: nrk.slug,
     nrkLabel: nrk.label,
     policeDistrict,
@@ -502,95 +591,143 @@ export async function fetchLatestNewsForProject(
   const limit = options?.limit ?? 10;
   const ctx = getDefaultNewsContext(project);
   const custom = options?.customQuery?.trim() ?? "";
-  const baseQuery = custom || ctx.entityQuery;
+  const customTerms = custom
+    ? normalizeForMatch(custom)
+        .split(" ")
+        .filter((t) => t.length >= 2)
+    : [];
+  const entityTerms = ctx.relevanceTerms;
+  const hasEntity = entityTerms.length > 0 && Boolean(ctx.coreSearchTerm);
   const fetchedAt = new Date().toISOString();
 
-  // Direct Politiet district feed if requested
-  if (mode === "politiet") {
-    const policeRes = await fetchPolitietDistrictNews(
-      project.researchMetadata?.countyName,
-      project.researchMetadata?.postalCity || project.profile.organizationName,
-      limit
-    );
+  // Helper that strictly keeps only items relevant to the user's kommune/virksomhet/objekt
+  // (and custom query when provided).
+  const filterRelevant = (items: RosNewsItem[]): RosNewsItem[] => {
+    if (hasEntity && customTerms.length > 0) {
+      const both = items.filter(
+        (item) =>
+          isNewsItemRelevant(item, entityTerms) &&
+          isNewsItemRelevant(item, customTerms)
+      );
+      if (both.length > 0) return both;
+      return items.filter((item) => isNewsItemRelevant(item, customTerms));
+    }
+    if (hasEntity) {
+      return items.filter((item) => isNewsItemRelevant(item, entityTerms));
+    }
+    if (customTerms.length > 0) {
+      return items.filter((item) => isNewsItemRelevant(item, customTerms));
+    }
+    return [];
+  };
+
+  // Without an organization/municipality/object name or custom search, do not show unrelated news
+  if (!hasEntity && customTerms.length === 0) {
     return {
-      items: deduplicateAndSort(policeRes.items),
-      feedLabel: `${policeRes.district.label} · politiet.no/siste-nytt`,
-      queryUsed: policeRes.district.label,
+      items: [],
+      feedLabel: "Ingen valgt enhet",
+      queryUsed: "",
       fetchedAt,
     };
   }
 
-  // Direct NRK feed if requested or if no org/query exists yet
-  if (mode === "nrk" || !baseQuery) {
-    const nrkItems = await fetchNrkRss(ctx.nrkSlug, ctx.nrkLabel, limit);
+  const displayTarget = custom
+    ? ctx.entityQuery
+      ? `${ctx.entityQuery} · ${custom}`
+      : custom
+    : ctx.entityQuery;
+
+  const quotedCore = ctx.coreSearchTerm ? `"${ctx.coreSearchTerm}"` : "";
+  const searchBase = custom
+    ? quotedCore
+      ? `${quotedCore} ${custom}`
+      : custom
+    : quotedCore;
+
+  // Direct Politiet district feed filtered strictly to the user's kommune/virksomhet/objekt
+  if (mode === "politiet") {
+    const policeRes = await fetchPolitietDistrictNews(
+      project.researchMetadata?.countyName,
+      project.researchMetadata?.postalCity || project.profile.organizationName,
+      25
+    );
+    const filtered = deduplicateAndSort(filterRelevant(policeRes.items)).slice(
+      0,
+      limit
+    );
     return {
-      items: deduplicateAndSort(nrkItems),
-      feedLabel: ctx.nrkLabel,
-      queryUsed: ctx.nrkLabel,
+      items: filtered,
+      feedLabel: `${policeRes.district.label} · ${displayTarget}`,
+      queryUsed: displayTarget,
+      fetchedAt,
+    };
+  }
+
+  // Regional NRK feed filtered strictly to the user's kommune/virksomhet/objekt
+  if (mode === "nrk") {
+    const nrkItems = await fetchNrkRss(ctx.nrkSlug, ctx.nrkLabel, 30);
+    const filtered = deduplicateAndSort(filterRelevant(nrkItems)).slice(
+      0,
+      limit
+    );
+    return {
+      items: filtered,
+      feedLabel: `${ctx.nrkLabel} · ${displayTarget}`,
+      queryUsed: displayTarget,
       fetchedAt,
     };
   }
 
   if (mode === "ros") {
-    const rosQuery = `${baseQuery} (beredskap OR flom OR skred OR brann OR strømbrudd OR uvær OR sikkerhet OR krise OR cyber OR ulykke)`;
+    const rosQuery = `${searchBase} (beredskap OR flom OR skred OR brann OR strømbrudd OR uvær OR sikkerhet OR krise OR cyber OR ulykke)`;
     const [gnItems, policeRes] = await Promise.all([
-      fetchGoogleNewsNo(rosQuery, limit),
+      fetchGoogleNewsNo(rosQuery, Math.max(limit * 2, 16)),
       fetchPolitietDistrictNews(
         project.researchMetadata?.countyName,
         project.researchMetadata?.postalCity || project.profile.organizationName,
-        4
+        20
       ),
     ]);
-    let items = [...gnItems, ...policeRes.items];
+    let items = filterRelevant([...gnItems, ...policeRes.items]);
 
-    // If too narrow, widen to general entity query
+    // If too narrow with ROS keywords, widen to general entity search — still strictly filtered!
     if (items.length < 3) {
-      const broader = await fetchGoogleNewsNo(baseQuery, limit);
-      items = deduplicateAndSort([...items, ...broader]);
+      const broader = await fetchGoogleNewsNo(
+        searchBase,
+        Math.max(limit * 2, 16)
+      );
+      items = deduplicateAndSort([...items, ...filterRelevant(broader)]).slice(
+        0,
+        limit
+      );
     } else {
-      items = deduplicateAndSort(items);
+      items = deduplicateAndSort(items).slice(0, limit);
     }
 
-    if (items.length > 0) {
-      return {
-        items,
-        feedLabel:
-          policeRes.items.length > 0
-            ? `Google News NO + ${policeRes.district.label} · ${baseQuery}`
-            : `Google News NO · ${baseQuery}`,
-        queryUsed: baseQuery,
-        fetchedAt,
-      };
-    }
-
-    // Fallback to NRK regional/national RSS
-    const nrkFallback = await fetchNrkRss(ctx.nrkSlug, ctx.nrkLabel, limit);
+    const hasRelevantPolice = filterRelevant(policeRes.items).length > 0;
     return {
-      items: deduplicateAndSort(nrkFallback),
-      feedLabel: ctx.nrkLabel,
-      queryUsed: ctx.nrkLabel,
-      fetchedAt,
-      usedFallback: true,
-    };
-  }
-
-  // mode === "alle"
-  const allItems = await fetchGoogleNewsNo(baseQuery, limit);
-  if (allItems.length > 0) {
-    return {
-      items: deduplicateAndSort(allItems),
-      feedLabel: `Google News NO · ${baseQuery}`,
-      queryUsed: baseQuery,
+      items,
+      feedLabel: hasRelevantPolice
+        ? `Relevante nyheter + ${policeRes.district.label} · ${displayTarget}`
+        : `Relevante nyheter · ${displayTarget}`,
+      queryUsed: displayTarget,
       fetchedAt,
     };
   }
 
-  const nrkFallback = await fetchNrkRss(ctx.nrkSlug, ctx.nrkLabel, limit);
+  // mode === "alle" — all news strictly mentioning the user's kommune/virksomhet/objekt
+  const allItems = await fetchGoogleNewsNo(
+    searchBase,
+    Math.max(limit * 2, 16)
+  );
+  const filteredAll = deduplicateAndSort(filterRelevant(allItems)).slice(
+    0,
+    limit
+  );
   return {
-    items: deduplicateAndSort(nrkFallback),
-    feedLabel: ctx.nrkLabel,
-    queryUsed: ctx.nrkLabel,
+    items: filteredAll,
+    feedLabel: `Alle relevante nyheter · ${displayTarget}`,
+    queryUsed: displayTarget,
     fetchedAt,
-    usedFallback: true,
   };
 }

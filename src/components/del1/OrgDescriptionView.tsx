@@ -10,6 +10,10 @@ import {
   fetchOrganizationFromUrl,
   ImportedOrgDraft,
 } from "@/lib/websiteImporter";
+import {
+  buildProjectRelevanceTerms,
+  isNewsItemRelevant,
+} from "@/lib/newsFetcher";
 import { CheckSquare, Database, Loader2, Plus, Square } from "lucide-react";
 
 const textareaClass =
@@ -174,11 +178,15 @@ export function OrgDescriptionView() {
             : []),
         ];
 
+        const relevanceTerms = buildProjectRelevanceTerms(prev);
         const existingNews = prev.savedNews ?? [];
         const seenUrls = new Set(existingNews.map((n) => n.url));
         const mergedNews = [...existingNews];
         for (const item of fetchedDraft.policeNews ?? []) {
-          if (!seenUrls.has(item.url)) {
+          if (
+            !seenUrls.has(item.url) &&
+            isNewsItemRelevant(item, relevanceTerms)
+          ) {
             seenUrls.add(item.url);
             mergedNews.push(item);
           }
