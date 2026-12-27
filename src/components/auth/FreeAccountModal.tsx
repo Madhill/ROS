@@ -1,17 +1,24 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useRos } from "@/context/RosContext";
+import {
+  fetchSsbMunicipalities,
+  formatOrgNumberDisplay,
+  SsbMunicipalityCode,
+} from "@/lib/ssbMunicipalities";
 import { AnalysisMode } from "@/types/ros";
 import {
   AlertCircle,
   ArrowRight,
   Building2,
   Landmark,
+  Loader2,
   Mail,
+  Search,
   UserCheck,
   X,
 } from "lucide-react";
@@ -59,6 +66,12 @@ export function FreeAccountModal() {
   const [mode, setMode] = useState<AnalysisMode>("kommune");
   const [formError, setFormError] = useState<string | null>(null);
 
+  const [municipalities, setMunicipalities] = useState<SsbMunicipalityCode[]>([]);
+  const [municipalitiesLoading, setMunicipalitiesLoading] = useState(false);
+  const [municipalitiesError, setMunicipalitiesError] = useState<string | null>(null);
+  const [municipalitySearch, setMunicipalitySearch] = useState("");
+  const [selectedMunicipalityOrg, setSelectedMunicipalityOrg] = useState("");
+
   useEffect(() => {
     if (accountModalOpen) {
       setFormError(null);
@@ -72,6 +85,50 @@ export function FreeAccountModal() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountModalOpen]);
+
+  useEffect(() => {
+    if (!accountModalOpen || mode !== "kommune") return;
+    if (municipalities.length > 0) return;
+
+    let cancelled = false;
+    setMunicipalitiesLoading(true);
+    setMunicipalitiesError(null);
+
+    fetchSsbMunicipalities()
+      .then((list) => {
+        if (cancelled) return;
+        setMunicipalities(list);
+        if (organization.trim()) {
+          const match = list.find(
+            (m) => m.name.toLocaleLowerCase("nb-NO") === organization.trim().toLocaleLowerCase("nb-NO")
+          );
+          if (match) setSelectedMunicipalityOrg(match.orgNumber);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setMunicipalitiesError(
+          err instanceof Error ? err.message : "Kunne ikke laste kommunelisten fra SSB."
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setMunicipalitiesLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accountModalOpen, mode, municipalities.length, organization]);
+
+  const filteredMunicipalities = useMemo(() => {
+    const q = municipalitySearch.trim().toLocaleLowerCase("nb-NO");
+    if (!q) return municipalities;
+    return municipalities.filter(
+      (m) =>
+        m.name.toLocaleLowerCase("nb-NO").includes(q) ||
+        m.orgNumber.includes(q.replace(/\s+/g, ""))
+    );
+  }, [municipalities, municipalitySearch]);
 
   useEffect(() => {
     if (!accountModalOpen) return;
@@ -134,6 +191,19 @@ export function FreeAccountModal() {
   const handleGoogleSignup = async () => {
     const ok = await signInWithGoogle();
     if (ok) {
+      const cleanOrg = organization.trim();
+      if (cleanOrg || mode !== project.profile.mode) {
+        updateProject((prev) => ({
+          ...prev,
+          profile: {
+            ...prev.profile,
+            mode,
+            organizationName: prev.profile.organizationName.trim()
+              ? prev.profile.organizationName
+              : cleanOrg,
+          },
+        }));
+      }
       const targetPath = consumePendingRedirectPath() || "/del-1/profil";
       showToast("Innlogget med Google-konto!", "success");
       router.push(targetPath);
@@ -289,21 +359,66 @@ export function FreeAccountModal() {
                 className="mb-1 block text-xs font-semibold text-ax-text"
               >
                 {mode === "kommune"
-                  ? "Kommune (valgfritt)"
+                  ? "Velg kommune (fra SSB)"
                   : "Virksomhet eller objekt (valgfritt)"}
               </label>
-              <input
-                id="free-acc-org"
-                type="text"
-                value={organization}
-                onChange={(e) => setOrganization(e.target.value)}
-                placeholder={
-                  mode === "kommune"
-                    ? "F.eks. Trondheim kommune"
-                    : "F.eks. Nordlys Energi AS"
-                }
-                className={inputClass}
-              />
+
+              {mode === "kommune" && !municipalitiesError ? (
+                <div className="space-y-2">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ax-text-subtle" />
+                    <input
+                      type="text"
+                      value={municipalitySearch}
+                      onChange={(e) => setMunicipalitySearch(e.target.value)}
+                      placeholder="Søk etter kommune eller org.nr.…"
+                      aria-label="Søk i SSBs kommuneliste"
+                      className="h-9 w-full rounded-[6px] border border-ax-border-input bg-ax-bg pr-3 pl-9 text-xs text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:bg-ax-surface focus:outline-none"
+                    />
+                  </div>
+                  <div className="relative">
+                    <select
+                      id="free-acc-org"
+                      value={selectedMunicipalityOrg}
+                      disabled={municipalitiesLoading}
+                      onChange={(e) => {
+                        const orgNo = e.target.value;
+                        setSelectedMunicipalityOrg(orgNo);
+                        const chosen = municipalities.find((m) => m.orgNumber === orgNo);
+                        setOrganization(chosen ? chosen.name : "");
+                      }}
+                      className={`${inputClass} disabled:opacity-60`}
+                    >
+                      <option value="">
+                        {municipalitiesLoading
+                          ? "Laster kommuner fra SSB…"
+                          : `Velg kommune (${filteredMunicipalities.length} treff)`}
+                      </option>
+                      {filteredMunicipalities.map((m) => (
+                        <option key={m.orgNumber} value={m.orgNumber}>
+                          {m.name} ({formatOrgNumberDisplay(m.orgNumber)})
+                        </option>
+                      ))}
+                    </select>
+                    {municipalitiesLoading && (
+                      <Loader2 className="pointer-events-none absolute top-1/2 right-8 h-4 w-4 -translate-y-1/2 animate-spin text-ax-blue" />
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <input
+                  id="free-acc-org"
+                  type="text"
+                  value={organization}
+                  onChange={(e) => setOrganization(e.target.value)}
+                  placeholder={
+                    mode === "kommune"
+                      ? "F.eks. Trondheim kommune"
+                      : "F.eks. Nordlys Energi AS"
+                  }
+                  className={inputClass}
+                />
+              )}
             </div>
 
             <button

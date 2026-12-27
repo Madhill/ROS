@@ -1,7 +1,8 @@
 import {
   DSB_EXAMPLE_GOALS_VIRKSOMHET,
 } from "@/data/dsbReference";
-import { AnalysisMode, SizeProfile } from "@/types/ros";
+import { AnalysisMode, RosNewsItem, SizeProfile } from "@/types/ros";
+import { fetchPolitietDistrictNews } from "@/lib/newsFetcher";
 
 export type ObjectResearchStepStatus =
   | "pending"
@@ -60,6 +61,9 @@ export interface ImportedObjectDraft {
   nveFloodText?: string;
   nveLandslideLevel?: number;
   nveLandslideText?: string;
+  policeDistrictName?: string;
+  policeDistrictUrl?: string;
+  policeNews?: RosNewsItem[];
   registeredEntities: ObjectRegisteredEntity[];
   candidates: ObjectCandidate[];
   populationOrSizeNote: string;
@@ -649,7 +653,15 @@ export async function fetchObjectFromInput(
     ? fetchJsonWithTimeout<BrregResponse>(brregQueryUrl, 8000)
     : Promise.resolve(null);
 
-  const [[floodArr, slideArr], brregRes] = await Promise.all([nvePromise, brregPromise]);
+  const policePromise = fetchPolitietDistrictNews(countyName, municipalityName, 6);
+  const [[floodArr, slideArr], brregRes, policeRes] = await Promise.all([
+    nvePromise,
+    brregPromise,
+    policePromise,
+  ]);
+  if (policeRes.items.length > 0) {
+    sourcesUsed.push(`${policeRes.district.label} (politiet.no/siste-nytt)`);
+  }
 
   let nveFloodLevel: number | undefined;
   let nveFloodText: string | undefined;
@@ -841,6 +853,9 @@ export async function fetchObjectFromInput(
     nveFloodText,
     nveLandslideLevel,
     nveLandslideText,
+    policeDistrictName: policeRes.district.label,
+    policeDistrictUrl: policeRes.district.webUrl,
+    policeNews: policeRes.items,
     registeredEntities,
     candidates,
     populationOrSizeNote,

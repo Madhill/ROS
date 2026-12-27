@@ -1,7 +1,129 @@
 import { RosNewsItem, RosProject } from "@/types/ros";
 import { readResponseTextBounded, sanitizeHttpUrl } from "@/lib/security";
 
-export type NewsFilterMode = "ros" | "alle" | "nrk";
+export type NewsFilterMode = "ros" | "politiet" | "alle" | "nrk";
+
+export interface PoliceDistrictInfo {
+  slug: string;
+  label: string;
+  webUrl: string;
+  rssUrl: string;
+}
+
+const POLICE_DISTRICTS: {
+  slug: string;
+  label: string;
+  counties: string[];
+  municipalities?: string[];
+}[] = [
+  {
+    slug: "oslo",
+    label: "Oslo politidistrikt",
+    counties: ["oslo"],
+    municipalities: ["oslo", "asker", "bærum", "baerum"],
+  },
+  {
+    slug: "ost",
+    label: "Øst politidistrikt",
+    counties: ["østfold", "ostfold", "akershus"],
+  },
+  {
+    slug: "innlandet",
+    label: "Innlandet politidistrikt",
+    counties: ["innlandet"],
+  },
+  {
+    slug: "sor-ost",
+    label: "Sør-Øst politidistrikt",
+    counties: ["buskerud", "vestfold", "telemark"],
+  },
+  {
+    slug: "agder",
+    label: "Agder politidistrikt",
+    counties: ["agder"],
+  },
+  {
+    slug: "sor-vest",
+    label: "Sør-Vest politidistrikt",
+    counties: ["rogaland"],
+    municipalities: ["sveio", "etne", "bømlo", "stord", "fitjar", "tysnes"],
+  },
+  {
+    slug: "vest",
+    label: "Vest politidistrikt",
+    counties: ["vestland"],
+  },
+  {
+    slug: "more-og-romsdal",
+    label: "Møre og Romsdal politidistrikt",
+    counties: ["møre", "more", "romsdal"],
+  },
+  {
+    slug: "trondelag",
+    label: "Trøndelag politidistrikt",
+    counties: ["trøndelag", "trondelag"],
+  },
+  {
+    slug: "nordland",
+    label: "Nordland politidistrikt",
+    counties: ["nordland"],
+  },
+  {
+    slug: "troms",
+    label: "Troms politidistrikt",
+    counties: ["troms"],
+  },
+  {
+    slug: "finnmark",
+    label: "Finnmark politidistrikt",
+    counties: ["finnmark"],
+  },
+];
+
+export function resolvePoliceDistrict(
+  countyName?: string,
+  municipalityName?: string
+): PoliceDistrictInfo {
+  const muniLower = (municipalityName ?? "")
+    .replace(/\s+kommune$/i, "")
+    .trim()
+    .toLocaleLowerCase("nb-NO");
+  if (muniLower) {
+    const muniHit = POLICE_DISTRICTS.find((d) =>
+      d.municipalities?.some((m) => muniLower === m || muniLower.includes(m))
+    );
+    if (muniHit) {
+      return {
+        slug: muniHit.slug,
+        label: muniHit.label,
+        webUrl: `https://www.politiet.no/siste-nytt?distrikt=${muniHit.slug}`,
+        rssUrl: `https://api.siste-nytt.politiet.no/rss/nyheter?distrikt=${muniHit.slug}`,
+      };
+    }
+  }
+
+  const countyLower = (countyName ?? "").toLocaleLowerCase("nb-NO");
+  if (countyLower) {
+    const countyHit = POLICE_DISTRICTS.find((d) =>
+      d.counties.some((c) => countyLower.includes(c))
+    );
+    if (countyHit) {
+      return {
+        slug: countyHit.slug,
+        label: countyHit.label,
+        webUrl: `https://www.politiet.no/siste-nytt?distrikt=${countyHit.slug}`,
+        rssUrl: `https://api.siste-nytt.politiet.no/rss/nyheter?distrikt=${countyHit.slug}`,
+      };
+    }
+  }
+
+  return {
+    slug: "",
+    label: "Politiet (nasjonalt)",
+    webUrl: "https://www.politiet.no/siste-nytt",
+    rssUrl: "https://api.siste-nytt.politiet.no/rss/nyheter",
+  };
+}
 
 export interface NewsFetchResult {
   items: RosNewsItem[];
@@ -141,9 +263,14 @@ export function getDefaultNewsContext(project: RosProject): {
   entityQuery: string;
   nrkSlug: string;
   nrkLabel: string;
+  policeDistrict: PoliceDistrictInfo;
 } {
   const nrk = resolveNrkFeedForCounty(project.researchMetadata?.countyName);
   const rawName = project.profile.organizationName.trim();
+  const policeDistrict = resolvePoliceDistrict(
+    project.researchMetadata?.countyName,
+    project.researchMetadata?.postalCity || rawName
+  );
   const isObject = project.researchMetadata?.importKind === "object";
 
   let entityQuery = rawName;
@@ -165,6 +292,7 @@ export function getDefaultNewsContext(project: RosProject): {
     entityQuery,
     nrkSlug: nrk.slug,
     nrkLabel: nrk.label,
+    policeDistrict,
   };
 }
 
@@ -316,6 +444,52 @@ function deduplicateAndSort(items: RosNewsItem[]): RosNewsItem[] {
   return unique;
 }
 
+export async function fetchPolitietDistrictNews(
+  countyName?: string,
+  municipalityName?: string,
+  limit = 6
+): Promise<{ district: PoliceDistrictInfo; items: RosNewsItem[] }> {
+  const district = resolvePoliceDistrict(countyName, municipalityName);
+  try {
+    const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(
+      district.rssUrl
+    )}`;
+    const res = await fetchWithTimeout(endpoint, 8000);
+    if (!res.ok) return { district, items: [] };
+    const rawJson = await readResponseTextBounded(res);
+    if (!rawJson) return { district, items: [] };
+    const data = JSON.parse(rawJson) as Rss2JsonResponse;
+    if (data.status !== "ok" || !Array.isArray(data.items)) {
+      return { district, items: [] };
+    }
+
+    const items = data.items
+      .map((item, idx): RosNewsItem | null => {
+        const safeUrl = sanitizeHttpUrl(item.link);
+        const title = stripHtml(item.title);
+        if (!title || !safeUrl) return null;
+        const summary = stripHtml(item.description);
+        return {
+          id: `politiet-${district.slug || "no"}-${idx}-${title.slice(0, 18).replace(/\W+/g, "")}`,
+          title,
+          source: `${district.label} (politiet.no)`,
+          url: safeUrl,
+          publishedAt: toIsoDate(item.pubDate),
+          summary: summary && summary !== title ? summary.slice(0, 220) : undefined,
+          categoryHint:
+            inferDsbCategoryFromText(`${title} ${summary}`) ??
+            "Kriminalitet/tilsiktede handlinger",
+        };
+      })
+      .filter((item): item is RosNewsItem => item !== null)
+      .slice(0, limit);
+
+    return { district, items };
+  } catch {
+    return { district, items: [] };
+  }
+}
+
 export async function fetchLatestNewsForProject(
   project: RosProject,
   options?: {
@@ -331,6 +505,21 @@ export async function fetchLatestNewsForProject(
   const baseQuery = custom || ctx.entityQuery;
   const fetchedAt = new Date().toISOString();
 
+  // Direct Politiet district feed if requested
+  if (mode === "politiet") {
+    const policeRes = await fetchPolitietDistrictNews(
+      project.researchMetadata?.countyName,
+      project.researchMetadata?.postalCity || project.profile.organizationName,
+      limit
+    );
+    return {
+      items: deduplicateAndSort(policeRes.items),
+      feedLabel: `${policeRes.district.label} · politiet.no/siste-nytt`,
+      queryUsed: policeRes.district.label,
+      fetchedAt,
+    };
+  }
+
   // Direct NRK feed if requested or if no org/query exists yet
   if (mode === "nrk" || !baseQuery) {
     const nrkItems = await fetchNrkRss(ctx.nrkSlug, ctx.nrkLabel, limit);
@@ -344,7 +533,15 @@ export async function fetchLatestNewsForProject(
 
   if (mode === "ros") {
     const rosQuery = `${baseQuery} (beredskap OR flom OR skred OR brann OR strømbrudd OR uvær OR sikkerhet OR krise OR cyber OR ulykke)`;
-    let items = await fetchGoogleNewsNo(rosQuery, limit);
+    const [gnItems, policeRes] = await Promise.all([
+      fetchGoogleNewsNo(rosQuery, limit),
+      fetchPolitietDistrictNews(
+        project.researchMetadata?.countyName,
+        project.researchMetadata?.postalCity || project.profile.organizationName,
+        4
+      ),
+    ]);
+    let items = [...gnItems, ...policeRes.items];
 
     // If too narrow, widen to general entity query
     if (items.length < 3) {
@@ -357,7 +554,10 @@ export async function fetchLatestNewsForProject(
     if (items.length > 0) {
       return {
         items,
-        feedLabel: `Google News NO · ${baseQuery}`,
+        feedLabel:
+          policeRes.items.length > 0
+            ? `Google News NO + ${policeRes.district.label} · ${baseQuery}`
+            : `Google News NO · ${baseQuery}`,
         queryUsed: baseQuery,
         fetchedAt,
       };

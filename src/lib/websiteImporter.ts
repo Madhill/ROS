@@ -1,4 +1,5 @@
-import { AnalysisMode, SizeProfile } from "@/types/ros";
+import { AnalysisMode, RosNewsItem, SizeProfile } from "@/types/ros";
+import { fetchPolitietDistrictNews } from "@/lib/newsFetcher";
 import { isPrivateOrReservedHost, readResponseTextBounded } from "@/lib/security";
 import {
   DSB_EXAMPLE_GOALS_KOMMUNE,
@@ -57,6 +58,9 @@ export interface ImportedOrgDraft {
   nveFloodText?: string;
   nveLandslideLevel?: number;
   nveLandslideText?: string;
+  policeDistrictName?: string;
+  policeDistrictUrl?: string;
+  policeNews?: RosNewsItem[];
   websiteTitle?: string;
   websiteDescription?: string;
   sourcesUsed: string[];
@@ -1012,18 +1016,27 @@ async function completeResearchDraft(params: {
       : "Ikke relevant / ikke funnet"
   );
 
-  // Phase 3: SSB Tabell 11342 + NVE Varsom (both require municipality code)
+  // Phase 3: SSB Tabell 11342 + NVE Varsom + Politiet distriktsnyheter (politiet.no/siste-nytt)
   let ssbStats: Awaited<ReturnType<typeof fetchSsbMunicipalityStats>> = null;
   let nveWarnings: Awaited<ReturnType<typeof fetchNveWarnings>> = null;
+  let policeRes: Awaited<ReturnType<typeof fetchPolitietDistrictNews>> | null = null;
+
+  const policePromise = fetchPolitietDistrictNews(
+    kartverket?.countyName,
+    kartverket?.municipalityName || muniNameGuess,
+    6
+  );
 
   if (resolvedMuniCode) {
     setStep("ssb", "loading");
-    const [ssbOutcome, nveOutcome] = await Promise.allSettled([
+    const [ssbOutcome, nveOutcome, policeOutcome] = await Promise.allSettled([
       fetchSsbMunicipalityStats(resolvedMuniCode),
       fetchNveWarnings(resolvedMuniCode),
+      policePromise,
     ]);
     ssbStats = ssbOutcome.status === "fulfilled" ? ssbOutcome.value : null;
     nveWarnings = nveOutcome.status === "fulfilled" ? nveOutcome.value : null;
+    policeRes = policeOutcome.status === "fulfilled" ? policeOutcome.value : null;
 
     setStep(
       "ssb",
@@ -1034,9 +1047,12 @@ async function completeResearchDraft(params: {
     );
     setStep(
       "nve-wiki",
-      nveWarnings || wikipediaExtract ? "done" : "skipped",
+      nveWarnings || wikipediaExtract || (policeRes && policeRes.items.length > 0)
+        ? "done"
+        : "skipped",
       [
         nveWarnings ? "NVE Varsom" : null,
+        policeRes && policeRes.items.length > 0 ? policeRes.district.label : null,
         wikipediaExtract ? "Wikipedia" : null,
       ]
         .filter(Boolean)
@@ -1044,10 +1060,16 @@ async function completeResearchDraft(params: {
     );
   } else {
     setStep("ssb", "skipped", "Krever kommunenummer");
+    policeRes = await policePromise.catch(() => null);
     setStep(
       "nve-wiki",
-      wikipediaExtract ? "done" : "skipped",
-      wikipediaExtract ? "Wikipedia hentet" : "Ingen treff"
+      wikipediaExtract || (policeRes && policeRes.items.length > 0) ? "done" : "skipped",
+      [
+        policeRes && policeRes.items.length > 0 ? policeRes.district.label : null,
+        wikipediaExtract ? "Wikipedia hentet" : null,
+      ]
+        .filter(Boolean)
+        .join(" + ") || "Ingen treff"
     );
   }
 
@@ -1058,6 +1080,9 @@ async function completeResearchDraft(params: {
   const sourcesUsed: string[] = [];
   if (meta) sourcesUsed.push(`Nettsted (${domain})`);
   if (brreg) sourcesUsed.push("Brønnøysundregistrene");
+  if (policeRes && policeRes.items.length > 0) {
+    sourcesUsed.push(`${policeRes.district.label} (politiet.no/siste-nytt)`);
+  }
   if (kartverket) sourcesUsed.push("Kartverket");
   if (ssbStats) sourcesUsed.push("SSB");
   if (nveWarnings) sourcesUsed.push("NVE Varsom");
@@ -1330,6 +1355,9 @@ async function completeResearchDraft(params: {
     nveFloodText: nveWarnings?.floodText,
     nveLandslideLevel: nveWarnings?.landslideLevel,
     nveLandslideText: nveWarnings?.landslideText,
+    policeDistrictName: policeRes?.district.label,
+    policeDistrictUrl: policeRes?.district.webUrl,
+    policeNews: policeRes?.items ?? [],
     websiteTitle: meta?.title,
     websiteDescription: meta?.description || meta?.excerpt,
     sourcesUsed,

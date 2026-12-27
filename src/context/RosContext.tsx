@@ -426,7 +426,8 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
               ks.id !== websiteSourceId &&
               ks.id !== brregSourceId &&
               ks.id !== "ks-imported-object-maps" &&
-              ks.id !== "ks-imported-object-brreg"
+              ks.id !== "ks-imported-object-brreg" &&
+              ks.id !== "ks-imported-politiet"
           )
           .map((ks) => {
             if (ks.id === "ks-5" && draft.population) {
@@ -497,6 +498,19 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
                 },
               ]
             : []),
+          ...(draft.policeNews && draft.policeNews.length > 0
+            ? [
+                {
+                  id: "ks-imported-politiet",
+                  name: `${draft.policeDistrictName || "Politiet"} – Siste nytt`,
+                  provider: "Politiet (politiet.no/siste-nytt)",
+                  description: `${draft.policeNews.length} aktuelle meldinger hentet fra politidistriktet ved import`,
+                  inKunnskapsbanken: false,
+                  checked: true,
+                  notes: draft.policeDistrictUrl || "https://www.politiet.no/siste-nytt",
+                },
+              ]
+            : []),
         ];
 
         return {
@@ -536,10 +550,22 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
           actors: newActors ?? prev.actors,
           events: newEvents ?? prev.events,
           actionPlan: newActionPlan ?? prev.actionPlan,
-          savedNews:
-            prev.profile.organizationName !== draft.organizationName
-              ? []
-              : prev.savedNews,
+          savedNews: (() => {
+            const existing =
+              prev.profile.organizationName !== draft.organizationName
+                ? []
+                : prev.savedNews ?? [];
+            const incoming = draft.policeNews ?? [];
+            const seenUrls = new Set(existing.map((n) => n.url));
+            const merged = [...existing];
+            for (const item of incoming) {
+              if (!seenUrls.has(item.url)) {
+                seenUrls.add(item.url);
+                merged.push(item);
+              }
+            }
+            return merged.slice(0, MAX_IMPORT_NEWS);
+          })(),
           researchMetadata: {
             importKind: "organization",
             sourceUrl: draft.sourceUrl,
@@ -610,7 +636,8 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
               ks.id !== objectMapSourceId &&
               ks.id !== brregObjSourceId &&
               ks.id !== "ks-imported-website" &&
-              ks.id !== "ks-imported-brreg"
+              ks.id !== "ks-imported-brreg" &&
+              ks.id !== "ks-imported-politiet"
           )
           .map((ks) => {
             if (ks.id === "ks-7") {
@@ -675,6 +702,19 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
                 },
               ]
             : []),
+          ...(draft.policeNews && draft.policeNews.length > 0
+            ? [
+                {
+                  id: "ks-imported-politiet",
+                  name: `${draft.policeDistrictName || "Politiet"} – Siste nytt`,
+                  provider: "Politiet (politiet.no/siste-nytt)",
+                  description: `${draft.policeNews.length} aktuelle meldinger hentet fra politidistriktet ved import`,
+                  inKunnskapsbanken: false,
+                  checked: true,
+                  notes: draft.policeDistrictUrl || "https://www.politiet.no/siste-nytt",
+                },
+              ]
+            : []),
         ];
 
         const addrLabel =
@@ -718,10 +758,22 @@ export function RosProvider({ children }: { children: React.ReactNode }) {
           actors: newActors ?? prev.actors,
           events: newEvents ?? prev.events,
           actionPlan: newActionPlan ?? prev.actionPlan,
-          savedNews:
-            prev.profile.organizationName !== draft.objectName
-              ? []
-              : prev.savedNews,
+          savedNews: (() => {
+            const existing =
+              prev.profile.organizationName !== draft.objectName
+                ? []
+                : prev.savedNews ?? [];
+            const incoming = draft.policeNews ?? [];
+            const seenUrls = new Set(existing.map((n) => n.url));
+            const merged = [...existing];
+            for (const item of incoming) {
+              if (!seenUrls.has(item.url)) {
+                seenUrls.add(item.url);
+                merged.push(item);
+              }
+            }
+            return merged.slice(0, MAX_IMPORT_NEWS);
+          })(),
           researchMetadata: {
             importKind: "object",
             sourceUrl: draft.googleMapsUrl,

@@ -735,51 +735,160 @@ export function ReportExportView() {
                 ? "Ingen tiltak registrert i oppfølgingsplanen."
                 : "Ingen offentlige tiltak tilgjengelig i denne versjonen (øvrige tiltak tilhører skjermede hendelser)."}
             </p>
-          ) : (
-            <div className="overflow-x-auto print:overflow-visible">
-            <table className="w-full min-w-[680px] border-collapse border border-ax-border text-left text-xs print:min-w-0">
-              <thead>
-                <tr className="bg-ax-subtle text-[11px] font-bold text-ax-text">
-                  <th className="border border-ax-border px-2 py-2">Hovedmål / Delmål</th>
-                  <th className="border border-ax-border px-2 py-2">Tiltak</th>
-                  <th className="border border-ax-border px-2 py-2">Virkemiddel</th>
-                  <th className="border border-ax-border px-2 py-2">Styrbarhet</th>
-                  <th className="border border-ax-border px-2 py-2">Ansvarlig</th>
-                  <th className="border border-ax-border px-2 py-2">Frist</th>
-                  <th className="border border-ax-border px-2 py-2">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleActions.map((item) => (
-                    <tr key={item.id}>
-                      <td className="border border-ax-border px-2 py-1.5">
-                        <div className="font-bold text-ax-text">{item.hovedmal}</div>
-                        <div className="text-[11px] text-ax-text-subtle">{item.delmal}</div>
-                      </td>
-                      <td className="border border-ax-border px-2 py-1.5 text-ax-text">
-                        {item.tiltak}
-                      </td>
-                      <td className="border border-ax-border px-2 py-1.5 text-ax-text-subtle">
-                        {item.virkemiddel}
-                      </td>
-                      <td className="border border-ax-border px-2 py-1.5 text-ax-text-subtle">
-                        {item.styrbarhet}
-                      </td>
-                      <td className="border border-ax-border px-2 py-1.5 text-ax-text-subtle">
-                        {item.ansvarlig || "—"}
-                      </td>
-                      <td className="border border-ax-border px-2 py-1.5 font-mono text-[11px] tabular">
-                        {item.frist || "—"}
-                      </td>
-                      <td className="border border-ax-border px-2 py-1.5 font-bold text-ax-text">
-                        {item.status}
-                      </td>
-                    </tr>
+          ) : (() => {
+            const isEnterprise = project.profile.mode === "virksomhet";
+            const orgName =
+              project.profile.organizationName.trim() ||
+              (isEnterprise ? "virksomheten" : "kommunen");
+
+            // Identify top exposed critical functions & event themes for relevant, distinct goals
+            const exposedFnNames = project.criticalFunctions
+              .filter((f) => f.active)
+              .map((fn) => ({
+                name: fn.name,
+                hits: includedEvents.filter((e) =>
+                  e.vulnerability.affectedFunctions.includes(fn.id)
+                ).length,
+              }))
+              .filter((x) => x.hits > 0)
+              .sort((a, b) => b.hits - a.hits)
+              .slice(0, 2)
+              .map((x) => x.name.toLocaleLowerCase("nb-NO"));
+
+            const hasNatureOrClimate = includedEvents.some((e) =>
+              /natur|flom|skred|storm|ekstrem|klima|skogbrann/i.test(
+                `${e.category} ${e.name}`
+              )
+            );
+            const hasCyberOrIkt = includedEvents.some((e) =>
+              /cyber|ikt|ekom|strøm|digital|data/i.test(`${e.category} ${e.name}`)
+            );
+
+            const relevantGoals = [
+              {
+                hovedmal: `Styrke forebyggende barrierer og redusere sårbarhet i ${orgName}`,
+                delmal: hasNatureOrClimate
+                  ? "Tilpasse arealbruk, bygg og teknisk infrastruktur mot naturfarer og ekstremvær"
+                  : hasCyberOrIkt
+                  ? "Herde kritiske IKT- og forsyningssystemer med bedre tekniske og organisatoriske barrierer"
+                  : "Gjennomføre målrettede risikoreduserende tiltak for hendelsene med høyest risikonivå",
+              },
+              {
+                hovedmal: "Sikre kontinuitet i kritiske funksjoner og rask krisehåndtering",
+                delmal:
+                  exposedFnNames.length > 0
+                    ? `Etablere reservekapasitet og beredskapsrutiner for særlig utsatte funksjoner som ${exposedFnNames.join(" og ")}`
+                    : "Styrke kriseledelse, reservekraft, varsling og evakueringsevne ved langvarig bortfall",
+              },
+              {
+                hovedmal: "Forankre samfunnssikkerhet i planverk, samvirke og øvelser",
+                delmal: isEnterprise
+                  ? "Innarbeide oppfølgingstiltak i styringssystem og budsjett, avklare leverandørroller og øve årlig"
+                  : "Innarbeide tiltak i kommuneplan og økonomiplan, samt øve samvirke med nødetater og beredskapsråd",
+              },
+            ];
+
+            const suggestedGoals: { hovedmal: string; delmal: string }[] = [];
+            const seenHovedmal = new Set<string>();
+            const seenDelmal = new Set<string>();
+
+            for (const item of visibleActions) {
+              const h = item.hovedmal.trim();
+              const d = item.delmal.trim();
+              if (!h || !d) continue;
+              const hKey = h.toLocaleLowerCase("nb-NO");
+              const dKey = d.toLocaleLowerCase("nb-NO");
+              if (!seenHovedmal.has(hKey) && !seenDelmal.has(dKey)) {
+                seenHovedmal.add(hKey);
+                seenDelmal.add(dKey);
+                suggestedGoals.push({ hovedmal: h, delmal: d });
+              }
+              if (suggestedGoals.length === 3) break;
+            }
+
+            for (const goal of relevantGoals) {
+              if (suggestedGoals.length >= 3) break;
+              const hKey = goal.hovedmal.toLocaleLowerCase("nb-NO");
+              const dKey = goal.delmal.toLocaleLowerCase("nb-NO");
+              if (!seenHovedmal.has(hKey) && !seenDelmal.has(dKey)) {
+                seenHovedmal.add(hKey);
+                seenDelmal.add(dKey);
+                suggestedGoals.push(goal);
+              }
+            }
+
+            return (
+            <div className="space-y-3">
+              <div className="print-avoid-break rounded-[6px] border border-ax-border bg-ax-bg p-3.5 text-xs">
+                <h3 className="mb-2 text-[11px] font-bold tracking-wider text-ax-text-subtle uppercase">
+                  Foreslåtte hovedmål og delmål (3 forslag)
+                </h3>
+                <ol className="grid gap-2.5 sm:grid-cols-3">
+                  {suggestedGoals.map((goal, idx) => (
+                    <li
+                      key={`goal-${idx}`}
+                      className="rounded-[4px] border border-ax-border bg-ax-surface p-2.5"
+                    >
+                      <div className="text-[11px] font-semibold text-ax-blue">
+                        Forslag {idx + 1}
+                      </div>
+                      {goal.hovedmal && (
+                        <div className="mt-0.5 font-bold text-ax-text">
+                          {goal.hovedmal}
+                        </div>
+                      )}
+                      {goal.delmal && (
+                        <div className="mt-1 text-[11px] leading-snug text-ax-text-subtle">
+                          <span className="font-semibold text-ax-text">Delmål: </span>
+                          {goal.delmal}
+                        </div>
+                      )}
+                    </li>
                   ))}
-              </tbody>
-            </table>
+                </ol>
+              </div>
+
+              <div className="overflow-x-auto print:overflow-visible">
+                <table className="w-full min-w-[600px] border-collapse border border-ax-border text-left text-xs print:min-w-0">
+                  <thead>
+                    <tr className="bg-ax-subtle text-[11px] font-bold text-ax-text">
+                      <th className="border border-ax-border px-2 py-2">Tiltak</th>
+                      <th className="border border-ax-border px-2 py-2">Virkemiddel</th>
+                      <th className="border border-ax-border px-2 py-2">Styrbarhet</th>
+                      <th className="border border-ax-border px-2 py-2">Ansvarlig</th>
+                      <th className="border border-ax-border px-2 py-2">Frist</th>
+                      <th className="border border-ax-border px-2 py-2">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleActions.map((item) => (
+                      <tr key={item.id}>
+                        <td className="border border-ax-border px-2 py-1.5 text-ax-text">
+                          {item.tiltak}
+                        </td>
+                        <td className="border border-ax-border px-2 py-1.5 text-ax-text-subtle">
+                          {item.virkemiddel}
+                        </td>
+                        <td className="border border-ax-border px-2 py-1.5 text-ax-text-subtle">
+                          {item.styrbarhet}
+                        </td>
+                        <td className="border border-ax-border px-2 py-1.5 text-ax-text-subtle">
+                          {item.ansvarlig || "—"}
+                        </td>
+                        <td className="border border-ax-border px-2 py-1.5 text-xs tabular">
+                          {item.frist || "—"}
+                        </td>
+                        <td className="border border-ax-border px-2 py-1.5 font-bold text-ax-text">
+                          {item.status}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          )}
+            );
+          })()}
         </section>
 
         <footer className="border-t border-ax-border pt-4 text-center text-xs font-semibold text-ax-text-subtle">

@@ -224,6 +224,11 @@ export function LatestNewsPanel({
                 disabled: !newsContext.entityQuery && !activeCustomQuery,
               },
               {
+                id: "politiet" as NewsFilterMode,
+                label: newsContext.policeDistrict.label,
+                disabled: false,
+              },
+              {
                 id: "alle" as NewsFilterMode,
                 label: "Alle nyheter",
                 disabled: !newsContext.entityQuery && !activeCustomQuery,
