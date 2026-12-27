@@ -29,7 +29,8 @@ export type BoxIllustrationKind =
   | "step-3-5"
   | "step-3-6"
   | "event-selection"
-  | "custom-event";
+  | "custom-event"
+  | "security-law";
 
 export function BoxIllustrationSvg({
   kind,
@@ -625,6 +626,34 @@ export function BoxIllustrationSvg({
           <circle cx="46" cy="44" r="8.8" fill="#06893A" />
           <line x1="46" y1="39.5" x2="46" y2="48.5" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
           <line x1="41.5" y1="44" x2="50.5" y2="44" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      )}
+
+      {kind === "security-law" && (
+        <g>
+          {/* National security shield + law paragraph & compliance checklist (flat solid colors) */}
+          <path
+            d="M27 10 L44 16 V30 C44 40.5 36.8 48 27 52 C17.2 48 10 40.5 10 30 V16 Z"
+            fill="#00347D"
+          />
+          <path
+            d="M27 14.5 L40 19.2 V29.8 C40 37.8 34.4 43.8 27 47 C19.6 43.8 14 37.8 14 29.8 V19.2 Z"
+            fill="#FFFFFF"
+          />
+          {/* Law balance / compliance bars inside shield */}
+          <rect x="19" y="22" width="16" height="3" rx="1.5" fill="#06893A" />
+          <rect x="19" y="28" width="13" height="3" rx="1.5" fill="#F59E0B" />
+          <rect x="19" y="34" width="10" height="3" rx="1.5" fill="#EF4444" />
+          {/* Verified checklist badge bottom-right */}
+          <circle cx="46" cy="44" r="11" fill="#FFFFFF" />
+          <circle cx="46" cy="44" r="9.2" fill="#06893A" />
+          <path
+            d="M41.8 44 L44.6 46.8 L50.4 41"
+            stroke="#FFFFFF"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </g>
       )}
     </svg>

@@ -6,6 +6,7 @@ import { useRos } from "@/context/RosContext";
 import { FORM_STEPS, getFormStepPath, SECTION_PATHS } from "@/lib/navigation";
 import { Card, LevelBadge } from "@/components/ui/Badges";
 import { BoxIllustrationKind, BoxIllustrationSvg } from "@/components/ui/BoxIllustrationSvg";
+import { SecurityLawChecklistCard } from "@/components/views/SecurityLawChecklistCard";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 interface StepCardSpec {
@@ -374,6 +375,8 @@ export function DelHubView({ phase }: { phase: "del1" | "del2" | "del3" }) {
           </div>
         </div>
       )}
+
+      {phase === "del2" && <SecurityLawChecklistCard />}
     </div>
   );
 }

@@ -1,8 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { ExemptBadge, LevelBadge, SectionHeader } from "@/components/ui/Badges";
+import {
+  loadSecurityLawCheckedIds,
+  SECURITY_LAW_ITEMS,
+} from "@/components/views/SecurityLawChecklistCard";
 import {
   ACTOR_CATEGORY_LABELS,
   CONSEQUENCE_TYPES,
@@ -21,6 +25,11 @@ export function ReportExportView() {
   const { project, exportJson, terms } = useRos();
   const [reportVersion, setReportVersion] = useState<"offentlig" | "skjermet">("offentlig");
   const [includeBowTies, setIncludeBowTies] = useState(true);
+  const [securityLawChecked, setSecurityLawChecked] = useState<string[]>([]);
+
+  useEffect(() => {
+    setSecurityLawChecked(loadSecurityLawCheckedIds());
+  }, []);
 
   const exemptEvents = project.events.filter((e) => e.exemptFromPublic);
   const includedEvents =
@@ -724,10 +733,66 @@ export function ReportExportView() {
           })}
         </section>
 
-        {/* PLAN FOR OPPFØLGING */}
+        {/* SIKKERHETSLOVEN SJEKKLISTE-RESULTAT */}
+        <section className="print-break-before space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ax-border pb-2">
+            <h2 className="text-xl font-bold text-ax-text">
+              4. Sjekkliste – Sikkerhetsloven (LOV-2018-06-01-24)
+            </h2>
+            <span className="text-xs font-bold text-ax-blue tabular">
+              {securityLawChecked.length} av {SECURITY_LAW_ITEMS.length} krav oppfylt (
+              {Math.round((securityLawChecked.length / SECURITY_LAW_ITEMS.length) * 100)} %)
+            </span>
+          </div>
+
+          <p className="text-xs text-ax-text-subtle">
+            Statusoversikt for virksomhetens etterlevelse av sentrale plikter i lov om nasjonal
+            sikkerhet (LOV-2018-06-01-24, kapittel 4–9).
+          </p>
+
+          <div className="overflow-x-auto print:overflow-visible">
+            <table className="w-full min-w-[600px] border-collapse border border-ax-border text-left text-xs print:min-w-0">
+              <thead>
+                <tr className="bg-ax-subtle text-[11px] font-bold text-ax-text">
+                  <th className="w-24 border border-ax-border px-2 py-2">Paragraf</th>
+                  <th className="w-56 border border-ax-border px-2 py-2">Lovkrav</th>
+                  <th className="border border-ax-border px-2 py-2">Beskrivelse</th>
+                  <th className="w-28 border border-ax-border px-2 py-2">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SECURITY_LAW_ITEMS.map((item) => {
+                  const isFulfilled = securityLawChecked.includes(item.id);
+                  return (
+                    <tr key={item.id}>
+                      <td className="border border-ax-border px-2 py-1.5 font-mono text-[11px] font-bold text-ax-blue">
+                        {item.section}
+                      </td>
+                      <td className="border border-ax-border px-2 py-1.5 font-semibold text-ax-text">
+                        {item.title}
+                      </td>
+                      <td className="border border-ax-border px-2 py-1.5 text-ax-text-subtle">
+                        {item.description}
+                      </td>
+                      <td className="border border-ax-border px-2 py-1.5 font-bold">
+                        {isFulfilled ? (
+                          <span className="text-ax-success-text">✓ Oppfylt</span>
+                        ) : (
+                          <span className="text-ax-warn-text">Gjenstår</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* PLAN FOR OPPFØLGING (NEDERST I PDF) */}
         <section className="print-break-before space-y-3">
           <h2 className="border-b border-ax-border pb-2 text-xl font-bold text-ax-text">
-            4. Plan for oppfølging
+            5. Plan for oppfølging
           </h2>
           {visibleActions.length === 0 ? (
             <p className="text-xs text-ax-text-subtle">
