@@ -1,0 +1,17 @@
+{
+  "name": "ROSapp – Helhetlig ROS-analyse",
+  "short_name": "ROSapp",
+  "description": "Digitalt verktøy for helhetlig risiko- og sårbarhetsanalyse (ROS) for norske kommuner, virksomheter og objekter i tråd med DSBs metodeveileder.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f7",
+  "theme_color": "#0067c5",
+  "lang": "nb",
+  "icons": [
+    {
+      "src": "/images/rosapp-logo.png",
+      "sizes": "384x384",
+      "type": "image/png"
+    }
+  ]
+}

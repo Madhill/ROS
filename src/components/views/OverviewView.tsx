@@ -217,8 +217,7 @@ export function OverviewView() {
           </div>
 
           <h1 className="mx-auto mt-4 max-w-3xl text-lg leading-snug font-bold text-balance text-ax-text sm:text-2xl">
-            Gjennomfør, visualiser og følg opp ROS-analyser i tråd med etablert metodikk - tiltak
-            for objekter i offentlig og privat sektor
+            Gjennomfør, visualiser og følg opp ROS-analyser
           </h1>
 
           {/* HUGE PRIMARY CTA: GRATIS KONTO */}

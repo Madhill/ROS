@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /personvern
+Disallow: /del-1
+Disallow: /del-2
+Disallow: /del-3
+
+Sitemap: https://rosapp.risikofag.no/sitemap.xml

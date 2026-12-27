@@ -16,18 +16,22 @@ export function ActionPlanView() {
   const [search, setSearch] = useState("");
   const [showAllRows, setShowAllRows] = useState(false);
 
-  // Restore filters from URL query parameters on mount
+  // Restore filters from URL query parameters on mount (allowlisted values only)
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
+    const validVirkemidler = new Set(["alle", "Forebygging", "Beredskap", "Kvalitetssikring"]);
+    const validStatus = new Set(["alle", "Ikke startet", "Pågår", "Fullført", "Utsatt"]);
+    const validStyrbarhet = new Set(["alle", "Høy", "Middels", "Lav"]);
+
     const v = params.get("virkemiddel");
     const st = params.get("status");
     const sb = params.get("styrbarhet");
     const q = params.get("q");
-    if (v) setFilterVirkemiddel(v);
-    if (st) setFilterStatus(st);
-    if (sb) setFilterStyrbarhet(sb);
-    if (q) setSearch(q);
+    if (v && validVirkemidler.has(v)) setFilterVirkemiddel(v);
+    if (st && validStatus.has(st)) setFilterStatus(st);
+    if (sb && validStyrbarhet.has(sb)) setFilterStyrbarhet(sb);
+    if (q) setSearch(q.slice(0, 120));
   }, []);
 
   // Sync filters to URL query parameters without navigation flash
