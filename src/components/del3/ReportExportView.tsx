@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { ExemptBadge, LevelBadge, SectionHeader } from "@/components/ui/Badges";
 import {
@@ -46,7 +46,81 @@ export function ReportExportView() {
 
   const activeFunctions = project.criticalFunctions.filter((f) => f.active);
 
+  const originalTitleRef = useRef<string | null>(null);
+
+  const buildPdfFileName = useCallback(() => {
+    const rawOrg =
+      project.profile.organizationName.trim() ||
+      (project.profile.mode === "virksomhet" ? "Virksomhet" : "Kommune");
+    const safeOrg = rawOrg
+      .replace(/[\\/:*?"<>|]+/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 60);
+
+    const profileKind =
+      project.researchMetadata?.importKind === "object"
+        ? "objekt"
+        : project.profile.mode === "virksomhet"
+        ? "virksomhet"
+        : "kommune";
+
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
+      now.getDate()
+    )}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+
+    let uniqueSuffix = Math.random().toString(36).slice(2, 6);
+    try {
+      if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+        const bytes = new Uint8Array(2);
+        crypto.getRandomValues(bytes);
+        uniqueSuffix = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+    } catch {
+      // Fallback already set
+    }
+
+    return `ROS-rapport_${safeOrg}_${profileKind}_${reportVersion}_${stamp}_${uniqueSuffix}`;
+  }, [
+    project.profile.organizationName,
+    project.profile.mode,
+    project.researchMetadata?.importKind,
+    reportVersion,
+  ]);
+
+  useEffect(() => {
+    const onBeforePrint = () => {
+      if (originalTitleRef.current === null) {
+        originalTitleRef.current = document.title;
+      }
+      document.title = buildPdfFileName();
+    };
+    const onAfterPrint = () => {
+      if (originalTitleRef.current !== null) {
+        document.title = originalTitleRef.current;
+        originalTitleRef.current = null;
+      }
+    };
+    window.addEventListener("beforeprint", onBeforePrint);
+    window.addEventListener("afterprint", onAfterPrint);
+    return () => {
+      window.removeEventListener("beforeprint", onBeforePrint);
+      window.removeEventListener("afterprint", onAfterPrint);
+      if (originalTitleRef.current !== null) {
+        document.title = originalTitleRef.current;
+        originalTitleRef.current = null;
+      }
+    };
+  }, [buildPdfFileName]);
+
   const handlePrint = () => {
+    if (originalTitleRef.current === null) {
+      originalTitleRef.current = document.title;
+    }
+    document.title = buildPdfFileName();
     window.print();
   };
 
