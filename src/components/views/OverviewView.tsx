@@ -462,19 +462,20 @@ export function OverviewView() {
                     {step.subtitle}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-ax-text-subtle">
+                <p className="mt-1.5 min-h-[3rem] text-xs leading-relaxed text-ax-text-subtle">
                   {step.description}
                 </p>
 
-                <div className="mx-auto mt-4 flex w-full max-w-[290px] flex-wrap justify-start gap-1.5 text-left">
+                <div className="mx-auto mt-4 flex w-full max-w-[280px] flex-col gap-1.5">
                   {step.subLinks.map((sub) => (
                     <button
                       key={sub.section}
                       type="button"
                       onClick={() => goToSection(sub.section)}
-                      className="rounded-[4px] border border-ax-border bg-ax-bg px-2.5 py-1 text-xs font-medium text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue"
+                      className="flex w-full items-center justify-between rounded-[6px] border border-ax-border bg-ax-bg px-3 py-1.5 text-left text-xs font-medium text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue"
                     >
-                      {sub.label}
+                      <span>{sub.label}</span>
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ax-text-subtle" />
                     </button>
                   ))}
                 </div>
