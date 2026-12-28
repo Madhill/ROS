@@ -29,12 +29,26 @@ const FALLBACK_ASSESSMENT: PstThreatAssessment = {
   isLive: false,
 };
 
+const VALID_PST_LABELS = new Set([
+  "Ingen",
+  "Lav",
+  "Moderat",
+  "Høy",
+  "Ekstraordinær",
+  "Kritisk",
+]);
+
 function parsePstThreatFromText(raw: string): { level: number; label: string } | null {
   // Remove HTML soft-hyphens, tags, and normalize whitespace
   const cleaned = raw
     .replace(/&shy;|\u00AD/gi, "")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ");
+
+  // Provenance check: ensure the proxy returned content from PST itself
+  if (!/(pst\.no|politiets sikkerhetstjeneste|terrortrusselniv[åa])/i.test(cleaned)) {
+    return null;
+  }
 
   // Official PST banner format: "Terrortrusselnivå: 3. Moderat"
   const directMatch = cleaned.match(
@@ -47,7 +61,9 @@ function parsePstThreatFromText(raw: string): { level: number; label: string } |
       const normalizedLabel =
         rawLabel.charAt(0).toLocaleUpperCase("nb-NO") +
         rawLabel.slice(1).toLocaleLowerCase("nb-NO");
-      return { level, label: normalizedLabel };
+      if (VALID_PST_LABELS.has(normalizedLabel)) {
+        return { level, label: normalizedLabel };
+      }
     }
   }
 
@@ -81,9 +97,10 @@ export function getCachedPstThreat(): PstThreatAssessment | null {
     const parsed = JSON.parse(raw) as PstThreatAssessment & { cachedAt?: number };
     if (
       typeof parsed.level === "number" &&
-      parsed.level >= 0 &&
+      parsed.level >= 1 &&
       parsed.level <= 5 &&
       typeof parsed.label === "string" &&
+      VALID_PST_LABELS.has(parsed.label) &&
       typeof parsed.cachedAt === "number" &&
       Date.now() - parsed.cachedAt < PST_CACHE_TTL_MS
     ) {

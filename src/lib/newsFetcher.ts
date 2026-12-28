@@ -912,6 +912,17 @@ async function fetchGoogleNewsNo(
     .slice(0, limit);
 }
 
+function isUrlOnTrustedDomain(rawUrl: string, rootDomain: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    return host === rootDomain || host.endsWith(`.${rootDomain}`);
+  } catch {
+    return false;
+  }
+}
+
 async function fetchNrkRss(
   slug: string,
   feedLabel: string,
@@ -928,7 +939,7 @@ async function fetchNrkRss(
     .map((node, idx): RosNewsItem | null => {
       const title = stripHtml(node.querySelector("title")?.textContent || "");
       const safeUrl = sanitizeHttpUrl(node.querySelector("link")?.textContent || "");
-      if (!title || !safeUrl) return null;
+      if (!title || !safeUrl || !isUrlOnTrustedDomain(safeUrl, "nrk.no")) return null;
       const pubDate = (node.querySelector("pubDate")?.textContent || "").trim();
       const desc = stripHtml(node.querySelector("description")?.textContent || "");
       return {
@@ -990,7 +1001,7 @@ export async function fetchPolitietDistrictNews(
       .map((item, idx): RosNewsItem | null => {
         const safeUrl = sanitizeHttpUrl(item.link);
         const title = stripHtml(item.title);
-        if (!title || !safeUrl) return null;
+        if (!title || !safeUrl || !isUrlOnTrustedDomain(safeUrl, "politiet.no")) return null;
         const summary = stripHtml(item.description);
         return {
           id: `politiet-${district.slug || "no"}-${idx}-${title.slice(0, 18).replace(/\W+/g, "")}`,
