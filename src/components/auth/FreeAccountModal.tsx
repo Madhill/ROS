@@ -67,17 +67,17 @@ const INTENT_CONFIG: Record<AuthIntent, IntentCopy> = {
     title: "Logg inn for å importere kommune",
     subtitle: "Velg kommune fra SSB nå eller etter innlogging — grunnlagsdata hentes automatisk.",
     ctaLabel: "Fortsett til kommuneimport",
-    googleLabel: "Logg inn med Google og importer kommune",
+    googleLabel: "Logg inn med Google",
     defaultMode: "kommune",
     lockMode: true,
   },
   "import-virksomhet": {
     illustration: "audience-enterprise",
     badge: "Importer virksomhet",
-    title: "Logg inn for å importere virksomhet",
+    title: "Logg inn for å importere",
     subtitle: "Hent virksomhetsdata automatisk fra Brønnøysundregistrene eller nettstedet deres.",
     ctaLabel: "Fortsett til virksomhetsimport",
-    googleLabel: "Logg inn med Google og importer virksomhet",
+    googleLabel: "Logg inn med Google",
     defaultMode: "virksomhet",
     lockMode: true,
     orgLabel: "Virksomhetsnavn (valgfritt)",
@@ -89,7 +89,7 @@ const INTENT_CONFIG: Record<AuthIntent, IntentCopy> = {
     title: "Logg inn for å importere bygg eller objekt",
     subtitle: "Slå opp gateadresse eller koordinater for matrikkel, terrenghøyde og NVE-varsler.",
     ctaLabel: "Fortsett til objektimport",
-    googleLabel: "Logg inn med Google og importer objekt",
+    googleLabel: "Logg inn med Google",
     defaultMode: "virksomhet",
     lockMode: true,
     orgLabel: "Bygg eller objektnavn (valgfritt)",
@@ -101,7 +101,7 @@ const INTENT_CONFIG: Record<AuthIntent, IntentCopy> = {
     title: "Logg inn for å starte ny ROS-analyse",
     subtitle: "Opprett gratis konto og gå rett til Del 1: Rammer for manuell utfylling.",
     ctaLabel: "Start ny ROS-analyse",
-    googleLabel: "Logg inn med Google og start ny analyse",
+    googleLabel: "Logg inn med Google",
   },
   default: {
     illustration: "dsb-method",
@@ -112,6 +112,38 @@ const INTENT_CONFIG: Record<AuthIntent, IntentCopy> = {
     googleLabel: "Logg inn med Google",
   },
 };
+
+const START_CHOICE_OPTIONS: {
+  intent: Exclude<AuthIntent, "default">;
+  label: string;
+  illustration: BoxIllustrationKind;
+  defaultMode: AnalysisMode;
+}[] = [
+  {
+    intent: "import-kommune",
+    label: "Importer kommune",
+    illustration: "audience-municipality",
+    defaultMode: "kommune",
+  },
+  {
+    intent: "import-virksomhet",
+    label: "Importer virksomhet",
+    illustration: "audience-enterprise",
+    defaultMode: "virksomhet",
+  },
+  {
+    intent: "import-objekt",
+    label: "Importer objekt",
+    illustration: "import-object",
+    defaultMode: "virksomhet",
+  },
+  {
+    intent: "start-blank",
+    label: "Start ny ROS-analyse",
+    illustration: "start-analysis",
+    defaultMode: "kommune",
+  },
+];
 
 export function FreeAccountModal() {
   const router = useRouter();
@@ -129,7 +161,10 @@ export function FreeAccountModal() {
   } = useAuth();
   const { project, updateProject, showToast } = useRos();
 
-  const intentCfg = INTENT_CONFIG[accountModalIntent] ?? INTENT_CONFIG.default;
+  const [selectedIntent, setSelectedIntent] = useState<AuthIntent>(accountModalIntent);
+  const effectiveIntent: AuthIntent =
+    accountModalIntent === "default" ? selectedIntent : accountModalIntent;
+  const intentCfg = INTENT_CONFIG[effectiveIntent] ?? INTENT_CONFIG.default;
 
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -147,10 +182,14 @@ export function FreeAccountModal() {
 
   useEffect(() => {
     if (accountModalOpen) {
+      const initialIntent =
+        accountModalIntent === "default" ? "import-virksomhet" : accountModalIntent;
+      const initialCfg = INTENT_CONFIG[initialIntent] ?? INTENT_CONFIG.default;
+      setSelectedIntent(initialIntent);
       setFormError(null);
       setSubmitting(false);
       setOrgNumberInput(project.profile.organizationNumber || "");
-      setMode(intentCfg.defaultMode ?? project.profile.mode);
+      setMode(initialCfg.defaultMode ?? project.profile.mode);
       if (!organization && project.profile.organizationName) {
         setOrganization(project.profile.organizationName);
       }
@@ -219,16 +258,16 @@ export function FreeAccountModal() {
   if (!accountModalOpen) return null;
 
   const isImportIntent =
-    accountModalIntent === "import-kommune" ||
-    accountModalIntent === "import-virksomhet" ||
-    accountModalIntent === "import-objekt";
+    effectiveIntent === "import-kommune" ||
+    effectiveIntent === "import-virksomhet" ||
+    effectiveIntent === "import-objekt";
 
   const finalizePostAuthNavigation = (toastMessage: string) => {
     const targetPath = consumePendingRedirectPath();
     if (isImportIntent) {
       const cleanOrgNo = orgNumberInput.replace(/\s+/g, "").trim();
       setPendingPostAuthAction({
-        intent: accountModalIntent,
+        intent: effectiveIntent,
         municipalityOrg: selectedMunicipalityOrg || undefined,
         enterpriseOrgNumber: cleanOrgNo || undefined,
       });
@@ -360,6 +399,43 @@ export function FreeAccountModal() {
         </div>
 
         <div className="space-y-4 p-5 sm:p-6">
+          {/* Same 4 start choices as under the Overview hero button when opened via "Opprett gratis konto" */}
+          {accountModalIntent === "default" && (
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-ax-text">
+                Velg hvordan du vil starte
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {START_CHOICE_OPTIONS.map((opt) => {
+                  const active = effectiveIntent === opt.intent;
+                  return (
+                    <button
+                      key={opt.intent}
+                      type="button"
+                      onClick={() => {
+                        setSelectedIntent(opt.intent);
+                        setMode(opt.defaultMode);
+                      }}
+                      className={`flex items-center gap-2.5 rounded-[8px] border px-2.5 py-2 text-left transition ${
+                        active
+                          ? "border-ax-blue bg-ax-blue-soft text-ax-blue"
+                          : "border-ax-border-input bg-ax-bg text-ax-text hover:border-ax-blue hover:bg-ax-surface-hover"
+                      }`}
+                    >
+                      <BoxIllustrationSvg
+                        kind={opt.illustration}
+                        className="h-10 w-10 shrink-0"
+                      />
+                      <span className="text-xs leading-tight font-bold">
+                        {opt.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Google Sign-in option */}
           <div className="space-y-2">
             <button
@@ -466,7 +542,7 @@ export function FreeAccountModal() {
               </div>
             </div>
 
-            {accountModalIntent === "import-virksomhet" && (
+            {effectiveIntent === "import-virksomhet" && (
               <div>
                 <label
                   htmlFor="free-acc-orgnr"
