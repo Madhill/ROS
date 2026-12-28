@@ -9,7 +9,6 @@ import { NavSectionId, PhaseId } from "@/types/ros";
 import { HORIZONTAL_PROCESS_FLOW, SECTION_PATHS } from "@/lib/navigation";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { AuthControl } from "@/components/auth/AuthControl";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -308,7 +307,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
 
               <AuthControl compact />
-              <ThemeToggle compact />
             </div>
           </div>
         </div>

@@ -24,52 +24,28 @@ function applyThemeToDocument(mode: ThemeMode) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>("dark");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    let initial: ThemeMode = "dark";
+    applyThemeToDocument("dark");
     try {
-      const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (stored === "light" || stored === "dark") {
-        initial = stored;
-      }
+      window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
     } catch {
-      initial = "dark";
+      // Ignore storage failures in restricted contexts
     }
-    applyThemeToDocument(initial);
-    setThemeState(initial);
     setMounted(true);
   }, []);
 
-  const setTheme = useCallback((next: ThemeMode) => {
-    applyThemeToDocument(next);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage failures in restricted contexts
-    }
-    setThemeState(next);
+  const setTheme = useCallback(() => {
+    applyThemeToDocument("dark");
   }, []);
 
   const toggleTheme = useCallback(() => {
-    const isCurrentlyDark =
-      typeof document !== "undefined"
-        ? document.documentElement.classList.contains("dark") ||
-          document.documentElement.dataset.theme === "dark"
-        : theme === "dark";
-    const next: ThemeMode = isCurrentlyDark ? "light" : "dark";
-    applyThemeToDocument(next);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage failures in restricted contexts
-    }
-    setThemeState(next);
-  }, [theme]);
+    applyThemeToDocument("dark");
+  }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, mounted, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme: "dark", mounted, setTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );

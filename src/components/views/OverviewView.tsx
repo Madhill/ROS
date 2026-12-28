@@ -33,7 +33,8 @@ export function OverviewView() {
   } = useAuth();
 
   const [importModalOpen, setImportModalOpen] = useState(false);
-  const [importOrgMode, setImportOrgMode] = useState<"kommune" | "url" | "orgnr">("kommune");
+  const [importOrgMode, setImportOrgMode] = useState<"kommune" | "navn" | "url" | "orgnr">("kommune");
+  const [importOrgVariant, setImportOrgVariant] = useState<"all" | "kommune" | "virksomhet">("all");
   const [importMunicipalityOrg, setImportMunicipalityOrg] = useState("");
   const [importEnterpriseOrgNumber, setImportEnterpriseOrgNumber] = useState("");
   const [importObjectOpen, setImportObjectOpen] = useState(false);
@@ -45,12 +46,14 @@ export function OverviewView() {
     if (!action) return;
 
     if (action.intent === "import-kommune") {
+      setImportOrgVariant("kommune");
       setImportOrgMode("kommune");
       setImportMunicipalityOrg(action.municipalityOrg || "");
       setImportEnterpriseOrgNumber("");
       setImportModalOpen(true);
     } else if (action.intent === "import-virksomhet") {
-      setImportOrgMode("orgnr");
+      setImportOrgVariant("virksomhet");
+      setImportOrgMode(action.enterpriseOrgNumber ? "orgnr" : "navn");
       setImportMunicipalityOrg("");
       setImportEnterpriseOrgNumber(action.enterpriseOrgNumber || "");
       setImportModalOpen(true);
@@ -76,6 +79,7 @@ export function OverviewView() {
       openAccountModal("/oversikt", "import-kommune");
       return;
     }
+    setImportOrgVariant("kommune");
     setImportOrgMode("kommune");
     setImportMunicipalityOrg("");
     setImportModalOpen(true);
@@ -86,7 +90,8 @@ export function OverviewView() {
       openAccountModal("/oversikt", "import-virksomhet");
       return;
     }
-    setImportOrgMode("orgnr");
+    setImportOrgVariant("virksomhet");
+    setImportOrgMode("navn");
     setImportMunicipalityOrg("");
     setImportModalOpen(true);
   };
@@ -247,6 +252,7 @@ export function OverviewView() {
       <ImportOrgModal
         open={importModalOpen}
         onClose={() => setImportModalOpen(false)}
+        variant={importOrgVariant}
         initialMode={importOrgMode}
         initialMunicipalityOrg={importMunicipalityOrg}
         initialOrgNumber={importEnterpriseOrgNumber}
@@ -347,9 +353,6 @@ export function OverviewView() {
                     <br />
                     kommune
                   </span>
-                  <span className="mt-0.5 block text-[11px] leading-snug text-ax-text-subtle">
-                    SSB, Kartverket, NVE
-                  </span>
                 </span>
               </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-ax-blue" />
@@ -367,9 +370,6 @@ export function OverviewView() {
                     Importer
                     <br />
                     virksomhet
-                  </span>
-                  <span className="mt-0.5 block text-[11px] leading-snug text-ax-text-subtle">
-                    Org.nr., Brreg, URL
                   </span>
                 </span>
               </span>
@@ -389,9 +389,6 @@ export function OverviewView() {
                     <br />
                     objekt
                   </span>
-                  <span className="mt-0.5 block text-[11px] leading-snug text-ax-text-subtle">
-                    Adresse / koordinater
-                  </span>
                 </span>
               </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-ax-blue" />
@@ -409,9 +406,6 @@ export function OverviewView() {
                     Start ny
                     <br />
                     ROS-analyse
-                  </span>
-                  <span className="mt-0.5 block text-[11px] leading-snug text-ax-text-subtle">
-                    {user ? "Gå direkte til Del 1" : "Manuell start i Del 1"}
                   </span>
                 </span>
               </span>

@@ -371,6 +371,58 @@ function formatBrregName(rawName: string, isKommune: boolean): string {
   return formatted;
 }
 
+export interface BrregCompanySearchHit {
+  orgNumber: string;
+  name: string;
+  orgForm?: string;
+  city?: string;
+  industry?: string;
+  employees?: number;
+}
+
+export async function searchBrregCompaniesByName(
+  query: string,
+  excludeMunicipalities = true
+): Promise<BrregCompanySearchHit[]> {
+  const trimmed = query.trim();
+  if (trimmed.length < 2) return [];
+  try {
+    const res = await fetchWithTimeout(
+      `https://data.brreg.no/enhetsregisteret/api/enheter?navn=${encodeURIComponent(
+        trimmed
+      )}&size=15`,
+      8000
+    );
+    if (!res.ok) return [];
+    const data = (await res.json()) as {
+      _embedded?: { enheter?: BrregEnhet[] };
+    };
+    const list = data?._embedded?.enheter ?? [];
+    return list
+      .filter((e) => {
+        if (!e.organisasjonsnummer || !e.navn) return false;
+        const formCode = e.organisasjonsform?.kode ?? "";
+        if (excludeMunicipalities && (formCode === "KOMM" || formCode === "FYLK")) {
+          return false;
+        }
+        return true;
+      })
+      .slice(0, 10)
+      .map((e) => ({
+        orgNumber: e.organisasjonsnummer!,
+        name: e.navn!,
+        orgForm: e.organisasjonsform?.kode,
+        city:
+          e.forretningsadresse?.poststed ||
+          e.forretningsadresse?.kommune,
+        industry: e.naeringskode1?.beskrivelse,
+        employees: typeof e.antallAnsatte === "number" ? e.antallAnsatte : undefined,
+      }));
+  } catch {
+    return [];
+  }
+}
+
 async function fetchBrregEntity(
   searchQuery: string,
   domain: string,

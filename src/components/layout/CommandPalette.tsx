@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { useAuth } from "@/context/AuthContext";
 import { SECTION_PATHS } from "@/lib/navigation";
-import { useTheme } from "@/context/ThemeContext";
 import { NavSectionId } from "@/types/ros";
 import {
   AlertTriangle,
@@ -17,9 +16,7 @@ import {
   Landmark,
   LogIn,
   LogOut,
-  Moon,
   Search,
-  Sun,
   X,
 } from "lucide-react";
 
@@ -48,7 +45,6 @@ export function CommandPalette({
     updateProject,
     terms,
   } = useRos();
-  const { theme, toggleTheme } = useTheme();
   const { user, openAccountModal, signOutUser } = useAuth();
 
   const [query, setQuery] = useState("");
@@ -168,17 +164,6 @@ export function CommandPalette({
           },
         },
       ]),
-      {
-        id: "act-theme",
-        group: "Handlinger",
-        title: theme === "dark" ? "Bytt til lyst tema" : "Bytt til mørkt tema",
-        subtitle: "Endrer fargetema mellom lyst og mørkt (NAV Aksel)",
-        icon: theme === "dark" ? Sun : Moon,
-        onRun: () => {
-          toggleTheme();
-          onClose();
-        },
-      },
       ...(user
         ? [
             {
@@ -263,8 +248,6 @@ export function CommandPalette({
     project.events,
     project.profile.mode,
     terms.descriptionTitle,
-    theme,
-    toggleTheme,
     user,
     openAccountModal,
     signOutUser,

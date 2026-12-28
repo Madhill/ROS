@@ -310,6 +310,8 @@ export function ProfileScopeView() {
       <ImportOrgModal
         open={importModalOpen}
         onClose={() => setImportModalOpen(false)}
+        variant={profile.mode === "virksomhet" ? "virksomhet" : "all"}
+        initialMode={profile.mode === "virksomhet" ? "navn" : "kommune"}
         targetSection="del1-profil"
       />
       <ImportObjectModal
