@@ -281,14 +281,14 @@ export function OverviewView() {
               <button
                 type="button"
                 onClick={() => openAccountModal("/del-1")}
-                className="group mx-auto inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#06893A] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#056e2e] sm:w-1/2 sm:text-base"
+                className="group mx-auto inline-flex min-h-[76px] w-full max-w-2xl items-center justify-center gap-3 rounded-[10px] bg-[#06893A] px-8 py-5 text-xl font-bold text-white transition hover:bg-[#056e2e] sm:text-2xl"
               >
-                <UserPlus className="h-4 w-4 shrink-0" />
+                <UserPlus className="h-6 w-6 shrink-0" />
                 <span>Opprett gratis konto</span>
-                <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" />
               </button>
             ) : (
-              <div className="mx-auto flex w-full flex-col items-center gap-2 sm:w-1/2">
+              <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-2">
                 <p className="text-xs font-semibold text-ax-success-text">
                   Innlogget som {user.displayName || user.email}
                   {user.organization ? ` (${user.organization})` : ""}
@@ -296,10 +296,10 @@ export function OverviewView() {
                 <button
                   type="button"
                   onClick={() => setActiveSection("del1")}
-                  className="group inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[8px] bg-ax-blue-btn px-5 py-2.5 text-sm font-bold text-white transition hover:bg-ax-blue-btn-hover sm:text-base"
+                  className="group inline-flex min-h-[76px] w-full items-center justify-center gap-3 rounded-[10px] bg-ax-blue-btn px-8 py-5 text-xl font-bold text-white transition hover:bg-ax-blue-btn-hover sm:text-2xl"
                 >
                   <span>Gå til arbeidsområdet (Del 1)</span>
-                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" />
                 </button>
               </div>
             )}
