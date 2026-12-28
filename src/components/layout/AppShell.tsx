@@ -28,7 +28,6 @@ import {
   Layers,
   Lock,
   Network,
-  RotateCcw,
   Shield,
   Sliders,
   Users,
@@ -49,7 +48,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     project,
     activePhase,
     activeSection,
-    resetProject,
     progress,
     terms,
     toast,
@@ -275,25 +273,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* Right Utility Controls — uniform h-9 sibling heights */}
             <div className="flex flex-wrap items-center gap-2">
               <PstThreatBar />
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (
-                    project.events.length === 0 ||
-                    window.confirm(
-                      "Vil du starte en helt ny, blank ROS-analyse? Husk å ta JSON-eksport hvis du vil ta vare på nåværende analyse."
-                    )
-                  ) {
-                    resetProject();
-                  }
-                }}
-                title="Nullstill til blank analyse"
-                className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-ax-border-input bg-ax-surface px-3 text-xs font-semibold text-ax-text-subtle transition hover:border-ax-danger-border hover:bg-ax-danger-bg hover:text-ax-danger-text"
-              >
-                <RotateCcw className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden xl:inline">Nullstill</span>
-              </button>
 
               {/* Active Project Identity Pill (only shown when relevant) */}
               {(activePhase !== "oversikt" ||

@@ -62,14 +62,14 @@ export function PstThreatBar() {
     >
       <div className="flex flex-col justify-center leading-none">
         <div className="flex items-center justify-between gap-2 text-[10px] font-bold">
-          <span className="text-ax-text-subtle group-hover:text-ax-text">PST</span>
+          <span className="text-ax-text-subtle group-hover:text-ax-text">Trusselnivå</span>
           <span className="text-ax-text tabular">
             {clampedLevel}/5 {assessment.label}
           </span>
         </div>
 
         {/* Horizontal 0–5 bar: green (left) -> yellow -> red (right) */}
-        <div className="relative mt-1 flex w-28 items-center sm:w-32">
+        <div className="relative mt-1 flex w-36 items-center sm:w-44">
           <div className="grid h-2 w-full grid-cols-5 gap-[1px] overflow-hidden rounded-[2px] bg-ax-border">
             {SCALE_SEGMENTS.map((seg) => {
               const filled = clampedLevel >= seg.step;
@@ -93,7 +93,7 @@ export function PstThreatBar() {
         {/* 0–5 scale ticks */}
         <div
           aria-hidden="true"
-          className="mt-0.5 flex w-28 justify-between font-mono text-[8px] leading-none text-ax-text-subtle tabular sm:w-32"
+          className="mt-0.5 flex w-36 justify-between font-mono text-[8px] leading-none text-ax-text-subtle tabular sm:w-44"
         >
           <span>0</span>
           <span>1</span>
