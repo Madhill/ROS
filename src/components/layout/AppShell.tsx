@@ -8,6 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { NavSectionId, PhaseId } from "@/types/ros";
 import { HORIZONTAL_PROCESS_FLOW, SECTION_PATHS } from "@/lib/navigation";
 import { CommandPalette } from "@/components/layout/CommandPalette";
+import { PstThreatBar } from "@/components/layout/PstThreatBar";
 import { AuthControl } from "@/components/auth/AuthControl";
 import {
   AlertTriangle,
@@ -273,6 +274,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {/* Right Utility Controls — uniform h-9 sibling heights */}
             <div className="flex flex-wrap items-center gap-2">
+              <PstThreatBar />
+
               <button
                 type="button"
                 onClick={() => {
@@ -286,7 +289,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   }
                 }}
                 title="Nullstill til blank analyse"
-                className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-3 text-xs font-bold text-ax-text-subtle transition hover:border-ax-danger-border hover:bg-ax-danger-bg hover:text-ax-danger-text"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-ax-border-input bg-ax-surface px-3 text-xs font-semibold text-ax-text-subtle transition hover:border-ax-danger-border hover:bg-ax-danger-bg hover:text-ax-danger-text"
               >
                 <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden xl:inline">Nullstill</span>
