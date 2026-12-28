@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRos } from "@/context/RosContext";
+import { useAuth } from "@/context/AuthContext";
 import { ImportObjectModal } from "@/components/import/ImportObjectModal";
 import { ImportOrgModal } from "@/components/import/ImportOrgModal";
 import { Card, SectionHeader } from "@/components/ui/Badges";
@@ -112,6 +113,7 @@ export function ProfileScopeView() {
     terms,
     showToast,
   } = useRos();
+  const { user } = useAuth();
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [importObjectOpen, setImportObjectOpen] = useState(false);
   const [orgLookupLoading, setOrgLookupLoading] = useState(false);
@@ -324,6 +326,86 @@ export function ProfileScopeView() {
         title="Profil, modus og omfang"
         subtitle="Avklar om analysen gjelder en kommune eller en virksomhet, velg størrelsesprofil for konsekvensterskler, og dokumenter bakgrunn, mål og føringer."
       />
+
+      {/* Always-visible User & Active Profile Card with bold frame */}
+      {(() => {
+        const activePoliceDistrict = resolvePoliceDistrictForProject(project);
+        const safeLogo = sanitizeImageDataUrl(profile.logoDataUrl);
+        const userName = user?.displayName || profile.responsibleLead || "Ikke angitt";
+        const initials = userName
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((p) => p.charAt(0).toUpperCase())
+          .join("");
+        const modeLabel =
+          project.researchMetadata?.importKind === "object"
+            ? "Objekt"
+            : profile.mode === "kommune"
+            ? "Kommune"
+            : "Virksomhet";
+
+        return (
+          <section
+            aria-label="Brukerprofil"
+            className="rounded-[10px] border-[3px] border-ax-blue bg-ax-surface p-5"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3.5">
+                {safeLogo ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={safeLogo}
+                    alt={profile.organizationName || "Logo"}
+                    className="h-14 w-14 shrink-0 rounded-[8px] border border-ax-border bg-ax-bg object-contain p-1"
+                  />
+                ) : user?.photoURL ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={user.photoURL}
+                    alt={userName}
+                    referrerPolicy="no-referrer"
+                    className="h-14 w-14 shrink-0 rounded-full border border-ax-border object-cover"
+                  />
+                ) : (
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#06893A] text-base font-bold text-white">
+                    {initials || "B"}
+                  </div>
+                )}
+
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-ax-blue">Brukerprofil</div>
+                  <h2 className="truncate text-lg font-bold text-ax-text">
+                    {profile.organizationName.trim() || `Uten navn (${modeLabel.toLowerCase()})`}
+                  </h2>
+                  <p className="truncate text-xs text-ax-text-subtle">
+                    {userName}
+                    {user?.email ? ` · ${user.email}` : ""}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs sm:grid-cols-3">
+                <div>
+                  <div className="text-[11px] text-ax-text-subtle">Modus</div>
+                  <div className="font-bold text-ax-text">{modeLabel}</div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-ax-text-subtle">Org.nummer</div>
+                  <div className="font-mono font-bold text-ax-text tabular">
+                    {profile.organizationNumber
+                      ? formatOrgNumberDisplay(profile.organizationNumber)
+                      : "Ikke angitt"}
+                  </div>
+                </div>
+                <div className="col-span-2 sm:col-span-1">
+                  <div className="text-[11px] text-ax-text-subtle">Politidistrikt</div>
+                  <div className="font-bold text-ax-text">{activePoliceDistrict.label}</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Prominent Website & Object Import Banner */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-[8px] border-2 border-ax-blue-border-strong bg-ax-blue-soft px-5 py-4">

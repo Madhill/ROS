@@ -564,7 +564,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs text-ax-text-subtle sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-bold text-ax-text">ROSapp</span>
-            <span>En tjeneste fra Risikofag.no</span>
+            <a
+              href="https://risikofag.no"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition hover:text-ax-blue hover:underline"
+            >
+              En tjeneste fra Risikofag.no
+            </a>
           </div>
           <div className="flex items-center gap-4">
             <Link
