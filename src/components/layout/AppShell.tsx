@@ -249,7 +249,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Row 1: Brand + Active Entity + Global Utilities */}
         <div className="border-b border-ax-border">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <Link
                 href="/oversikt"
                 title="Til Oversikt (forsiden)"
@@ -270,10 +270,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             </div>
 
-            {/* Right Utility Controls — uniform h-9 sibling heights */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Centered PST Threat Level Indicator between brand and account controls */}
+            <div className="flex flex-1 justify-center">
               <PstThreatBar />
+            </div>
 
+            {/* Right Utility Controls — uniform h-9 sibling heights */}
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
               {/* Active Project Identity Pill (only shown when relevant) */}
               {(activePhase !== "oversikt" ||
                 project.profile.organizationName.trim().length > 0 ||

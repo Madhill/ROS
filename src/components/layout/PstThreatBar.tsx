@@ -12,8 +12,8 @@ const SCALE_SEGMENTS: { step: number; color: string }[] = [
   { step: 1, color: "#16A34A" }, // 0–1 Grønn (Ingen)
   { step: 2, color: "#84CC16" }, // 1–2 Gulgrønn (Lav)
   { step: 3, color: "#EAB308" }, // 2–3 Gul (Moderat)
-  { step: 4, color: "#F97316" }, // 3–4 Oransje (Høy)
-  { step: 5, color: "#DC2626" }, // 4–5 Rød (Kritisk)
+  { step: 4, color: "#FF3B30" }, // 3–4 Sterk rød (Høy)
+  { step: 5, color: "#FF0000" }, // 4–5 Knallrød (Kritisk)
 ];
 
 export function PstThreatBar() {
@@ -77,7 +77,7 @@ export function PstThreatBar() {
                 <span
                   key={seg.step}
                   style={{ backgroundColor: seg.color }}
-                  className={filled ? "opacity-100" : "opacity-25"}
+                  className={filled ? "opacity-100" : "opacity-80"}
                 />
               );
             })}
