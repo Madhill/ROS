@@ -211,7 +211,7 @@ export function OverviewView() {
       illustration: "audience-municipality",
       title: "Kommuner",
       points: [
-        "Støtter Sivilbeskyttelsesloven § 14",
+        "Støtter sivilbeskyttelsesloven § 14",
         "Oppslag mot alle 357 norske kommuner",
         "13 kritiske samfunnsfunksjoner ferdig oppsatt",
       ],
@@ -262,7 +262,7 @@ export function OverviewView() {
       <section className="relative overflow-visible rounded-[10px] border border-ax-blue-border bg-ax-blue-soft px-5 py-7 sm:px-8 sm:py-8">
         <div className="relative z-10 mx-auto max-w-4xl text-center">
           <p className="text-xs font-semibold text-ax-blue-deep sm:text-sm">
-            Basert på Sikkerhetsloven, Sivilbeskyttelsesloven og DSB-metodikk
+            Basert på sikkerhetsloven, sivilbeskyttelsesloven og DSB-metodikk
           </p>
 
           <h1 className="mx-auto mt-2.5 max-w-3xl text-xl leading-snug font-bold tracking-[-0.02em] text-balance text-ax-text sm:text-3xl">
