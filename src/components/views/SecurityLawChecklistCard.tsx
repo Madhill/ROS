@@ -184,25 +184,24 @@ export function SecurityLawChecklistCard() {
   return (
     <section
       aria-labelledby="security-law-checklist-heading"
-      className="rounded-[10px] border-2 border-ax-border-strong bg-ax-surface p-5 shadow-xs sm:p-7"
+      className="rounded-[10px] border border-ax-border bg-ax-surface p-5 sm:p-6"
     >
       {/* Top Header with Large 96x96 SVG Illustration */}
       <div className="flex flex-col justify-between gap-4 border-b border-ax-border pb-5 lg:flex-row lg:items-center">
         <div className="flex min-w-0 items-start gap-4">
           <BoxIllustrationSvg kind="security-law" className="h-24 w-24 shrink-0" />
           <div className="min-w-0">
-            <div className="text-xs font-bold tracking-wide text-ax-blue uppercase">
-              Lov om nasjonal sikkerhet · LOV-2018-06-01-24
+            <div className="text-xs font-semibold text-ax-blue">
+              Sikkerhetsloven (LOV-2018-06-01-24)
             </div>
             <h2
               id="security-law-checklist-heading"
-              className="mt-1 text-xl font-bold tracking-[-0.02em] text-ax-text sm:text-2xl"
+              className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-ax-text sm:text-xl"
             >
               Sjekkliste for å innfri sikkerhetsloven
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-ax-text-subtle sm:text-sm">
-              Gå gjennom virksomhetens sentrale plikter etter kapittel 4–9 og kryss av etter hvert
-              som kravene er dokumentert og oppfylt.
+              Kryss av plikter etter kapittel 4–9 etter hvert som kravene er oppfylt og dokumentert.
             </p>
             <div className="mt-2.5 flex flex-wrap items-center gap-3">
               <a
@@ -229,12 +228,12 @@ export function SecurityLawChecklistCard() {
         </div>
 
         {/* Live Compliance Progress Summary */}
-        <div className="shrink-0 rounded-[8px] border border-ax-border bg-ax-bg px-4 py-3 lg:w-56">
+        <div className="shrink-0 lg:w-52">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-xs font-semibold text-ax-text-subtle">Status</span>
-            <span className="text-lg font-bold text-ax-blue tabular">{percent}%</span>
+            <span className="text-base font-bold text-ax-blue tabular">{percent}%</span>
           </div>
-          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-ax-border">
+          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-ax-subtle">
             <div
               className="h-full rounded-full bg-[#06893A] transition-all duration-200"
               style={{ width: `${percent}%` }}

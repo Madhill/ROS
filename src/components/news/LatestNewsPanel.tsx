@@ -199,7 +199,7 @@ export function LatestNewsPanel({
   const visibleItems = showAll ? allItems : allItems.slice(0, defaultVisibleCount);
 
   return (
-    <section className="rounded-[8px] border border-ax-border-strong bg-ax-surface p-5 shadow-xs sm:p-6">
+    <section className="rounded-[10px] border border-ax-border bg-ax-surface p-5 sm:p-6">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ax-border pb-4">
         <div className="flex items-start gap-3">
@@ -237,7 +237,7 @@ export function LatestNewsPanel({
           type="button"
           disabled={loading || !hasTarget}
           onClick={() => setRefreshTick((t) => t + 1)}
-          className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-border-input bg-ax-surface px-3.5 py-2 text-xs font-bold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue disabled:opacity-60"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-ax-border-input bg-ax-surface px-3 text-xs font-semibold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft hover:text-ax-blue disabled:opacity-60"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           Oppdater
@@ -278,7 +278,7 @@ export function LatestNewsPanel({
                 type="button"
                 disabled={tab.disabled || loading}
                 onClick={() => handleFilterModeChange(tab.id)}
-                className={`rounded-[6px] border-2 px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-45 ${
+                className={`h-8 rounded-[6px] border px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 ${
                   active
                     ? "border-ax-blue bg-ax-blue-btn text-white"
                     : "border-ax-border-input bg-ax-bg text-ax-text hover:border-ax-blue hover:bg-ax-blue-soft"
@@ -317,7 +317,7 @@ export function LatestNewsPanel({
           <button
             type="submit"
             disabled={loading}
-            className="rounded-[6px] border-2 border-ax-blue bg-ax-surface px-3 py-1.5 text-xs font-bold text-ax-blue hover:bg-ax-blue-soft"
+            className="h-8 rounded-[6px] border border-ax-blue bg-ax-surface px-3 text-xs font-semibold text-ax-blue hover:bg-ax-blue-soft"
           >
             Søk
           </button>
@@ -436,7 +436,7 @@ export function LatestNewsPanel({
                     <button
                       type="button"
                       onClick={() => toggleSaveNews(item)}
-                      className={`inline-flex items-center gap-1.5 rounded-[6px] border-2 px-3 py-1.5 text-xs font-bold transition ${
+                      className={`inline-flex h-8 items-center gap-1.5 rounded-[6px] border px-2.5 text-xs font-semibold transition ${
                         isSaved
                           ? "border-ax-success-border bg-ax-success-bg text-ax-success-text"
                           : "border-ax-border-input bg-ax-surface text-ax-text hover:border-ax-blue hover:text-ax-blue"
@@ -458,7 +458,7 @@ export function LatestNewsPanel({
                     <button
                       type="button"
                       onClick={() => handleCreateEventFromNews(item)}
-                      className="inline-flex items-center gap-1.5 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-3 py-1.5 text-xs font-bold text-ax-blue transition hover:bg-ax-blue-soft"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-ax-blue bg-ax-surface px-2.5 text-xs font-semibold text-ax-blue transition hover:bg-ax-blue-soft"
                       title="Opprett en ny uønsket hendelse i Del 2 basert på denne nyheten"
                     >
                       <PlusCircle className="h-3.5 w-3.5" />

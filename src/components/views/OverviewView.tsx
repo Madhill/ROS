@@ -259,65 +259,50 @@ export function OverviewView() {
       />
 
       {/* 1. HERO: Dominant visual element visible above the fold on 14" laptops */}
-      <section className="relative overflow-visible rounded-[10px] border-2 border-ax-blue-border bg-ax-blue-soft px-5 py-7 shadow-xs sm:px-8 sm:py-9">
+      <section className="relative overflow-visible rounded-[10px] border border-ax-blue-border bg-ax-blue-soft px-5 py-7 sm:px-8 sm:py-8">
         <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <div className="inline-flex flex-col items-center justify-center gap-0.5 rounded-[10px] border border-ax-blue-border-strong bg-ax-surface px-4 py-1.5 text-center tracking-wide text-ax-blue-deep uppercase">
-            <span className="text-xs font-bold sm:text-sm">En tjeneste fra Risikofag.no</span>
-            <span className="text-[11px] font-semibold text-ax-blue-deep/90">
-              Basert på Sivilbeskyttelsesloven § 14 og metodeveileder fra DSB
-            </span>
-          </div>
+          <p className="text-xs font-semibold text-ax-blue-deep sm:text-sm">
+            Basert på Sikkerhetsloven, Sivilbeskyttelsesloven og DSB-metodikk
+          </p>
 
-          <h1 className="mx-auto mt-4 max-w-3xl text-lg leading-snug font-bold text-balance text-ax-text sm:text-2xl">
+          <h1 className="mx-auto mt-2.5 max-w-3xl text-xl leading-snug font-bold tracking-[-0.02em] text-balance text-ax-text sm:text-3xl">
             Gjennomfør, visualiser og følg opp ROS-analyser
           </h1>
 
-          {/* HUGE PRIMARY CTA: GRATIS KONTO */}
-          <div className="mt-6 flex flex-col items-center justify-center gap-2.5">
+          {/* PRIMARY CTA */}
+          <div className="mt-5 flex flex-col items-center justify-center gap-2">
             {!user ? (
               <button
                 type="button"
                 onClick={() => openAccountModal("/del-1")}
-                className="group inline-flex w-full max-w-lg items-center justify-center gap-3 rounded-[10px] bg-[#06893A] px-7 py-3.5 text-lg font-bold tracking-tight text-white shadow-sm transition hover:bg-[#056e2e] sm:px-9 sm:py-4 sm:text-xl"
+                className="group inline-flex w-full max-w-md items-center justify-center gap-2.5 rounded-[6px] bg-[#06893A] px-6 py-3.5 text-base font-bold text-white transition hover:bg-[#056e2e] sm:text-lg"
               >
-                <UserPlus className="h-6 w-6 shrink-0" />
+                <UserPlus className="h-5 w-5 shrink-0" />
                 <span>Opprett gratis konto</span>
-                <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
               </button>
             ) : (
-              <div className="flex w-full max-w-lg flex-col items-center gap-2.5">
-                <div className="inline-flex items-center gap-2 rounded-full border border-ax-success-border bg-ax-success-bg px-4 py-1 text-xs font-semibold text-ax-success-text">
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>
-                    Gratis konto aktiv for {user.displayName || user.email}
-                    {user.organization ? ` (${user.organization})` : ""}
-                  </span>
-                </div>
+              <div className="flex w-full max-w-md flex-col items-center gap-2">
+                <p className="text-xs font-semibold text-ax-success-text">
+                  Innlogget som {user.displayName || user.email}
+                  {user.organization ? ` (${user.organization})` : ""}
+                </p>
                 <button
                   type="button"
                   onClick={() => setActiveSection("del1")}
-                  className="group inline-flex w-full items-center justify-center gap-3 rounded-[10px] bg-ax-blue-btn px-7 py-4 text-lg font-bold text-white shadow-md transition hover:bg-ax-blue-btn-hover sm:text-xl"
+                  className="group inline-flex w-full items-center justify-center gap-2.5 rounded-[6px] bg-ax-blue-btn px-6 py-3.5 text-base font-bold text-white transition hover:bg-ax-blue-btn-hover sm:text-lg"
                 >
                   <span>Gå til arbeidsområdet (Del 1)</span>
-                  <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
                 </button>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs font-bold text-ax-text-subtle sm:text-sm">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#06893A]" />
-                100 % gratis å opprette
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#06893A]" />
-                Ingen betalingskort påkrevd
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#06893A]" />
-                Klar til bruk på 30 sekunder
-              </span>
-            </div>
+            {!user && (
+              <p className="text-xs text-ax-text-subtle">
+                Gratis konto med Google eller e-post — ingen betalingskort påkrevd.
+              </p>
+            )}
           </div>
 
           {/* Saved Analysis Resume Banner (if browser already has saved work) */}
@@ -352,7 +337,7 @@ export function OverviewView() {
             <button
               type="button"
               onClick={openImportMunicipality}
-              className="group flex items-center justify-between gap-2 rounded-[10px] border-2 border-ax-blue bg-ax-surface px-3 py-3 text-left transition hover:bg-ax-surface-hover"
+              className="group flex items-center justify-between gap-2 rounded-[10px] border border-ax-border-strong bg-ax-surface px-3 py-3 text-left transition hover:border-ax-blue hover:bg-ax-surface-hover"
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 <BoxIllustrationSvg kind="audience-municipality" className="h-14 w-14 shrink-0" />
@@ -373,7 +358,7 @@ export function OverviewView() {
             <button
               type="button"
               onClick={openImportOrg}
-              className="group flex items-center justify-between gap-2 rounded-[10px] border-2 border-ax-blue bg-ax-surface px-3 py-3 text-left transition hover:bg-ax-surface-hover"
+              className="group flex items-center justify-between gap-2 rounded-[10px] border border-ax-border-strong bg-ax-surface px-3 py-3 text-left transition hover:border-ax-blue hover:bg-ax-surface-hover"
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 <BoxIllustrationSvg kind="audience-enterprise" className="h-14 w-14 shrink-0" />
@@ -394,7 +379,7 @@ export function OverviewView() {
             <button
               type="button"
               onClick={openImportObject}
-              className="group flex items-center justify-between gap-2 rounded-[10px] border-2 border-ax-blue bg-ax-surface px-3 py-3 text-left transition hover:bg-ax-surface-hover"
+              className="group flex items-center justify-between gap-2 rounded-[10px] border border-ax-border-strong bg-ax-surface px-3 py-3 text-left transition hover:border-ax-blue hover:bg-ax-surface-hover"
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 <BoxIllustrationSvg kind="import-object" className="h-14 w-14 shrink-0" />
@@ -452,7 +437,7 @@ export function OverviewView() {
               className="flex flex-col justify-between rounded-[10px] border border-ax-border bg-ax-surface p-5"
             >
               <div>
-                <BoxIllustrationSvg kind={pillar.illustration} className="h-24 w-24" />
+                <BoxIllustrationSvg kind={pillar.illustration} className="mx-auto h-24 w-24" />
                 <h3 className="mt-3.5 text-sm leading-snug font-bold text-ax-text">
                   {pillar.title}
                 </h3>
@@ -560,7 +545,7 @@ export function OverviewView() {
               <button
                 type="button"
                 onClick={aud.onClick}
-                className="mt-5 inline-flex items-center justify-between rounded-[6px] border-2 border-ax-blue bg-ax-bg px-4 py-2.5 text-xs font-bold text-ax-blue transition hover:bg-ax-blue-soft"
+                className="mt-5 inline-flex items-center justify-between rounded-[6px] border border-ax-blue bg-ax-bg px-4 py-2.5 text-xs font-bold text-ax-blue transition hover:bg-ax-blue-soft"
               >
                 <span>{aud.ctaLabel}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -571,13 +556,13 @@ export function OverviewView() {
       </section>
 
       {/* 5. BOTTOM CTA */}
-      <section className="rounded-[10px] border border-ax-blue-border-strong bg-ax-blue-soft p-5 sm:p-6">
+      <section className="rounded-[10px] border border-ax-border bg-ax-surface p-5 sm:p-6">
         <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
           <div>
-            <h2 className="text-xl font-bold tracking-[-0.02em] text-ax-text sm:text-2xl">
+            <h2 className="text-lg font-bold tracking-[-0.02em] text-ax-text sm:text-xl">
               Start din første ROS-analyse
             </h2>
-            <p className="mt-1.5 text-sm text-ax-text/85">
+            <p className="mt-1 text-sm text-ax-text-subtle">
               Gratis konto med Google eller e-post. Ingen betalingskort.
             </p>
           </div>
@@ -587,9 +572,9 @@ export function OverviewView() {
               <button
                 type="button"
                 onClick={() => openAccountModal("/del-1")}
-                className="inline-flex items-center justify-center gap-2.5 rounded-[8px] bg-[#06893A] px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#056e2e]"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-[6px] bg-[#06893A] px-5 text-sm font-bold text-white transition hover:bg-[#056e2e]"
               >
-                <UserPlus className="h-5 w-5 shrink-0" />
+                <UserPlus className="h-4 w-4 shrink-0" />
                 <span>Opprett gratis konto</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />
               </button>
@@ -597,7 +582,7 @@ export function OverviewView() {
               <button
                 type="button"
                 onClick={() => setActiveSection("del1")}
-                className="inline-flex items-center justify-center gap-2.5 rounded-[8px] bg-ax-blue-btn px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-ax-blue-btn-hover"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-[6px] bg-ax-blue-btn px-5 text-sm font-bold text-white transition hover:bg-ax-blue-btn-hover"
               >
                 <span>Åpne Del 1: Rammer</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />

@@ -111,7 +111,7 @@ export function Card({
 }) {
   return (
     <section
-      className={`rounded-[10px] border border-ax-border bg-ax-surface shadow-[0_1px_2px_rgba(35,38,42,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.3)] ${className}`}
+      className={`rounded-[10px] border border-ax-border bg-ax-surface ${className}`}
     >
       {(eyebrow || title || description || headerLeft || headerRight) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ax-subtle px-5 py-3.5">
@@ -119,7 +119,7 @@ export function Card({
             {headerLeft && <div className="shrink-0">{headerLeft}</div>}
             <div className="min-w-0 flex-1">
               {eyebrow && (
-                <div className="mb-0.5 text-[11px] font-bold tracking-[0.05em] text-ax-blue uppercase">
+                <div className="mb-0.5 text-xs font-semibold text-ax-blue">
                   {eyebrow}
                 </div>
               )}

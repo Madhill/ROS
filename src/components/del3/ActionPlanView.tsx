@@ -14,7 +14,6 @@ export function ActionPlanView() {
   const [filterStatus, setFilterStatus] = useState<string>("alle");
   const [filterStyrbarhet, setFilterStyrbarhet] = useState<string>("alle");
   const [search, setSearch] = useState("");
-  const [showAllRows, setShowAllRows] = useState(false);
 
   // Restore filters from URL query parameters on mount (allowlisted values only)
   useEffect(() => {
@@ -67,7 +66,7 @@ export function ActionPlanView() {
     };
     updateProject((prev) => ({
       ...prev,
-      actionPlan: [...prev.actionPlan, newItem],
+      actionPlan: [newItem, ...prev.actionPlan],
     }));
     showToast("Ny tiltaksrad lagt til i oppfølgingsplanen.", "info");
   };
@@ -111,6 +110,47 @@ export function ActionPlanView() {
     });
   }, [project.actionPlan, filterVirkemiddel, filterStatus, filterStyrbarhet, search]);
 
+  const visibleRows = useMemo(() => {
+    const selected: ActionPlanItem[] = [];
+    const selectedIds = new Set<string>();
+    const seenGoalKeys = new Set<string>();
+    const seenTiltakKeys = new Set<string>();
+
+    // Pass 1: prioritize distinct (hovedmal + delmal) goals (and keep newly added blank rows)
+    for (const item of filtered) {
+      if (selected.length >= 5) break;
+      const goalKey = `${item.hovedmal.trim().toLocaleLowerCase("nb-NO")}||${item.delmal
+        .trim()
+        .toLocaleLowerCase("nb-NO")}`;
+      const tiltakKey = item.tiltak.trim().toLocaleLowerCase("nb-NO");
+      const isNewBlank = !tiltakKey;
+
+      if (isNewBlank || (!seenGoalKeys.has(goalKey) && (!tiltakKey || !seenTiltakKeys.has(tiltakKey)))) {
+        selected.push(item);
+        selectedIds.add(item.id);
+        if (!isNewBlank) {
+          seenGoalKeys.add(goalKey);
+          seenTiltakKeys.add(tiltakKey);
+        }
+      }
+    }
+
+    // Pass 2: if fewer than 5 distinct goals exist, fill up to 5 with distinct tiltak
+    if (selected.length < 5) {
+      for (const item of filtered) {
+        if (selected.length >= 5) break;
+        if (selectedIds.has(item.id)) continue;
+        const tiltakKey = item.tiltak.trim().toLocaleLowerCase("nb-NO");
+        if (tiltakKey && seenTiltakKeys.has(tiltakKey)) continue;
+        selected.push(item);
+        selectedIds.add(item.id);
+        if (tiltakKey) seenTiltakKeys.add(tiltakKey);
+      }
+    }
+
+    return selected;
+  }, [filtered]);
+
   const counts = useMemo(
     () => ({
       total: project.actionPlan.length,
@@ -132,7 +172,7 @@ export function ActionPlanView() {
             <button
               type="button"
               onClick={syncMeasuresToActionPlan}
-              className="inline-flex h-10 items-center gap-2 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-4 text-sm font-bold text-ax-blue shadow-xs hover:bg-ax-blue-soft"
+              className="inline-flex h-10 items-center gap-2 rounded-[6px] border border-ax-blue bg-ax-surface px-4 text-sm font-bold text-ax-blue hover:bg-ax-blue-soft"
             >
               <RefreshCw className="h-4 w-4" />
               Hent tiltak fra analyseskjemaer
@@ -256,7 +296,7 @@ export function ActionPlanView() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-ax-subtle bg-ax-surface align-top">
-                {(showAllRows ? filtered : filtered.slice(0, 10)).map((item) => (
+                {visibleRows.map((item) => (
                   <tr key={item.id} className="hover:bg-ax-bg">
                     <td className="space-y-1 p-2">
                       <input
@@ -372,19 +412,6 @@ export function ActionPlanView() {
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
-        {hydrated && filtered.length > 10 && (
-          <div className="mt-3 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setShowAllRows((prev) => !prev)}
-              className="rounded-[6px] border border-ax-border-input bg-ax-surface px-4 py-1.5 text-xs font-semibold text-ax-blue transition-colors hover:border-ax-blue hover:bg-ax-blue-soft"
-            >
-              {showAllRows
-                ? "Vis færre tiltak"
-                : `Vis alle ${filtered.length} tiltak (+${filtered.length - 10} flere)`}
-            </button>
           </div>
         )}
       </Card>

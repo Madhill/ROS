@@ -72,7 +72,7 @@ export function AuthControl({ compact = false }: { compact?: boolean }) {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
-            className={`inline-flex items-center gap-2 rounded-[6px] border-2 border-ax-border-input bg-ax-surface font-bold text-ax-text shadow-xs transition hover:border-ax-blue hover:bg-ax-blue-soft ${
+            className={`inline-flex items-center gap-2 rounded-[6px] border border-ax-border-input bg-ax-surface font-semibold text-ax-text transition hover:border-ax-blue hover:bg-ax-blue-soft ${
               compact ? "h-9 px-3 text-xs" : "h-10 px-3.5 text-sm"
             }`}
           >
@@ -95,7 +95,7 @@ export function AuthControl({ compact = false }: { compact?: boolean }) {
           {menuOpen && (
             <div
               role="menu"
-              className="absolute top-full right-0 z-50 mt-2 w-72 overflow-hidden rounded-[8px] border-2 border-ax-border-strong bg-ax-surface shadow-xl"
+              className="absolute top-full right-0 z-50 mt-2 w-72 overflow-hidden rounded-[8px] border border-ax-border-strong bg-ax-surface shadow-md"
             >
               <div className="border-b border-ax-border bg-ax-bg p-4">
                 <div className="flex items-center gap-3">
@@ -123,19 +123,12 @@ export function AuthControl({ compact = false }: { compact?: boolean }) {
                     )}
                   </div>
                 </div>
-                <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-[4px] border border-ax-success-border bg-ax-success-bg px-2 py-0.5 text-[11px] font-bold text-ax-success-text">
-                  {user.provider === "google" ? (
-                    <>
-                      <GoogleMark />
-                      Innlogget med Google
-                    </>
-                  ) : (
-                    <>
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      Gratis konto aktiv
-                    </>
-                  )}
-                </span>
+                {user.provider === "google" && (
+                  <span className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-ax-text-subtle">
+                    <GoogleMark />
+                    Innlogget med Google
+                  </span>
+                )}
               </div>
               <div className="space-y-1 p-2">
                 <Link

@@ -926,7 +926,17 @@ export function ReportExportView() {
                     </tr>
                   </thead>
                   <tbody>
-                    {visibleActions.map((item) => (
+                    {(() => {
+                      const seenTiltak = new Set<string>();
+                      return visibleActions
+                        .filter((item) => {
+                          const key = item.tiltak.trim().toLocaleLowerCase("nb-NO");
+                          if (!key || seenTiltak.has(key)) return false;
+                          seenTiltak.add(key);
+                          return true;
+                        })
+                        .slice(0, 5);
+                    })().map((item) => (
                       <tr key={item.id}>
                         <td className="border border-ax-border px-2 py-1.5 text-ax-text">
                           {item.tiltak}
