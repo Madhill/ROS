@@ -303,12 +303,6 @@ export function OverviewView() {
                 </button>
               </div>
             )}
-
-            {!user && (
-              <p className="text-xs text-ax-text-subtle">
-                Gratis konto med Google eller e-post — ingen betalingskort påkrevd.
-              </p>
-            )}
           </div>
 
           {/* Saved Analysis Resume Banner (if browser already has saved work) */}
