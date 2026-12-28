@@ -82,7 +82,7 @@ export function BoxIllustrationSvg({
           <ellipse cx="26" cy="52" rx="16" ry="2.2" fill="#00347D" fillOpacity="0.14" />
           {/* Main building facade */}
           <rect x="12" y="20" width="26" height="31" rx="3" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
-          <rect x="16" y="15" width="18" height="5" rx="1.5" fill="#D97706" />
+          <rect x="16" y="15" width="18" height="5" rx="1.5" fill="#94A3B8" />
           <line x1="25" y1="10" x2="25" y2="15" stroke="#00347D" strokeWidth="1.6" strokeLinecap="round" />
           <polygon points="25,10 31,12 25,14" fill="#14B8A6" />
           {/* Architectural windows */}
@@ -95,7 +95,7 @@ export function BoxIllustrationSvg({
           <rect x="16" y="38" width="4.5" height="4.5" rx="1" fill="#0067C5" />
           <rect x="29.5" y="38" width="4.5" height="4.5" rx="1" fill="#99C3FF" />
           {/* Entrance canopy & door */}
-          <rect x="22" y="40" width="6" height="11" rx="1" fill="#D97706" />
+          <rect x="22" y="40" width="6" height="11" rx="1" fill="#94A3B8" />
           <line x1="20.5" y1="39.5" x2="29.5" y2="39.5" stroke="#0067C5" strokeWidth="1.5" strokeLinecap="round" />
           {/* Import download badge */}
           <circle cx="44" cy="23" r="10.5" fill="#FFFFFF" />
@@ -131,9 +131,9 @@ export function BoxIllustrationSvg({
           <rect x="17" y="13" width="26" height="36" rx="4" fill="#E6F0FF" stroke="#99C3FF" strokeWidth="1.4" />
           {/* Front ROS document */}
           <rect x="12" y="10" width="27" height="37" rx="4" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
-          <rect x="12" y="10" width="27" height="8" rx="3.5" fill="#D97706" />
+          <rect x="12" y="10" width="27" height="8" rx="3.5" fill="#94A3B8" />
           <circle cx="16.5" cy="14" r="1.2" fill="#14B8A6" />
-          <circle cx="20.5" cy="14" r="1.2" fill="#F59E0B" />
+          <circle cx="20.5" cy="14" r="1.2" fill="#CBD5E1" />
           <rect x="16" y="22" width="14" height="2.6" rx="1.3" fill="#0067C5" />
           <rect x="16" y="27.5" width="18" height="2.2" rx="1.1" fill="#99C3FF" />
           <rect x="16" y="32.5" width="13" height="2.2" rx="1.1" fill="#99C3FF" />
@@ -158,7 +158,7 @@ export function BoxIllustrationSvg({
           <circle cx="21.5" cy="26.5" r="1.5" fill="#0067C5" />
           <circle cx="17" cy="34.5" r="1.5" fill="#14B8A6" />
           <circle cx="21.5" cy="35.5" r="1.5" fill="#0067C5" />
-          <circle cx="17" cy="43.5" r="1.5" fill="#F59E0B" />
+          <circle cx="17" cy="43.5" r="1.5" fill="#CBD5E1" />
           {/* Verified sync badge */}
           <circle cx="46" cy="43" r="10" fill="#FFFFFF" />
           <circle cx="46" cy="43" r="8.5" fill="#06893A" />
@@ -169,7 +169,7 @@ export function BoxIllustrationSvg({
       {kind === "dsb-method" && (
         <g>
           {/* Outer shield with bevel split */}
-          <path d="M32 9 L50 15.5 V31.5 C50 42.5 42.2 50 32 54 C21.8 50 14 42.5 14 31.5 V15.5 Z" fill="#D97706" />
+          <path d="M32 9 L50 15.5 V31.5 C50 42.5 42.2 50 32 54 C21.8 50 14 42.5 14 31.5 V15.5 Z" fill="#94A3B8" />
           <path d="M32 9 L50 15.5 V31.5 C50 42.5 42.2 50 32 54 Z" fill="#FFFFFF" fillOpacity="0.08" />
           {/* Inner crisp plate */}
           <path d="M32 13.5 L45.5 18.4 V31 C45.5 39.4 39.6 45.4 32 48.8 C24.4 45.4 18.5 39.4 18.5 31 V18.4 Z" fill="#FFFFFF" />
@@ -188,7 +188,7 @@ export function BoxIllustrationSvg({
           <path d="M13 18 L32 32 L13 46 M13 32 H32" stroke="#00347D" strokeWidth="1.6" strokeOpacity="0.4" />
           <path d="M51 18 L32 32 L51 46 M32 32 H51" stroke="#0067C5" strokeWidth="1.6" strokeOpacity="0.4" />
           {/* Bow-tie wings */}
-          <polygon points="10,16 31,32 10,48" fill="#D97706" fillOpacity="0.82" />
+          <polygon points="10,16 31,32 10,48" fill="#94A3B8" fillOpacity="0.82" />
           <polygon points="54,16 33,32 54,48" fill="#06893A" fillOpacity="0.82" />
           {/* Threat & consequence nodes */}
           <circle cx="11" cy="18" r="2.6" fill="#FFFFFF" stroke="#00347D" strokeWidth="1.5" />
@@ -199,7 +199,7 @@ export function BoxIllustrationSvg({
           <circle cx="53" cy="46" r="2.6" fill="#FFFFFF" stroke="#0067C5" strokeWidth="1.5" />
           {/* Preventive & mitigating barrier walls */}
           <rect x="19.5" y="20" width="4" height="24" rx="1.8" fill="#14B8A6" stroke="#FFFFFF" strokeWidth="1.2" />
-          <rect x="40.5" y="20" width="4" height="24" rx="1.8" fill="#F59E0B" stroke="#FFFFFF" strokeWidth="1.2" />
+          <rect x="40.5" y="20" width="4" height="24" rx="1.8" fill="#CBD5E1" stroke="#FFFFFF" strokeWidth="1.2" />
           {/* Central hazard knot */}
           <circle cx="32" cy="32" r="9.5" fill="#C30000" fillOpacity="0.2" />
           <circle cx="32" cy="32" r="7" fill="#C30000" stroke="#FFFFFF" strokeWidth="2" />
@@ -257,18 +257,18 @@ export function BoxIllustrationSvg({
         <g>
           {/* Clipboard form */}
           <rect x="11" y="13" width="32" height="39" rx="4" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
-          <rect x="20" y="9" width="14" height="6.5" rx="2" fill="#D97706" />
+          <rect x="20" y="9" width="14" height="6.5" rx="2" fill="#94A3B8" />
           <circle cx="27" cy="12.2" r="1.2" fill="#99C3FF" />
           {/* Evaluated criteria rows */}
           <circle cx="17" cy="23" r="2.2" fill="#06893A" />
           <line x1="22" y1="23" x2="37" y2="23" stroke="#0067C5" strokeWidth="2.4" strokeLinecap="round" />
-          <circle cx="17" cy="31" r="2.2" fill="#F59E0B" />
+          <circle cx="17" cy="31" r="2.2" fill="#CBD5E1" />
           <line x1="22" y1="31" x2="34" y2="31" stroke="#99C3FF" strokeWidth="2.4" strokeLinecap="round" />
           <circle cx="17" cy="39" r="2.2" fill="#C30000" />
           <line x1="22" y1="39" x2="31" y2="39" stroke="#99C3FF" strokeWidth="2.4" strokeLinecap="round" />
           <line x1="15" y1="46" x2="29" y2="46" stroke="#E6F0FF" strokeWidth="2.4" strokeLinecap="round" />
           {/* Hazard triangle badge */}
-          <polygon points="44,26 55,48 33,48" fill="#F59E0B" stroke="#FFFFFF" strokeWidth="2" strokeLinejoin="round" />
+          <polygon points="44,26 55,48 33,48" fill="#CBD5E1" stroke="#FFFFFF" strokeWidth="2" strokeLinejoin="round" />
           <line x1="44" y1="33.5" x2="44" y2="40" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
           <circle cx="44" cy="43.8" r="1.4" fill="#FFFFFF" />
         </g>
@@ -281,7 +281,7 @@ export function BoxIllustrationSvg({
           <rect x="10" y="12" width="44" height="7" rx="4.5" fill="#E6F0FF" />
           <circle cx="15" cy="15.5" r="1.3" fill="#0067C5" />
           <circle cx="19" cy="15.5" r="1.3" fill="#14B8A6" />
-          <circle cx="23" cy="15.5" r="1.3" fill="#F59E0B" />
+          <circle cx="23" cy="15.5" r="1.3" fill="#CBD5E1" />
           {/* Chart gridlines */}
           <line x1="15" y1="26" x2="49" y2="26" stroke="#E6F0FF" strokeWidth="1" />
           <line x1="15" y1="34" x2="49" y2="34" stroke="#E6F0FF" strokeWidth="1" />
@@ -289,8 +289,8 @@ export function BoxIllustrationSvg({
           {/* Bars */}
           <rect x="16" y="36" width="6" height="11" rx="1.5" fill="#14B8A6" />
           <rect x="25" y="30" width="6" height="17" rx="1.5" fill="#0067C5" />
-          <rect x="34" y="33" width="6" height="14" rx="1.5" fill="#F59E0B" />
-          <rect x="43" y="24" width="6" height="23" rx="1.5" fill="#D97706" />
+          <rect x="34" y="33" width="6" height="14" rx="1.5" fill="#CBD5E1" />
+          <rect x="43" y="24" width="6" height="23" rx="1.5" fill="#94A3B8" />
           {/* Ascending trend line with nodes */}
           <path d="M19 31 L28 25 L37 27 L46 19.5" stroke="#06893A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx="19" cy="31" r="2" fill="#FFFFFF" stroke="#06893A" strokeWidth="1.5" />
@@ -302,7 +302,7 @@ export function BoxIllustrationSvg({
       {kind === "audience-municipality" && (
         <g>
           {/* Town hall pediment with crest medallion */}
-          <polygon points="32,10 53,22 11,22" fill="#D97706" />
+          <polygon points="32,10 53,22 11,22" fill="#94A3B8" />
           <circle cx="32" cy="17.5" r="2.6" fill="#14B8A6" stroke="#FFFFFF" strokeWidth="1" />
           {/* Facade & 4 fluted columns */}
           <rect x="14" y="22" width="36" height="25" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
@@ -317,7 +317,7 @@ export function BoxIllustrationSvg({
           <line x1="40.5" y1="25.5" x2="47" y2="25.5" stroke="#00347D" strokeWidth="1.6" strokeLinecap="round" />
           {/* Stepped base */}
           <rect x="11" y="47" width="42" height="3.5" rx="1.2" fill="#0067C5" />
-          <rect x="9" y="50.5" width="46" height="3.5" rx="1.2" fill="#D97706" />
+          <rect x="9" y="50.5" width="46" height="3.5" rx="1.2" fill="#94A3B8" />
         </g>
       )}
 
@@ -327,7 +327,7 @@ export function BoxIllustrationSvg({
           <line x1="21" y1="10" x2="21" y2="15" stroke="#00347D" strokeWidth="1.8" strokeLinecap="round" />
           <circle cx="21" cy="10" r="1.5" fill="#14B8A6" />
           {/* Primary tower */}
-          <rect x="12" y="15" width="22" height="36" rx="2.5" fill="#D97706" />
+          <rect x="12" y="15" width="22" height="36" rx="2.5" fill="#94A3B8" />
           <rect x="16" y="20" width="4.5" height="4.5" rx="1" fill="#FFFFFF" />
           <rect x="23.5" y="20" width="4.5" height="4.5" rx="1" fill="#14B8A6" />
           <rect x="16" y="27.5" width="4.5" height="4.5" rx="1" fill="#99C3FF" />
@@ -355,7 +355,7 @@ export function BoxIllustrationSvg({
           <rect x="17" y="33" width="26" height="17" rx="1.5" fill="#FFFFFF" stroke="#00347D" strokeWidth="1.8" />
           <rect x="20.5" y="37" width="5" height="5" rx="1" fill="#99C3FF" stroke="#0067C5" strokeWidth="1" />
           <rect x="34.5" y="37" width="5" height="5" rx="1" fill="#99C3FF" stroke="#0067C5" strokeWidth="1" />
-          <rect x="27" y="39" width="6" height="11" rx="1" fill="#D97706" />
+          <rect x="27" y="39" width="6" height="11" rx="1" fill="#94A3B8" />
           {/* Floating geo-pin badge */}
           <circle cx="46" cy="20" r="9.5" fill="#FFFFFF" />
           <circle cx="46" cy="20" r="8" fill="#14B8A6" />
@@ -393,7 +393,7 @@ export function BoxIllustrationSvg({
           {/* Left page: mountain & fjord landscape */}
           <polygon points="14,39 20.5,27 26.5,39" fill="#14B8A6" />
           <polygon points="21,39 25.5,31 29.5,39" fill="#0067C5" />
-          <circle cx="17.5" cy="23.5" r="2.2" fill="#F59E0B" />
+          <circle cx="17.5" cy="23.5" r="2.2" fill="#CBD5E1" />
           <path d="M14 42 C18 40.5 23 43 29 41.5" stroke="#99C3FF" strokeWidth="1.8" strokeLinecap="round" />
           {/* Right page: structured knowledge lines & bookmark */}
           <path d="M44 15.5 V24 L46.5 22 L49 24 V16" fill="#06893A" />
@@ -412,7 +412,7 @@ export function BoxIllustrationSvg({
           <polygon points="34,18 24.5,32.5 31.5,32.5 29,44.5 39.5,29 32.5,29" fill="#06893A" />
           {/* Signal arc accents */}
           <path d="M41.5 22.5 C43.2 24.2 43.2 27 41.5 28.7" stroke="#14B8A6" strokeWidth="1.6" strokeLinecap="round" />
-          <path d="M22.5 35 C20.8 36.7 20.8 39.5 22.5 41.2" stroke="#F59E0B" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M22.5 35 C20.8 36.7 20.8 39.5 22.5 41.2" stroke="#CBD5E1" strokeWidth="1.6" strokeLinecap="round" />
         </g>
       )}
 
@@ -426,7 +426,7 @@ export function BoxIllustrationSvg({
           <circle cx="47.5" cy="28" r="5" fill="#14B8A6" />
           <path d="M40.5 46 C40.5 40.5 43.5 37 47.5 37 C51.5 37 54.5 40.5 54.5 46" fill="#14B8A6" fillOpacity="0.85" />
           {/* Central lead coordinator */}
-          <circle cx="32" cy="23.5" r="7" fill="#D97706" stroke="#FFFFFF" strokeWidth="1.8" />
+          <circle cx="32" cy="23.5" r="7" fill="#94A3B8" stroke="#FFFFFF" strokeWidth="1.8" />
           <path d="M20 48 C20 39.8 25.2 35 32 35 C38.8 35 44 39.8 44 48 Z" fill="#06893A" stroke="#FFFFFF" strokeWidth="1.8" strokeLinejoin="round" />
           {/* Base divider */}
           <line x1="12" y1="50" x2="52" y2="50" stroke="#00347D" strokeWidth="1.8" strokeLinecap="round" />
@@ -436,16 +436,16 @@ export function BoxIllustrationSvg({
       {kind === "step-2-1" && (
         <g>
           {/* Radiating alert arcs */}
-          <path d="M15 24 C12.5 27.5 12.5 32.5 15 36" stroke="#F59E0B" strokeWidth="1.6" strokeLinecap="round" />
-          <path d="M49 24 C51.5 27.5 51.5 32.5 49 36" stroke="#F59E0B" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M15 24 C12.5 27.5 12.5 32.5 15 36" stroke="#CBD5E1" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M49 24 C51.5 27.5 51.5 32.5 49 36" stroke="#CBD5E1" strokeWidth="1.6" strokeLinecap="round" />
           {/* Double-bevel hazard triangle */}
-          <polygon points="32,12 52,48 12,48" fill="#FEF3C7" stroke="#D97706" strokeWidth="2.2" strokeLinejoin="round" />
-          <polygon points="32,17.5 46.8,44.5 17.2,44.5" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="1" strokeLinejoin="round" />
-          <line x1="32" y1="24.5" x2="32" y2="35.5" stroke="#92400E" strokeWidth="3.2" strokeLinecap="round" />
-          <circle cx="32" cy="40.8" r="2.2" fill="#92400E" />
+          <polygon points="32,12 52,48 12,48" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="2.2" strokeLinejoin="round" />
+          <polygon points="32,17.5 46.8,44.5 17.2,44.5" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="1" strokeLinejoin="round" />
+          <line x1="32" y1="24.5" x2="32" y2="35.5" stroke="#64748B" strokeWidth="3.2" strokeLinecap="round" />
+          <circle cx="32" cy="40.8" r="2.2" fill="#64748B" />
           {/* Severity spectrum bar */}
           <rect x="16" y="51.5" width="10" height="3" rx="1.5" fill="#06893A" />
-          <rect x="27" y="51.5" width="10" height="3" rx="1.5" fill="#F59E0B" />
+          <rect x="27" y="51.5" width="10" height="3" rx="1.5" fill="#CBD5E1" />
           <rect x="38" y="51.5" width="10" height="3" rx="1.5" fill="#C30000" />
         </g>
       )}
@@ -467,7 +467,7 @@ export function BoxIllustrationSvg({
           <rect x="19" y="26" width="24" height="4" rx="1.5" fill="#0067C5" />
           <rect x="19" y="33" width="16" height="4" rx="1.5" fill="#14B8A6" />
           <rect x="37" y="33" width="6" height="4" rx="1.5" fill="#E6F7EB" stroke="#06893A" strokeWidth="1" />
-          <rect x="19" y="40" width="20" height="4" rx="1.5" fill="#F59E0B" />
+          <rect x="19" y="40" width="20" height="4" rx="1.5" fill="#CBD5E1" />
           <rect x="19" y="47" width="12" height="2.5" rx="1.2" fill="#99C3FF" />
           {/* Stylus pen accent */}
           <path d="M44 43 L52 35 L55 38 L47 46 L43 47 Z" fill="#00347D" stroke="#FFFFFF" strokeWidth="1.2" strokeLinejoin="round" />
@@ -478,9 +478,9 @@ export function BoxIllustrationSvg({
         <g>
           {/* Dashboard viewport */}
           <rect x="10" y="12" width="44" height="40" rx="5" fill="#FFFFFF" stroke="#0056B4" strokeWidth="1.8" />
-          <rect x="10" y="12" width="44" height="6.5" rx="4.5" fill="#D97706" />
+          <rect x="10" y="12" width="44" height="6.5" rx="4.5" fill="#94A3B8" />
           <circle cx="15" cy="15.2" r="1.2" fill="#14B8A6" />
-          <circle cx="19" cy="15.2" r="1.2" fill="#F59E0B" />
+          <circle cx="19" cy="15.2" r="1.2" fill="#CBD5E1" />
           <circle cx="23" cy="15.2" r="1.2" fill="#99C3FF" />
           {/* Two KPI summary tiles */}
           <rect x="14" y="21.5" width="16" height="9.5" rx="2" fill="#E6F0FF" stroke="#0067C5" strokeWidth="1.2" />
@@ -491,8 +491,8 @@ export function BoxIllustrationSvg({
           <line x1="14" y1="47.5" x2="50" y2="47.5" stroke="#CCE1FF" strokeWidth="1.2" />
           <rect x="16" y="39" width="5.5" height="8.5" rx="1.2" fill="#14B8A6" />
           <rect x="24.5" y="35" width="5.5" height="12.5" rx="1.2" fill="#0067C5" />
-          <rect x="33" y="37" width="5.5" height="10.5" rx="1.2" fill="#F59E0B" />
-          <rect x="41.5" y="33.5" width="5.5" height="14" rx="1.2" fill="#D97706" />
+          <rect x="33" y="37" width="5.5" height="10.5" rx="1.2" fill="#CBD5E1" />
+          <rect x="41.5" y="33.5" width="5.5" height="14" rx="1.2" fill="#94A3B8" />
         </g>
       )}
 
@@ -501,25 +501,25 @@ export function BoxIllustrationSvg({
           {/* Axis lines */}
           <path d="M12 11 V51 H52" stroke="#00347D" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           {/* 4x4 heat-mapped matrix cells */}
-          <rect x="15" y="13" width="8" height="8" rx="1.5" fill="#F59E0B" />
+          <rect x="15" y="13" width="8" height="8" rx="1.5" fill="#CBD5E1" />
           <rect x="24.5" y="13" width="8" height="8" rx="1.5" fill="#EF4444" />
           <rect x="34" y="13" width="8" height="8" rx="1.5" fill="#C30000" />
           <rect x="43.5" y="13" width="8" height="8" rx="1.5" fill="#990000" />
 
           <rect x="15" y="22.5" width="8" height="8" rx="1.5" fill="#84CC16" />
-          <rect x="24.5" y="22.5" width="8" height="8" rx="1.5" fill="#F59E0B" />
+          <rect x="24.5" y="22.5" width="8" height="8" rx="1.5" fill="#CBD5E1" />
           <rect x="34" y="22.5" width="8" height="8" rx="1.5" fill="#EF4444" />
           <rect x="43.5" y="22.5" width="8" height="8" rx="1.5" fill="#C30000" />
 
           <rect x="15" y="32" width="8" height="8" rx="1.5" fill="#06893A" />
           <rect x="24.5" y="32" width="8" height="8" rx="1.5" fill="#84CC16" />
-          <rect x="34" y="32" width="8" height="8" rx="1.5" fill="#F59E0B" />
+          <rect x="34" y="32" width="8" height="8" rx="1.5" fill="#CBD5E1" />
           <rect x="43.5" y="32" width="8" height="8" rx="1.5" fill="#EF4444" />
 
           <rect x="15" y="41.5" width="8" height="8" rx="1.5" fill="#06893A" />
           <rect x="24.5" y="41.5" width="8" height="8" rx="1.5" fill="#06893A" />
           <rect x="34" y="41.5" width="8" height="8" rx="1.5" fill="#84CC16" />
-          <rect x="43.5" y="41.5" width="8" height="8" rx="1.5" fill="#F59E0B" />
+          <rect x="43.5" y="41.5" width="8" height="8" rx="1.5" fill="#CBD5E1" />
 
           {/* Plotted events with crisp halo rings */}
           <circle cx="38" cy="17" r="3.2" fill="#FFFFFF" stroke="#00347D" strokeWidth="1.4" />
@@ -542,13 +542,13 @@ export function BoxIllustrationSvg({
           <circle cx="15" cy="40" r="3.8" fill="#FFFFFF" stroke="#0067C5" strokeWidth="1.6" />
           <circle cx="49" cy="40" r="3.8" fill="#FFFFFF" stroke="#0067C5" strokeWidth="1.6" />
           {/* Primary infrastructure nodes */}
-          <circle cx="18" cy="20" r="6.5" fill="#D97706" stroke="#FFFFFF" strokeWidth="1.6" />
+          <circle cx="18" cy="20" r="6.5" fill="#94A3B8" stroke="#FFFFFF" strokeWidth="1.6" />
           <circle cx="18" cy="20" r="2.2" fill="#99C3FF" />
           <circle cx="46" cy="20" r="6.5" fill="#14B8A6" stroke="#FFFFFF" strokeWidth="1.6" />
           <circle cx="46" cy="20" r="2.2" fill="#FFFFFF" />
           {/* Cascade impact node */}
-          <circle cx="32" cy="44" r="9.2" fill="#F59E0B" fillOpacity="0.22" />
-          <circle cx="32" cy="44" r="6.8" fill="#F59E0B" stroke="#FFFFFF" strokeWidth="1.8" />
+          <circle cx="32" cy="44" r="9.2" fill="#CBD5E1" fillOpacity="0.22" />
+          <circle cx="32" cy="44" r="6.8" fill="#CBD5E1" stroke="#FFFFFF" strokeWidth="1.8" />
           <circle cx="32" cy="44" r="2.4" fill="#FFFFFF" />
         </g>
       )}
@@ -566,11 +566,11 @@ export function BoxIllustrationSvg({
           <line x1="27" y1="29" x2="38" y2="29" stroke="#CCE1FF" strokeWidth="1.8" strokeLinecap="round" />
           <circle cx="46.5" cy="26.8" r="2.2" fill="#06893A" />
           {/* Row 2: in progress */}
-          <rect x="16" y="33.5" width="7.5" height="7.5" rx="2" fill="#FFF4D6" stroke="#D97706" strokeWidth="1.4" />
-          <circle cx="19.8" cy="37.2" r="1.6" fill="#D97706" />
+          <rect x="16" y="33.5" width="7.5" height="7.5" rx="2" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="1.4" />
+          <circle cx="19.8" cy="37.2" r="1.6" fill="#94A3B8" />
           <line x1="27" y1="36" x2="42" y2="36" stroke="#0067C5" strokeWidth="2.2" strokeLinecap="round" />
           <line x1="27" y1="39.5" x2="36" y2="39.5" stroke="#CCE1FF" strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="46.5" cy="37.2" r="2.2" fill="#F59E0B" />
+          <circle cx="46.5" cy="37.2" r="2.2" fill="#CBD5E1" />
           {/* Row 3: planned */}
           <rect x="16" y="43.5" width="7.5" height="5.5" rx="1.8" fill="#E6F0FF" stroke="#0067C5" strokeWidth="1.2" />
           <line x1="27" y1="46.2" x2="40" y2="46.2" stroke="#99C3FF" strokeWidth="2.2" strokeLinecap="round" />
@@ -582,9 +582,9 @@ export function BoxIllustrationSvg({
         <g>
           {/* Curated list of selected unwanted events */}
           <rect x="10" y="11" width="38" height="42" rx="5" fill="#FFFFFF" stroke="#00347D" strokeWidth="1.8" />
-          <rect x="10" y="11" width="38" height="7" rx="4.5" fill="#D97706" />
+          <rect x="10" y="11" width="38" height="7" rx="4.5" fill="#94A3B8" />
           <circle cx="15" cy="14.5" r="1.2" fill="#14B8A6" />
-          <circle cx="19" cy="14.5" r="1.2" fill="#F59E0B" />
+          <circle cx="19" cy="14.5" r="1.2" fill="#CBD5E1" />
           <circle cx="23" cy="14.5" r="1.2" fill="#EF4444" />
           {/* Event row 1 */}
           <rect x="14" y="21.5" width="30" height="8" rx="2" fill="#E6F0FF" stroke="#99C3FF" strokeWidth="1" />
@@ -592,8 +592,8 @@ export function BoxIllustrationSvg({
           <line x1="24" y1="25.5" x2="36" y2="25.5" stroke="#00347D" strokeWidth="2.2" strokeLinecap="round" />
           <circle cx="40.5" cy="25.5" r="1.8" fill="#06893A" />
           {/* Event row 2 */}
-          <rect x="14" y="32" width="30" height="8" rx="2" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="1" />
-          <polygon points="18.5,33.7 21.5,38.3 15.5,38.3" fill="#F59E0B" />
+          <rect x="14" y="32" width="30" height="8" rx="2" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="1" />
+          <polygon points="18.5,33.7 21.5,38.3 15.5,38.3" fill="#CBD5E1" />
           <line x1="24" y1="36" x2="34" y2="36" stroke="#0067C5" strokeWidth="2.2" strokeLinecap="round" />
           <circle cx="40.5" cy="36" r="1.8" fill="#06893A" />
           {/* Event row 3 */}
@@ -613,9 +613,9 @@ export function BoxIllustrationSvg({
           <rect x="10" y="11" width="37" height="7" rx="4.5" fill="#E6F0FF" />
           <line x1="15" y1="14.5" x2="29" y2="14.5" stroke="#0067C5" strokeWidth="2" strokeLinecap="round" />
           {/* Hazard emblem inside custom card */}
-          <polygon points="24,22 33,37 15,37" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.8" strokeLinejoin="round" />
-          <line x1="24" y1="27" x2="24" y2="31.8" stroke="#92400E" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="24" cy="34.5" r="1.1" fill="#92400E" />
+          <polygon points="24,22 33,37 15,37" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="1.8" strokeLinejoin="round" />
+          <line x1="24" y1="27" x2="24" y2="31.8" stroke="#64748B" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="24" cy="34.5" r="1.1" fill="#64748B" />
           {/* Editable text lines */}
           <line x1="36" y1="25" x2="43" y2="25" stroke="#0067C5" strokeWidth="2" strokeLinecap="round" />
           <line x1="36" y1="30" x2="42" y2="30" stroke="#99C3FF" strokeWidth="2" strokeLinecap="round" />
@@ -642,7 +642,7 @@ export function BoxIllustrationSvg({
           />
           {/* Law balance / compliance bars inside shield */}
           <rect x="19" y="22" width="16" height="3" rx="1.5" fill="#06893A" />
-          <rect x="19" y="28" width="13" height="3" rx="1.5" fill="#F59E0B" />
+          <rect x="19" y="28" width="13" height="3" rx="1.5" fill="#CBD5E1" />
           <rect x="19" y="34" width="10" height="3" rx="1.5" fill="#EF4444" />
           {/* Verified checklist badge bottom-right */}
           <circle cx="46" cy="44" r="11" fill="#FFFFFF" />
