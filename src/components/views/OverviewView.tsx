@@ -422,7 +422,7 @@ export function OverviewView() {
           {valuePillars.map((pillar) => (
             <article
               key={pillar.title}
-              className="flex flex-col justify-between rounded-[10px] border border-ax-border bg-ax-surface p-5"
+              className="flex flex-col items-center justify-between rounded-[10px] border border-ax-border bg-ax-surface p-5 text-center"
             >
               <div>
                 <BoxIllustrationSvg kind={pillar.illustration} className="mx-auto h-24 w-24" />
@@ -452,25 +452,21 @@ export function OverviewView() {
           {horizontalSteps.map((step) => (
             <div
               key={step.num}
-              className="flex flex-col justify-between rounded-[10px] border border-ax-border bg-ax-surface p-5 transition hover:border-ax-blue"
+              className="flex flex-col items-center justify-between rounded-[10px] border border-ax-border bg-ax-surface p-5 text-center transition hover:border-ax-blue"
             >
-              <div>
-                <div className="flex items-start gap-3.5">
-                  <BoxIllustrationSvg kind={step.illustration} className="h-24 w-24 shrink-0" />
-                  <div className="min-w-0 flex-1 pt-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h3 className="text-base font-bold text-ax-text">{step.title}</h3>
-                      <span className="shrink-0 text-xs font-semibold text-ax-text-subtle tabular">
-                        {step.subtitle}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-ax-text-subtle">
-                      {step.description}
-                    </p>
-                  </div>
+              <div className="flex w-full flex-col items-center">
+                <BoxIllustrationSvg kind={step.illustration} className="mx-auto h-24 w-24 shrink-0" />
+                <div className="mt-3 flex items-baseline justify-center gap-2">
+                  <h3 className="text-base font-bold text-ax-text">{step.title}</h3>
+                  <span className="shrink-0 text-xs font-semibold text-ax-text-subtle tabular">
+                    {step.subtitle}
+                  </span>
                 </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-ax-text-subtle">
+                  {step.description}
+                </p>
 
-                <div className="mt-4 flex flex-wrap gap-1.5">
+                <div className="mx-auto mt-4 flex w-full max-w-[290px] flex-wrap justify-start gap-1.5 text-left">
                   {step.subLinks.map((sub) => (
                     <button
                       key={sub.section}
@@ -487,7 +483,7 @@ export function OverviewView() {
               <button
                 type="button"
                 onClick={() => goToSection(step.section)}
-                className="mt-5 inline-flex items-center gap-1.5 border-t border-ax-subtle pt-3 text-xs font-bold text-ax-blue hover:underline"
+                className="mt-5 inline-flex w-full items-center justify-center gap-1.5 border-t border-ax-subtle pt-3 text-xs font-bold text-ax-blue hover:underline"
               >
                 <span>Åpne Del {step.num}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -510,14 +506,12 @@ export function OverviewView() {
           {audiences.map((aud) => (
             <div
               key={aud.title}
-              className="flex flex-col justify-between rounded-[10px] border border-ax-border bg-ax-surface p-6"
+              className="flex flex-col items-center justify-between rounded-[10px] border border-ax-border bg-ax-surface p-6 text-center"
             >
-              <div>
-                <div className="flex items-center gap-3.5">
-                  <BoxIllustrationSvg kind={aud.illustration} className="h-24 w-24 shrink-0" />
-                  <h3 className="text-base font-bold text-ax-text">{aud.title}</h3>
-                </div>
-                <ul className="mt-4 space-y-2">
+              <div className="flex w-full flex-col items-center">
+                <BoxIllustrationSvg kind={aud.illustration} className="mx-auto h-24 w-24 shrink-0" />
+                <h3 className="mt-3 text-base font-bold text-ax-text">{aud.title}</h3>
+                <ul className="mx-auto mt-4 w-fit max-w-full space-y-2 text-left">
                   {aud.points.map((pt) => (
                     <li
                       key={pt}
@@ -533,7 +527,7 @@ export function OverviewView() {
               <button
                 type="button"
                 onClick={aud.onClick}
-                className="mt-5 inline-flex items-center justify-between rounded-[6px] border border-ax-blue bg-ax-bg px-4 py-2.5 text-xs font-bold text-ax-blue transition hover:bg-ax-blue-soft"
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-[6px] border border-ax-blue bg-ax-bg px-4 py-2.5 text-xs font-bold text-ax-blue transition hover:bg-ax-blue-soft"
               >
                 <span>{aud.ctaLabel}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -544,8 +538,8 @@ export function OverviewView() {
       </section>
 
       {/* 5. BOTTOM CTA */}
-      <section className="rounded-[10px] border border-ax-border bg-ax-surface p-5 sm:p-6">
-        <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+      <section className="rounded-[10px] border border-ax-border bg-ax-surface p-5 text-center sm:p-6">
+        <div className="flex flex-col items-center justify-center gap-4">
           <div>
             <h2 className="text-lg font-bold tracking-[-0.02em] text-ax-text sm:text-xl">
               Start din første ROS-analyse
@@ -555,7 +549,7 @@ export function OverviewView() {
             </p>
           </div>
 
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <div className="flex w-full flex-col justify-center gap-2 sm:w-auto sm:flex-row sm:items-center">
             {!user ? (
               <button
                 type="button"
