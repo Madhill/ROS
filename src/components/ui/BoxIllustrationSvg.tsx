@@ -154,11 +154,12 @@ export function BoxIllustrationSvg({
           <ellipse cx="28" cy="18" rx="16" ry="5.5" fill="#06893A" stroke="#00347D" strokeWidth="1.4" />
           <ellipse cx="28" cy="18" rx="9" ry="2.4" fill="#99C3FF" fillOpacity="0.45" />
           {/* Status indicator LEDs */}
-          <circle cx="17" cy="25.5" r="1.5" fill="#14B8A6" />
-          <circle cx="21.5" cy="26.5" r="1.5" fill="#0067C5" />
-          <circle cx="17" cy="34.5" r="1.5" fill="#14B8A6" />
-          <circle cx="21.5" cy="35.5" r="1.5" fill="#0067C5" />
-          <circle cx="17" cy="43.5" r="1.5" fill="#CBD5E1" />
+          <circle cx="17" cy="25.5" r="1.9" fill="#06893A" />
+          <circle cx="22" cy="26.5" r="1.9" fill="#FFD000" />
+          <circle cx="17" cy="34.5" r="1.9" fill="#FFD000" />
+          <circle cx="22" cy="35.5" r="1.9" fill="#FF1A1A" />
+          <circle cx="17" cy="43.5" r="1.9" fill="#FF1A1A" />
+          <circle cx="22" cy="44.5" r="1.9" fill="#FFD000" />
           {/* Verified sync badge */}
           <circle cx="46" cy="43" r="10" fill="#FFFFFF" />
           <circle cx="46" cy="43" r="8.5" fill="#06893A" />
@@ -268,9 +269,9 @@ export function BoxIllustrationSvg({
           <line x1="22" y1="39" x2="31" y2="39" stroke="#99C3FF" strokeWidth="2.4" strokeLinecap="round" />
           <line x1="15" y1="46" x2="29" y2="46" stroke="#E6F0FF" strokeWidth="2.4" strokeLinecap="round" />
           {/* Hazard triangle badge */}
-          <polygon points="44,26 55,48 33,48" fill="#CBD5E1" stroke="#FFFFFF" strokeWidth="2" strokeLinejoin="round" />
-          <line x1="44" y1="33.5" x2="44" y2="40" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
-          <circle cx="44" cy="43.8" r="1.4" fill="#FFFFFF" />
+          <polygon points="44,26 55,48 33,48" fill="#FFD000" stroke="#FFFFFF" strokeWidth="2" strokeLinejoin="round" />
+          <line x1="44" y1="33.5" x2="44" y2="40" stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="44" cy="43.8" r="1.4" fill="#0F172A" />
         </g>
       )}
 
