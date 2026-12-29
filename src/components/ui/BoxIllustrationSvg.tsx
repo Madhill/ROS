@@ -331,8 +331,8 @@ export function BoxIllustrationSvg({
           <rect x="16" y="20" width="4.5" height="4.5" rx="1" fill="#FFFFFF" />
           <rect x="23.5" y="20" width="4.5" height="4.5" rx="1" fill="#14B8A6" />
           <rect x="16" y="27.5" width="4.5" height="4.5" rx="1" fill="#99C3FF" />
-          <rect x="23.5" y="27.5" width="4.5" height="4.5" rx="1" fill="#FFFFFF" />
-          <rect x="16" y="35" width="4.5" height="4.5" rx="1" fill="#FFFFFF" />
+          <rect x="23.5" y="27.5" width="4.5" height="4.5" rx="1" fill="#FFD000" />
+          <rect x="16" y="35" width="4.5" height="4.5" rx="1" fill="#FF1A1A" />
           <rect x="23.5" y="35" width="4.5" height="4.5" rx="1" fill="#99C3FF" />
           <rect x="19" y="43" width="8" height="8" rx="1" fill="#0067C5" />
           {/* Secondary glass wing */}
