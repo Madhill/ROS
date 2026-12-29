@@ -3,8 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { useAuth } from "@/context/AuthContext";
-import { ImportObjectModal } from "@/components/import/ImportObjectModal";
-import { ImportOrgModal } from "@/components/import/ImportOrgModal";
 import { Card, SectionHeader } from "@/components/ui/Badges";
 import {
   DSB_EXAMPLE_GOALS_KOMMUNE,
@@ -33,7 +31,6 @@ import {
   ImagePlus,
   Landmark,
   Loader2,
-  MapPin,
   RotateCcw,
   Search,
   Trash2,
@@ -114,8 +111,6 @@ export function ProfileScopeView() {
     showToast,
   } = useRos();
   const { user } = useAuth();
-  const [importModalOpen, setImportModalOpen] = useState(false);
-  const [importObjectOpen, setImportObjectOpen] = useState(false);
   const [orgLookupLoading, setOrgLookupLoading] = useState(false);
   const [orgLookupError, setOrgLookupError] = useState<string | null>(null);
   const [municipalities, setMunicipalities] = useState<SsbMunicipalityCode[]>([]);
@@ -309,18 +304,6 @@ export function ProfileScopeView() {
 
   return (
     <div className="space-y-6">
-      <ImportOrgModal
-        open={importModalOpen}
-        onClose={() => setImportModalOpen(false)}
-        variant={profile.mode === "virksomhet" ? "virksomhet" : "all"}
-        initialMode={profile.mode === "virksomhet" ? "navn" : "kommune"}
-        targetSection="del1-profil"
-      />
-      <ImportObjectModal
-        open={importObjectOpen}
-        onClose={() => setImportObjectOpen(false)}
-        targetSection="del1-profil"
-      />
       <SectionHeader
         phase="Del 1: Sette rammer · Steg 1 av 4"
         title="Profil, modus og omfang"
@@ -406,40 +389,6 @@ export function ProfileScopeView() {
           </section>
         );
       })()}
-
-      {/* Prominent Website & Object Import Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[8px] border-2 border-ax-blue-border-strong bg-ax-blue-soft px-5 py-4">
-        <div className="flex items-start gap-3">
-          <Globe className="mt-0.5 h-5 w-5 shrink-0 text-ax-blue" />
-          <div>
-            <div className="text-sm font-bold text-ax-text">
-              Hent informasjon automatisk fra nettsted, org.nummer eller Google Maps
-            </div>
-            <p className="mt-0.5 text-xs text-ax-text-subtle">
-              Lim inn nettsted-URL eller organisasjonsnummer for kommune/virksomhet, eller søk opp
-              et objekt via gateadresse eller koordinater.
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setImportModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-5 py-2.5 text-sm font-bold text-ax-blue shadow-xs transition hover:bg-ax-surface-hover"
-          >
-            <Globe className="h-4 w-4" />
-            Importer virksomhet (URL / org.nr.)
-          </button>
-          <button
-            type="button"
-            onClick={() => setImportObjectOpen(true)}
-            className="inline-flex items-center gap-2 rounded-[6px] border-2 border-ax-blue bg-ax-surface px-5 py-2.5 text-sm font-bold text-ax-blue shadow-xs transition hover:bg-ax-surface-hover"
-          >
-            <MapPin className="h-4 w-4" />
-            Importer objekt
-          </button>
-        </div>
-      </div>
 
       {/* Mode Selection */}
       <Card

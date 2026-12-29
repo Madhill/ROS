@@ -5,6 +5,10 @@ import { useRos } from "@/context/RosContext";
 import { LatestNewsPanel } from "@/components/news/LatestNewsPanel";
 import { Card, ExemptBadge, LevelBadge, SectionHeader } from "@/components/ui/Badges";
 import { BoxIllustrationSvg } from "@/components/ui/BoxIllustrationSvg";
+import {
+  DSB_AKS_SCENARIOS,
+  DsbScenarioSvg,
+} from "@/components/ui/DsbScenarioSvg";
 import { DSB_EVENT_LIBRARY } from "@/data/dsbReference";
 import { isEventCompleted, suggestRiskLevel } from "@/lib/calculations";
 import { buildAutofilledEvent } from "@/lib/eventAutofill";
@@ -15,6 +19,7 @@ import {
   Check,
   CheckCircle2,
   CloudRain,
+  ExternalLink,
   FileSpreadsheet,
   Lock,
   Pencil,
@@ -722,6 +727,95 @@ export function EventSelectionView() {
           </div>
         </Card>
       </div>
+
+      {/* DSB Analyser av krisescenarioer (AKS) with custom SVG icons for all 13 scenarios */}
+      <Card
+        eyebrow="DSB · Analyser av krisescenarioer (AKS)"
+        title="Nasjonale krisescenarioer fra DSB (13 katastrofer)"
+        description="Klikk for å legge et nasjonalt krisescenario direkte til i din ROS-analyse med forhåndsutfylte vurderinger."
+        headerRight={
+          <a
+            href="https://www.dsb.no/ros-og-beredskap/samfunnssikkerhet-og-samordning/analyser-av-krisescenarioer/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-ax-blue hover:underline"
+          >
+            <span>dsb.no</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        }
+      >
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {DSB_AKS_SCENARIOS.map((sc) => {
+            const alreadyAdded = project.events.some(
+              (ev) => ev.name.toLocaleLowerCase("nb-NO") === sc.title.toLocaleLowerCase("nb-NO")
+            );
+            return (
+              <div
+                key={sc.id}
+                className="flex flex-col justify-between rounded-[8px] border border-ax-border bg-ax-bg p-3.5 transition hover:border-ax-blue"
+              >
+                <div className="flex items-start gap-3">
+                  <DsbScenarioSvg id={sc.id} className="h-16 w-16 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="text-xs leading-snug font-bold text-ax-text sm:text-sm">
+                        {sc.title}
+                      </h3>
+                      <span className="shrink-0 font-mono text-[11px] font-semibold text-ax-text-subtle tabular">
+                        {sc.year}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] leading-relaxed text-ax-text-subtle">
+                      {sc.summary}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-ax-border pt-2.5">
+                  <a
+                    href={sc.dsbUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-ax-text-subtle hover:text-ax-blue hover:underline"
+                  >
+                    <span>DSB-rapport</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addEventFromLibrary(
+                        sc.title,
+                        sc.category,
+                        Boolean(sc.climateFactor),
+                        Boolean(sc.securityCrisis)
+                      )
+                    }
+                    className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2.5 text-xs font-semibold transition ${
+                      alreadyAdded
+                        ? "border-ax-success-border bg-ax-success-bg text-ax-success-text"
+                        : "border-ax-blue bg-ax-surface text-ax-blue hover:bg-ax-blue-soft"
+                    }`}
+                  >
+                    {alreadyAdded ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        Lagt til
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="h-3.5 w-3.5" />
+                        Legg til
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
 
       <LatestNewsPanel compact title="Siste nyheter – bruk som grunnlag for hendelser" />
     </div>

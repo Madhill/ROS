@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRos } from "@/context/RosContext";
 import { LatestNewsPanel } from "@/components/news/LatestNewsPanel";
 import { Card, SectionHeader } from "@/components/ui/Badges";
@@ -9,12 +9,35 @@ import {
   fetchOrganizationFromOrgNumber,
   fetchOrganizationFromUrl,
   ImportedOrgDraft,
+  searchBrregCompaniesByName,
 } from "@/lib/websiteImporter";
 import {
   buildProjectRelevanceTerms,
+  fetchLatestNewsForProject,
   isNewsItemRelevant,
 } from "@/lib/newsFetcher";
+import { RosNewsItem } from "@/types/ros";
 import { CheckSquare, Database, Loader2, Plus, Square } from "lucide-react";
+
+const NEWS_SECTION_MARKER = "Aktuelt nyhets- og hendelsesgrunnlag:";
+
+function buildNewsSummarySnippet(items: RosNewsItem[]): string {
+  if (items.length === 0) return "";
+  const lines = items
+    .slice(0, 3)
+    .map((n) => `«${n.title}» (${n.source}, ${n.publishedAt.slice(0, 10)})`);
+  return `${NEWS_SECTION_MARKER} ${lines.join("; ")}.`;
+}
+
+function mergeNewsIntoExternalFactors(existing: string, snippet: string): string {
+  if (!snippet) return existing;
+  const cleaned = existing
+    .split(/\n{2,}/)
+    .filter((block) => !block.trim().startsWith(NEWS_SECTION_MARKER))
+    .join("\n\n")
+    .trim();
+  return cleaned ? `${cleaned}\n\n${snippet}` : snippet;
+}
 
 const textareaClass =
   "w-full rounded-[4px] border border-ax-border-input bg-ax-surface px-3 py-2 text-sm text-ax-text placeholder:text-ax-text-subtle focus:border-ax-blue focus:ring-2 focus:ring-ax-blue/25 focus:outline-none";
@@ -25,6 +48,77 @@ export function OrgDescriptionView() {
   const [newSourceName, setNewSourceName] = useState("");
   const [newSourceProvider, setNewSourceProvider] = useState("");
   const [enriching, setEnriching] = useState(false);
+  const lastAutoNewsOrgRef = useRef<string>("");
+
+  // Always fetch relevant news from public sources automatically to keep the structured description up to date
+  useEffect(() => {
+    const orgKey = `${project.profile.mode}:${project.profile.organizationName.trim().toLowerCase()}`;
+    if (!project.profile.organizationName.trim()) return;
+    if (lastAutoNewsOrgRef.current === orgKey) return;
+    lastAutoNewsOrgRef.current = orgKey;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        let newsRes = await fetchLatestNewsForProject(project, {
+          mode: "ros",
+          limit: 6,
+        });
+        if (newsRes.items.length === 0) {
+          newsRes = await fetchLatestNewsForProject(project, {
+            mode: "alle",
+            limit: 4,
+          });
+        }
+        if (cancelled || newsRes.items.length === 0) return;
+
+        const snippet = buildNewsSummarySnippet(newsRes.items);
+        updateProject((prev) => {
+          const existingNews = prev.savedNews ?? [];
+          const seenUrls = new Set(existingNews.map((n) => n.url));
+          const mergedNews = [...existingNews];
+          for (const item of newsRes.items.slice(0, 5)) {
+            if (!seenUrls.has(item.url)) {
+              seenUrls.add(item.url);
+              mergedNews.push(item);
+            }
+          }
+
+          const baseSources = prev.description.knowledgeSources.filter(
+            (ks) => ks.id !== "ks-imported-news"
+          );
+          const newsSource = {
+            id: "ks-imported-news",
+            name: "Aktuelt nyhets- og hendelsesgrunnlag",
+            provider: "Google News NO / Politiet / NRK",
+            description: `${newsRes.items.length} relevante nyhetssaker hentet for ${prev.profile.organizationName}`,
+            inKunnskapsbanken: false,
+            checked: true,
+            notes: `Siste sak: ${newsRes.items[0].publishedAt.slice(0, 10)} (${newsRes.items[0].source})`,
+          };
+
+          return {
+            ...prev,
+            description: {
+              ...prev.description,
+              externalFactors: mergeNewsIntoExternalFactors(
+                prev.description.externalFactors,
+                snippet
+              ),
+              knowledgeSources: [newsSource, ...baseSources],
+            },
+            savedNews: mergedNews.slice(0, 100),
+          };
+        });
+      } catch {
+        // Silent auto-enrichment fallback
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [project.profile.organizationName, project.profile.mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleEnrichFromAllSources = async () => {
     if (enriching) return;
@@ -41,6 +135,19 @@ export function OrgDescriptionView() {
 
     setEnriching(true);
     try {
+      const newsPromise = (async () => {
+        const rosNews = await fetchLatestNewsForProject(project, {
+          mode: "ros",
+          limit: 6,
+        });
+        if (rosNews.items.length > 0) return rosNews.items;
+        const allNews = await fetchLatestNewsForProject(project, {
+          mode: "alle",
+          limit: 4,
+        });
+        return allNews.items;
+      })().catch(() => [] as RosNewsItem[]);
+
       let draft: ImportedOrgDraft | null = null;
 
       // 1. Direct lookup if 9-digit org number is already known
@@ -48,8 +155,20 @@ export function OrgDescriptionView() {
         draft = await fetchOrganizationFromOrgNumber(existingOrgNo);
       }
 
-      // 2. Match against SSB Klass 582 municipality registry when in kommune mode
-      if (!draft && orgName) {
+      // 2a. For enterprises without org.nr., look up company name in Brønnøysundregistrene
+      if (!draft && orgName && project.profile.mode === "virksomhet") {
+        try {
+          const hits = await searchBrregCompaniesByName(orgName, true);
+          if (hits.length > 0) {
+            draft = await fetchOrganizationFromOrgNumber(hits[0].orgNumber);
+          }
+        } catch {
+          // Continue to fallback
+        }
+      }
+
+      // 2b. Match against SSB Klass 582 municipality registry when in kommune mode
+      if (!draft && orgName && project.profile.mode === "kommune") {
         try {
           const munis = await fetchSsbMunicipalities();
           const normTarget = orgName.replace(/\s+kommune$/i, "").trim().toLocaleLowerCase("nb-NO");
@@ -76,12 +195,62 @@ export function OrgDescriptionView() {
               .replace(/æ/g, "ae")
               .replace(/ø/g, "o")
               .replace(/å/g, "a")
-              .replace(/[^a-z0-9]+/g, "")}.kommune.no`;
+              .replace(/[^a-z0-9]+/g, "")}.${
+              project.profile.mode === "kommune" ? "kommune.no" : "no"
+            }`;
         draft = await fetchOrganizationFromUrl(domainCandidate);
       }
 
+      const relevantNews = await newsPromise;
+      const newsSnippet = buildNewsSummarySnippet(relevantNews);
+
+      if (!draft && relevantNews.length === 0) {
+        showToast("Fant ikke tilstrekkelig register- eller nyhetsdata for å oppdatere beskrivelsen.", "warning");
+        return;
+      }
+
       if (!draft) {
-        showToast("Fant ikke tilstrekkelig registerdata for å oppdatere beskrivelsen.", "warning");
+        updateProject((prev) => {
+          const existingNews = prev.savedNews ?? [];
+          const seenUrls = new Set(existingNews.map((n) => n.url));
+          const mergedNews = [...existingNews];
+          for (const item of relevantNews.slice(0, 5)) {
+            if (!seenUrls.has(item.url)) {
+              seenUrls.add(item.url);
+              mergedNews.push(item);
+            }
+          }
+          const baseSources = prev.description.knowledgeSources.filter(
+            (ks) => ks.id !== "ks-imported-news"
+          );
+          return {
+            ...prev,
+            description: {
+              ...prev.description,
+              externalFactors: mergeNewsIntoExternalFactors(
+                prev.description.externalFactors,
+                newsSnippet
+              ),
+              knowledgeSources: [
+                {
+                  id: "ks-imported-news",
+                  name: "Aktuelt nyhets- og hendelsesgrunnlag",
+                  provider: "Google News NO / Politiet / NRK",
+                  description: `${relevantNews.length} relevante nyhetssaker hentet for ${prev.profile.organizationName}`,
+                  inKunnskapsbanken: false,
+                  checked: true,
+                  notes: `Siste sak: ${relevantNews[0].publishedAt.slice(0, 10)} (${relevantNews[0].source})`,
+                },
+                ...baseSources,
+              ],
+            },
+            savedNews: mergedNews.slice(0, 100),
+          };
+        });
+        showToast(
+          `Oppdaterte beskrivelsen med ${relevantNews.length} relevante nyhetssaker.`,
+          "success"
+        );
         return;
       }
 
@@ -92,19 +261,24 @@ export function OrgDescriptionView() {
       ]
         .filter((s) => Boolean(s && s.trim()))
         .join("\n\n");
-      const externalCombined = [
+      const baseExternalCombined = [
         fetchedDraft.externalFactors,
         fetchedDraft.totalDefense,
       ]
         .filter((s) => Boolean(s && s.trim()))
         .join("\n\n");
+      const externalCombined = mergeNewsIntoExternalFactors(
+        baseExternalCombined,
+        newsSnippet
+      );
 
       updateProject((prev) => {
         const baseSources = prev.description.knowledgeSources
           .filter(
             (ks) =>
               ks.id !== "ks-imported-brreg" &&
-              ks.id !== "ks-imported-politiet"
+              ks.id !== "ks-imported-politiet" &&
+              ks.id !== "ks-imported-news"
           )
           .map((ks) => {
             if (ks.id === "ks-5" && fetchedDraft.population) {
@@ -176,12 +350,33 @@ export function OrgDescriptionView() {
                 },
               ]
             : []),
+          ...(relevantNews.length > 0
+            ? [
+                {
+                  id: "ks-imported-news",
+                  name: "Aktuelt nyhets- og hendelsesgrunnlag",
+                  provider: "Google News NO / Politiet / NRK",
+                  description: `${relevantNews.length} relevante nyhetssaker hentet for ${
+                    fetchedDraft.organizationName || prev.profile.organizationName
+                  }`,
+                  inKunnskapsbanken: false,
+                  checked: true,
+                  notes: `Siste sak: ${relevantNews[0].publishedAt.slice(0, 10)} (${relevantNews[0].source})`,
+                },
+              ]
+            : []),
         ];
 
         const relevanceTerms = buildProjectRelevanceTerms(prev);
         const existingNews = prev.savedNews ?? [];
         const seenUrls = new Set(existingNews.map((n) => n.url));
         const mergedNews = [...existingNews];
+        for (const item of relevantNews.slice(0, 5)) {
+          if (!seenUrls.has(item.url)) {
+            seenUrls.add(item.url);
+            mergedNews.push(item);
+          }
+        }
         for (const item of fetchedDraft.policeNews ?? []) {
           if (
             !seenUrls.has(item.url) &&
